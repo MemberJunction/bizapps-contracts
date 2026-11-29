@@ -28,7 +28,7 @@ import {
     type RunViewParams,
     type RunViewResult,
 } from '@memberjunction/core';
-import { NavigationService } from '@memberjunction/ng-shared';
+import { NavigationService, BaseDashboard, BaseResourceComponent } from '@memberjunction/ng-shared';
 import { MJC_ENTITIES, MJC_FOREIGN_ENTITIES } from '../../data/entity-names';
 import {
     BuildContractObligationRow,
@@ -355,13 +355,14 @@ describe('MJCContractsDashboardPageComponent & MJCRenewalsPageComponent lifecycl
 
         const runViewsSpy = vi.fn(async (paramsList: RunViewParams[]): Promise<RunViewResult[]> =>
             paramsList.map((p) => {
-                if (p.ExtraFilter?.includes('IsAwaitingDocument = 1') && p.ExtraFilter.includes("State = 'Active'")) {
+                const filter = typeof p.ExtraFilter === 'string' ? p.ExtraFilter : '';
+                if (filter.includes('IsAwaitingDocument = 1') && filter.includes("State = 'Active'")) {
                     return { Success: true, TotalRowCount: 1, RowCount: 0, ExecutionTime: 2, ErrorMessage: '', Results: [] };
                 }
-                if (p.ExtraFilter?.includes('IsAwaitingDocument = 1')) {
+                if (filter.includes('IsAwaitingDocument = 1')) {
                     return { Success: true, TotalRowCount: 3, RowCount: 0, ExecutionTime: 2, ErrorMessage: '', Results: [] };
                 }
-                if (p.ExtraFilter?.includes('DaysUntilNoticeDeadline < 0')) {
+                if (filter.includes('DaysUntilNoticeDeadline < 0')) {
                     return { Success: true, TotalRowCount: 2, RowCount: 0, ExecutionTime: 2, ErrorMessage: '', Results: [] };
                 }
                 return { Success: true, TotalRowCount: 5, RowCount: 0, ExecutionTime: 2, ErrorMessage: '', Results: [] };
@@ -421,6 +422,10 @@ describe('MJCContractsDashboardPageComponent & MJCRenewalsPageComponent lifecycl
         vi.spyOn(RunQuery.prototype, 'RunQuery').mockResolvedValue(queryResult);
 
         const { component, cdrStub, navStub } = createDashboardInDi();
+        expect(component).toBeInstanceOf(BaseDashboard);
+        expect(component).toBeInstanceOf(BaseResourceComponent);
+        expect(() => new TestableDashboardPage()).toThrow();
+
         component.Init();
         await component.Load();
 
