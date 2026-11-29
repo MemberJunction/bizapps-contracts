@@ -520,3 +520,171 @@ table.mjc-grid tbody tr:hover td { background: var(--mj-bg-surface-sunken); }
   border-radius: var(--mj-radius-md);
   text-align: center;
 }
+
+/* ── MJ UI Primitives composition helpers ──────────────────────────────────── */
+
+.mjc-section-surface {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  border: 0;
+}
+
+.mjc-section-surface__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mjc-section-surface__body > mjc-contracts-dashboard-page,
+.mjc-section-surface__body > mjc-all-contracts-page,
+.mjc-section-surface__body > mjc-renewals-page,
+.mjc-section-surface__body > mjc-awaiting-documents-page,
+.mjc-section-surface__body > mjc-modifications-page,
+.mjc-section-surface__body > mjc-agreement-versions-page,
+.mjc-section-surface__body > mjc-all-provisions-page,
+.mjc-section-surface__body > mjc-contract-types-page,
+.mjc-section-surface__body > mjc-template-types-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mjc-section-active-badge {
+  margin-right: var(--mj-space-2);
+}
+
+.mjc-grid-toolbar-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mj-space-3);
+}
+
+.mjc-kpi-surface {
+  width: 100%;
+}
+
+.mjc-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--mj-space-3);
+}
+
+.mjc-renewal-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: var(--mj-space-2);
+}
+
+.mjc-count-error {
+  display: flex;
+  align-items: center;
+  gap: var(--mj-space-2);
+  flex-wrap: wrap;
+  padding: var(--mj-space-2) var(--mj-space-3);
+  border-radius: var(--mj-radius-sm);
+  background: var(--mj-status-error-bg);
+  color: var(--mj-status-error-text);
+  font-size: var(--mj-text-xs);
+}
+
+.mjc-dash-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mj-space-4);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.mjc-dashboard-grid-card,
+.mjc-grid-card {
+  flex: 1 1 auto;
+  min-height: 360px;
+}
+
+.mjc-grid-card .mjc-grid-fill,
+.mjc-dashboard-grid-card .mjc-grid-fill {
+  min-height: 320px;
+}
+
+.mjc-card-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mj-space-3);
+  padding: var(--mj-space-3) var(--mj-space-4);
+  border-bottom: 1px solid var(--mj-border-subtle);
+}
+
+.mjc-card-header-title {
+  display: flex;
+  align-items: center;
+  gap: var(--mj-space-2);
+  min-width: 0;
+}
+
+.mjc-card__title {
+  margin: 0;
+  font-size: var(--mj-text-sm);
+  font-weight: var(--mj-font-semibold);
+  color: var(--mj-text-primary);
+}
+
+.mjc-card-body-fill {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mjc-obligation-card {
+  flex: 0 0 auto;
+}
+
+.mjc-obligation-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mj-space-2);
+  min-height: 0;
+}
+
+.mjc-obligation-list--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr));
+  gap: var(--mj-space-2);
+}
+
+.mjc-obligation-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mj-space-0-5);
+  min-width: 0;
+}
+
+.mjc-obligation-title {
+  font-size: var(--mj-text-sm);
+  font-weight: var(--mj-font-semibold);
+  color: var(--mj-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mjc-obligation-sub {
+  font-size: var(--mj-text-xs);
+  color: var(--mj-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mjc-obligation-badges {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--mj-space-1);
+  flex-shrink: 0;
+}
