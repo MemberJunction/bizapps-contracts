@@ -190,8 +190,16 @@ describe('BizApps Contracts Chief of Staff skill metadata & auto-install integri
         expect(grants[0].fields.Status).toBe('Active');
         expect(grants[0].primaryKey.ID).toMatch(UPPER_UUID_V4);
 
-        // Prompt-only: batch SQL maintenance jobs must NOT be bound to the skill
-        expect(skill.relatedEntities['MJ: AI Skill Actions']).toBeUndefined();
+        // Core MJ read actions only: batch SQL maintenance jobs must NOT be bound to the skill
+        const boundActions = skill.relatedEntities['MJ: AI Skill Actions'] ?? [];
+        const allowedReadActions = new Set([
+            '@lookup:MJ: Actions.Name=Get Records',
+            '@lookup:MJ: Actions.Name=Get Record',
+        ]);
+        for (const action of boundActions) {
+            expect(action.primaryKey.ID).toMatch(UPPER_UUID_V4);
+            expect(allowedReadActions.has(action.fields.ActionID)).toBe(true);
+        }
 
         expect(skill.fields.Instructions.startsWith('@file:')).toBe(true);
         const templatePath = join(SKILL_DIR, skill.fields.Instructions.slice('@file:'.length));
