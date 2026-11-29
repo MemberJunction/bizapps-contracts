@@ -215,3 +215,7 @@ Generated files are committed, and AIDP Next ships them as they are: it excludes
 - MJ-core bugs go to `MemberJunction/MJ` (always pass `--repo`); mjdev-tool bugs to
   `MemberJunction/MJDev`. Say which repo you chose and why under "Duplicate search".
 
+## Reusable Skills
+
+- **Refresh README Screenshots** (`.claude/skills/refresh-readme-screenshots/SKILL.md`, mirrored in `.agents/skills/refresh-readme-screenshots/SKILL.md`): Idempotently re-seeds the public More Cheese (ICF) showcase world (`pnpm run seed:showcase`), runs live GraphQL/AI verification (`pnpm run test:integration:live`), and captures all 7 HiDPI marketing screenshots (`pnpm run screenshots:refresh`) documented in `docs/README_SCREENSHOTS_PLAYBOOK.md`.
+

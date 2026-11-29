@@ -26,7 +26,10 @@
     "test:entity-fields": "node test-harnesses/entity-field-replay-audit.mjs",
     "test:spupdate-params": "node test-harnesses/spupdate-parameter-audit.mjs",
     "test:integration": "node test-harnesses/integration.mjs",
-    "test:parent-rule": "node test-harnesses/parent-requirement.mjs"
+    "test:parent-rule": "node test-harnesses/parent-requirement.mjs",
+    "seed:showcase": "node scripts/seed-more-cheese-contracts.mjs",
+    "test:integration:live": "node test-harnesses/integration-live.mjs",
+    "screenshots:refresh": "node scripts/capture-readme-screenshots.mjs"
   },
   "repository": {
     "type": "git",

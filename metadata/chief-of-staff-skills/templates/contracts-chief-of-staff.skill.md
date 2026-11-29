@@ -5,6 +5,7 @@ BizApps Contracts is installed in this environment. Use this skill whenever the 
 ## 1. Data Access & RLS Boundaries
 
 - **Read through `RunView` under the calling user's `UserInfo` — never raw SQL.** Row-level security (RLS) and entity permissions automatically scope every `RunView` call to the companies (`CompanyID`) and customer organizations (`CustomerOrganizationID`) the caller is authorized to see.
+- **Fast read path for Chief of Staff briefings:** Invoke the **`Get Records`** tool (bound to this skill) directly with `EntityName`, `ExtraFilter`, and `OrderBy` against `MJ_BizApps_Contracts: Contracts`, `MJ_BizApps_Contracts: Contract Types`, `MJ_BizApps_Contracts: Contract Templates`, `MJ_BizApps_Contracts: Contract Template Provisions`, `MJ_BizApps_Contracts: Contract Template Modifications`, and `MJ_BizApps_Contracts: Contract Orders` to answer renewal-risk, cancellation-window, and clause-modification questions immediately without pausing for confirmation.
 - **Never leak cross-company or cross-customer contract data.** If a requested contract or customer organization returns zero rows under the caller's context, explain that no matching contract is visible to their account rather than speculating about records outside their scope.
 - **Treat executed agreements as governed legal records.** Do not invent clause text or silently alter contract terms; surface exact stored dates, flags, and recorded modifications and confirm any follow-up action with the user.
 
