@@ -556,6 +556,17 @@ table.mjc-grid tbody tr:hover td { background: var(--mj-bg-surface-sunken); }
   margin-right: var(--mj-space-2);
 }
 
+/* ── Active left-nav contrast (WCAG 2 AA) ────────────────────────────────────
+   `--mj-brand-primary` on the 10% active tint yields 4.39:1 in light mode, just
+   under the 4.5:1 threshold for 13px normal text. `--mj-status-info-text` keeps
+   the semantic blue active indicator while exceeding 4.5:1 in light and dark themes. */
+mjc-section-shell .mj-left-nav .mj-left-nav__item.mj-left-nav__item--active,
+mjc-section-shell .mj-left-nav .mj-left-nav__item.mj-left-nav__item--active:hover,
+mjc-section-shell .mj-left-nav .mj-left-nav__item.mj-left-nav__item--active .mj-left-nav__label,
+mjc-section-shell .mj-left-nav .mj-left-nav__item.mj-left-nav__item--active .mj-left-nav__badge {
+  color: var(--mj-status-info-text);
+}
+
 .mjc-grid-toolbar-body {
   display: flex;
   flex-direction: column;

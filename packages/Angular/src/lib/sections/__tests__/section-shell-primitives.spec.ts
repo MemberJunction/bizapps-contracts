@@ -18,6 +18,7 @@ import { MJCSectionShellComponent } from '../section-shell.component';
 
 const SHELL_PATH = fileURLToPath(new URL('../section-shell.component.ts', import.meta.url));
 const SECTIONS_PATH = fileURLToPath(new URL('../contracts-sections.component.ts', import.meta.url));
+const CONTRACTS_KIT_CSS_PATH = fileURLToPath(new URL('../../styles/contracts-kit.css', import.meta.url));
 const ANGULAR_PKG_PATH = fileURLToPath(new URL('../../../../package.json', import.meta.url));
 
 class TestableSectionShell extends MJCSectionShellComponent {
@@ -94,5 +95,11 @@ describe('MJCSectionShellComponent & Contracts section primitives', () => {
         expect(pkg.peerDependencies?.['@memberjunction/ng-dashboard-viewer']).toBe('^6.3.0-edge.1');
         // Ensure zero unused vi reference
         expect(typeof vi.fn).toBe('function');
+    });
+
+    it('overrides active left-nav foreground with --mj-status-info-text for WCAG 2 AA contrast', () => {
+        const kitCss = readFileSync(CONTRACTS_KIT_CSS_PATH, 'utf8');
+        expect(kitCss).toContain('mjc-section-shell .mj-left-nav .mj-left-nav__item.mj-left-nav__item--active');
+        expect(kitCss).toContain('color: var(--mj-status-info-text);');
     });
 });
