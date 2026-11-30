@@ -187,6 +187,10 @@ import {
     ContractsRenewalPipelineWidgetComponent,
     LoadContractsRenewalPipelineWidget,
 } from './lib/widgets/contracts-renewal-pipeline-widget.component';
+import {
+    ContractsPendingSignaturesWidgetComponent,
+    LoadContractsPendingSignaturesWidget,
+} from './lib/widgets/contracts-pending-signatures-widget.component';
 export {
     CONTRACTS_RENEWAL_PIPELINE_WIDGET_CLASS,
     CONTRACTS_RENEWAL_PIPELINE_WIDGET_METADATA,
@@ -222,6 +226,32 @@ export {
     type RenewalPipelineStageViewModel,
     type RenewalPipelineSummary,
 } from './lib/widgets/contracts-renewal-pipeline-widget.component';
+export {
+    CONTRACTS_PENDING_SIGNATURES_WIDGET_CLASS,
+    CONTRACTS_PENDING_SIGNATURES_WIDGET_METADATA,
+    DEFAULT_MAX_PENDING_SIGNATURES_ITEMS,
+    DEFAULT_PENDING_SIGNATURE_OVERDUE_DAYS,
+    MAX_PENDING_SIGNATURES_ITEMS_CAP,
+    MAX_PENDING_SIGNATURE_OVERDUE_DAYS,
+    MIN_PENDING_SIGNATURE_OVERDUE_DAYS,
+    PENDING_SIGNATURES_FIELDS,
+    PENDING_SIGNATURES_ORDER,
+    PENDING_SIGNATURES_QUERY_LIMIT,
+    BuildOverduePendingSignaturesFilter,
+    BuildPendingSignatureItem,
+    BuildPendingSignaturesFilter,
+    BuildPendingSignaturesSummary,
+    ContractsPendingSignaturesWidgetComponent,
+    LoadContractsPendingSignaturesWidget,
+    ResolvePendingSignatureStatus,
+    type ContractsPendingSignaturesWidgetDiscoveryMetadata,
+    type PendingSignatureItemViewModel,
+    type PendingSignatureRow,
+    type PendingSignaturesSummary,
+    type PendingSignatureStatusResolution,
+    type PendingSignaturesWidgetSurface,
+    type PendingSignatureUrgency,
+} from './lib/widgets/contracts-pending-signatures-widget.component';
 
 export function LoadMjBizappsContractsClient(): void {
     // Importing the modules above is what registers everything; the references below are
@@ -267,4 +297,6 @@ export function LoadMjBizappsContractsClient(): void {
     // Pluggable Dashboard Widgets — retained so BaseDashboardPart ClassFactory discovery never drops them.
     void ContractsRenewalPipelineWidgetComponent;
     LoadContractsRenewalPipelineWidget();
+    void ContractsPendingSignaturesWidgetComponent;
+    LoadContractsPendingSignaturesWidget();
 }
