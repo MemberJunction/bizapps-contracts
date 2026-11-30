@@ -21,6 +21,19 @@ import { RegisterClassEx } from '@memberjunction/global';
 import { BaseFormPanel, BaseFormsModule } from '@memberjunction/ng-base-forms';
 import { MJAlertComponent, MJButtonDirective, MJComboboxComponent } from '@memberjunction/ng-ui-components';
 import type { AfterDataLoadEventArgs } from '@memberjunction/ng-entity-viewer';
+import type { PrimitiveTone } from '@memberjunction/ui-primitives-core/core';
+import {
+    MJCardBodyDirective,
+    MJCardComponent,
+    MJCardHeaderDirective,
+    MJIconComponent,
+    MJRowComponent,
+    MJRowContentDirective,
+    MJRowLeadingDirective,
+    MJStatTileComponent,
+    MJStatTileFooterDirective,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 import {
     BuildCurrentTemplateFilter,
     ContractEntity,
@@ -146,7 +159,20 @@ function termEndsText(days: number | null | undefined): string {
     selector: 'mjc-contract-overview-panel',
     standalone: true,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule],
+    imports: [
+        CommonModule,
+        BaseFormsModule,
+        MJSurfaceComponent,
+        MJCardComponent,
+        MJCardHeaderDirective,
+        MJCardBodyDirective,
+        MJStatTileComponent,
+        MJStatTileFooterDirective,
+        MJRowComponent,
+        MJRowLeadingDirective,
+        MJRowContentDirective,
+        MJIconComponent,
+    ],
     template: `
         <mj-collapsible-panel
             SectionKey="overview"
@@ -155,147 +181,215 @@ function termEndsText(days: number | null | undefined): string {
             [Form]="FormComponent"
             [FormContext]="FormContext"
             [DefaultExpanded]="true">
-            <div class="mjc-ov">
+            <mj-surface class="mjc-ov" Level="bare" [Frameless]="true" Padding="none">
                 @if (Health.length) {
                     <div class="mjc-ov-health">
                         @for (h of Health; track h) {
-                            <div class="mjc-ov-alert">
-                                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-                                {{ h }}
-                            </div>
+                            <mj-card class="mjc-ov-status-card" Level="sunken" Elevation="none" Padding="none" Gap="none" Tone="warning">
+                                <mj-row class="mjc-ov-status-row" Density="xs" Tone="warning">
+                                    <mj-icon mjRowLeading Name="alert-triangle" Size="sm" Tone="warning" [Decorative]="true" />
+                                    <span mjRowContent class="mjc-ov-status-text">{{ h }}</span>
+                                </mj-row>
+                            </mj-card>
                         }
                     </div>
                 } @else if (Record.IsSaved) {
-                    <div class="mjc-ov-ok">
-                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                        No issues.
-                    </div>
+                    <mj-card class="mjc-ov-status-card" Level="sunken" Elevation="none" Padding="none" Gap="none" Tone="success">
+                        <mj-row class="mjc-ov-status-row" Density="xs" Tone="success">
+                            <mj-icon mjRowLeading Name="check" Size="sm" Tone="success" [Decorative]="true" />
+                            <span mjRowContent class="mjc-ov-status-text">No issues.</span>
+                        </mj-row>
+                    </mj-card>
                 }
 
                 <div class="mjc-ov-strip">
-                    <div class="mjc-ov-kpi" [attr.data-tone]="StateTone">
-                        <div class="l">State</div>
-                        <div class="v">{{ State }}</div>
-                        <div class="s">{{ TypeName || 'No type' }}</div>
-                    </div>
-                    <div class="mjc-ov-kpi" [attr.data-tone]="EndTone">
-                        <div class="l">Term ends</div>
-                        <div class="v">{{ EndClock }}</div>
-                        <div class="s">{{ dateLabel(Record.EndDate) }}</div>
-                    </div>
-                    <div class="mjc-ov-kpi" [attr.data-tone]="NoticeTone">
-                        <div class="l">Notice</div>
-                        <div class="v">{{ NoticeClock }}</div>
-                        <div class="s">{{ dateLabel(Record.RenewalNoticeDeadline) }}</div>
-                    </div>
-                    <div class="mjc-ov-kpi">
-                        <div class="l">Auto-renew</div>
-                        <div class="v">{{ Record.AutoRenew ? 'Yes' : 'No' }}</div>
-                    </div>
+                    <mj-stat-tile
+                        class="mjc-ov-kpi"
+                        Label="State"
+                        [Value]="State"
+                        [Tone]="ToPrimitiveTone(StateTone)"
+                        Level="base"
+                        Elevation="none"
+                        Size="sm">
+                        <span mjStatTileFooter class="mjc-ov-kpi-sub">{{ TypeName || 'No type' }}</span>
+                    </mj-stat-tile>
+                    <mj-stat-tile
+                        class="mjc-ov-kpi"
+                        Label="Term ends"
+                        [Value]="EndClock"
+                        [Tone]="ToPrimitiveTone(EndTone)"
+                        Level="base"
+                        Elevation="none"
+                        Size="sm">
+                        <span mjStatTileFooter class="mjc-ov-kpi-sub">{{ dateLabel(Record.EndDate) }}</span>
+                    </mj-stat-tile>
+                    <mj-stat-tile
+                        class="mjc-ov-kpi"
+                        Label="Notice"
+                        [Value]="NoticeClock"
+                        [Tone]="ToPrimitiveTone(NoticeTone)"
+                        Level="base"
+                        Elevation="none"
+                        Size="sm">
+                        <span mjStatTileFooter class="mjc-ov-kpi-sub">{{ dateLabel(Record.RenewalNoticeDeadline) }}</span>
+                    </mj-stat-tile>
+                    <mj-stat-tile
+                        class="mjc-ov-kpi"
+                        Label="Auto-renew"
+                        [Value]="Record.AutoRenew ? 'Yes' : 'No'"
+                        Tone="neutral"
+                        Level="base"
+                        Elevation="none"
+                        Size="sm" />
                 </div>
 
                 <div class="mjc-ov-grid">
-                    <article class="mjc-ov-card">
-                        <header><i class="fa-solid fa-building"></i> Parties</header>
-                        <div class="mjc-ov-facts">
-                            <div>
-                                <div class="l">Customer</div>
-                                <div class="v">
-                                    @if (Record.CustomerOrganizationID && CustomerName) {
-                                        <button type="button" class="mjc-ov-link" [mjRecordLink]="Record" FieldName="CustomerOrganizationID" [HandleClick]="false" (click)="OpenCustomer($event)">{{ CustomerName }}</button>
-                                    } @else { {{ CustomerName || '—' }} }
-                                </div>
-                            </div>
-                            <div>
-                                <div class="l">Contact</div>
-                                <div class="v">
-                                    @if (Record.PrimaryContactPersonID && ContactName) {
-                                        <button type="button" class="mjc-ov-link" [mjRecordLink]="Record" FieldName="PrimaryContactPersonID" [HandleClick]="false" (click)="OpenContact($event)">{{ ContactName }}</button>
-                                    } @else { {{ ContactName || '—' }} }
-                                </div>
-                            </div>
-                            <div><div class="l">Company</div><div class="v">{{ CompanyName || '—' }}</div></div>
-                            <div><div class="l">Agreement</div><div class="v">{{ TemplateName || 'None' }}</div></div>
-                        </div>
-                    </article>
-                    <article class="mjc-ov-card">
-                        <header><i class="fa-solid fa-scale-balanced"></i> Obligation</header>
-                        <div class="mjc-ov-facts">
-                            <div><div class="l">Executed</div><div class="v">{{ dateLabel(Record.ExecutedDate) }}</div></div>
-                            <div><div class="l">Effective</div><div class="v">{{ dateLabel(Record.EffectiveDate) }}</div></div>
-                            <div><div class="l">Notice we owe</div><div class="v">{{ DaysLabel(Record.RenewalNoticeDays) }}</div></div>
-                            <div><div class="l">Cancel window</div><div class="v">{{ DaysLabel(Record.CancellationWindowDays) }}</div></div>
-                            <div><div class="l">Annual increase</div><div class="v">{{ IncreaseLabel }}</div></div>
-                            @if (HasSource) {
-                                <div><div class="l">Created from</div>
+                    <mj-card class="mjc-ov-card" Level="base" Elevation="none" Padding="none" Gap="none">
+                        <header mjCardHeader class="mjc-ov-card__head"><i class="fa-solid fa-building" aria-hidden="true"></i> Parties</header>
+                        <div mjCardBody class="mjc-ov-facts">
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Customer</div>
                                     <div class="v">
-                                        @if (CanOpenSource) {
-                                            <button type="button" class="mjc-ov-link" [mjRecordLink]="Record" FieldName="CreatingRecordID" [EntityName]="Record.CreatingEntity" [RecordID]="Record.CreatingRecordID" [DisplayName]="SourceLabel" [HandleClick]="false" (click)="OpenSource($event)">{{ SourceLabel }}</button>
-                                        } @else { {{ SourceLabel }} }
+                                        @if (Record.CustomerOrganizationID && CustomerName) {
+                                            <button type="button" class="mjc-ov-link" [mjRecordLink]="Record" FieldName="CustomerOrganizationID" [HandleClick]="false" (click)="OpenCustomer($event)">{{ CustomerName }}</button>
+                                        } @else { {{ CustomerName || '—' }} }
                                     </div>
                                 </div>
+                            </mj-row>
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Contact</div>
+                                    <div class="v">
+                                        @if (Record.PrimaryContactPersonID && ContactName) {
+                                            <button type="button" class="mjc-ov-link" [mjRecordLink]="Record" FieldName="PrimaryContactPersonID" [HandleClick]="false" (click)="OpenContact($event)">{{ ContactName }}</button>
+                                        } @else { {{ ContactName || '—' }} }
+                                    </div>
+                                </div>
+                            </mj-row>
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Company</div>
+                                    <div class="v">{{ CompanyName || '—' }}</div>
+                                </div>
+                            </mj-row>
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Agreement</div>
+                                    <div class="v">{{ TemplateName || 'None' }}</div>
+                                </div>
+                            </mj-row>
+                        </div>
+                    </mj-card>
+                    <mj-card class="mjc-ov-card" Level="base" Elevation="none" Padding="none" Gap="none">
+                        <header mjCardHeader class="mjc-ov-card__head"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Obligation</header>
+                        <div mjCardBody class="mjc-ov-facts">
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Executed</div>
+                                    <div class="v">{{ dateLabel(Record.ExecutedDate) }}</div>
+                                </div>
+                            </mj-row>
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Effective</div>
+                                    <div class="v">{{ dateLabel(Record.EffectiveDate) }}</div>
+                                </div>
+                            </mj-row>
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Notice we owe</div>
+                                    <div class="v">{{ DaysLabel(Record.RenewalNoticeDays) }}</div>
+                                </div>
+                            </mj-row>
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Cancel window</div>
+                                    <div class="v">{{ DaysLabel(Record.CancellationWindowDays) }}</div>
+                                </div>
+                            </mj-row>
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Annual increase</div>
+                                    <div class="v">{{ IncreaseLabel }}</div>
+                                </div>
+                            </mj-row>
+                            @if (HasSource) {
+                                <mj-row class="mjc-ov-fact" Density="xs">
+                                    <div mjRowContent class="mjc-ov-fact__content">
+                                        <div class="l">Created from</div>
+                                        <div class="v">
+                                            @if (CanOpenSource) {
+                                                <button type="button" class="mjc-ov-link" [mjRecordLink]="Record" FieldName="CreatingRecordID" [EntityName]="Record.CreatingEntity" [RecordID]="Record.CreatingRecordID" [DisplayName]="SourceLabel" [HandleClick]="false" (click)="OpenSource($event)">{{ SourceLabel }}</button>
+                                            } @else { {{ SourceLabel }} }
+                                        </div>
+                                    </div>
+                                </mj-row>
                             }
                         </div>
-                    </article>
-                    <article class="mjc-ov-card mjc-ov-card--wide">
-                        <header><i class="fa-solid fa-person-walking"></i> Next step</header>
-                        @if (NextMove) {
-                            <p class="mjc-ov-next">{{ NextMove }}</p>
-                        } @else {
-                            <p class="mjc-ov-empty">No action needed.</p>
-                        }
-                    </article>
+                    </mj-card>
+                    <mj-card class="mjc-ov-card mjc-ov-card--wide" Level="base" Elevation="none" Padding="none" Gap="none">
+                        <header mjCardHeader class="mjc-ov-card__head"><i class="fa-solid fa-person-walking" aria-hidden="true"></i> Next step</header>
+                        <div mjCardBody>
+                            @if (NextMove) {
+                                <p class="mjc-ov-next">{{ NextMove }}</p>
+                            } @else {
+                                <p class="mjc-ov-empty">No action needed.</p>
+                            }
+                        </div>
+                    </mj-card>
                 </div>
-            </div>
+            </mj-surface>
         </mj-collapsible-panel>
     `,
     styles: [`
-        .mjc-ov { display: flex; flex-direction: column; gap: var(--mj-space-4); padding: var(--mj-space-3) var(--mj-space-4) var(--mj-space-5); }
+        .mjc-ov.mj-surface { display: flex; flex-direction: column; gap: var(--mj-space-4); padding: var(--mj-space-3) var(--mj-space-4) var(--mj-space-5); }
         .mjc-ov-health { display: flex; flex-direction: column; gap: var(--mj-space-2); }
-        .mjc-ov-alert {
-            display: flex; align-items: center; gap: var(--mj-space-2);
+        .mjc-ov-status-card.mj-card {
             padding: var(--mj-space-2) var(--mj-space-3);
-            background: var(--mj-status-warning-bg); color: var(--mj-status-warning-text);
-            border-radius: var(--mj-radius-md); font-size: var(--mj-text-sm); font-weight: 600;
+            border-radius: var(--mj-radius-md);
+            border-color: transparent;
         }
-        .mjc-ov-ok {
-            display: flex; align-items: center; gap: var(--mj-space-2);
-            padding: var(--mj-space-2) var(--mj-space-3);
-            background: var(--mj-status-success-bg); color: var(--mj-status-success-text);
-            border-radius: var(--mj-radius-md); font-size: var(--mj-text-sm); font-weight: 600;
+        .mjc-ov-status-row.mj-row {
+            min-height: 0; padding: 0; border: 0; background: transparent; gap: var(--mj-space-2);
         }
+        .mjc-ov-status-text { font-size: var(--mj-text-sm); font-weight: 600; }
         .mjc-ov-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mj-space-3); }
         @media (max-width: 900px) { .mjc-ov-strip { grid-template-columns: 1fr 1fr; } }
-        .mjc-ov-kpi {
+        .mjc-ov-kpi.mj-stat-tile {
             background: var(--mj-bg-page); border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-md); padding: var(--mj-space-3) var(--mj-space-4);
+            gap: var(--mj-space-0-5);
         }
-        .mjc-ov-kpi .l {
+        .mjc-ov-kpi .mj-metric { min-height: 0; gap: 4px; }
+        .mjc-ov-kpi .mj-metric-label {
             font-size: var(--mj-text-xs); text-transform: uppercase; letter-spacing: .04em;
             color: var(--mj-text-muted); font-weight: 700;
         }
-        .mjc-ov-kpi .v { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; line-height: 1.2; }
-        .mjc-ov-kpi .s { color: var(--mj-text-muted); font-size: var(--mj-text-sm); margin-top: 2px; }
-        .mjc-ov-kpi[data-tone='warning'] .v { color: var(--mj-status-warning-text); }
-        .mjc-ov-kpi[data-tone='success'] .v { color: var(--mj-status-success-text); }
+        .mjc-ov-kpi .mj-metric-value { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+        .mjc-ov-kpi-sub { color: var(--mj-text-muted); font-size: var(--mj-text-sm); margin-top: 2px; display: block; }
         .mjc-ov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--mj-space-3); }
         @media (max-width: 800px) { .mjc-ov-grid { grid-template-columns: 1fr; } }
-        .mjc-ov-card {
+        .mjc-ov-card.mj-card {
             background: var(--mj-bg-page); border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-md); padding: var(--mj-space-3) var(--mj-space-4);
         }
         .mjc-ov-card--wide { grid-column: 1 / -1; }
-        .mjc-ov-card header {
-            display: flex; align-items: center; gap: 8px;
+        .mjc-ov-card__head {
+            display: flex; align-items: center; justify-content: flex-start; gap: 8px;
             font-weight: 700; margin-bottom: var(--mj-space-3); color: var(--mj-text-primary);
         }
-        .mjc-ov-card header i { color: var(--mj-brand-primary); width: 1.1rem; text-align: center; }
+        .mjc-ov-card__head i { color: var(--mj-brand-primary); width: 1.1rem; text-align: center; }
         .mjc-ov-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--mj-space-3); }
+        .mjc-ov-fact.mj-row {
+            min-height: 0; padding: 0; border: 0; background: transparent; align-items: flex-start;
+        }
+        .mjc-ov-fact__content { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .mjc-ov-facts .l {
             font-size: var(--mj-text-xs); text-transform: uppercase; letter-spacing: .04em;
             color: var(--mj-text-muted); font-weight: 700;
         }
-        .mjc-ov-facts .v { font-weight: 650; margin-top: 2px; }
+        .mjc-ov-facts .v { font-weight: 650; margin-top: 2px; color: var(--mj-text-primary); }
         .mjc-ov-link {
             border: 0; padding: 0; background: transparent; color: var(--mj-text-link);
             cursor: pointer; font: inherit; font-weight: 650; text-align: left;
@@ -307,6 +401,9 @@ function termEndsText(days: number | null | undefined): string {
 })
 export class MJCContractOverviewPanel extends BaseFormPanel<ContractEntity> {
     public dateLabel = dateLabel;
+    public ToPrimitiveTone(tone: 'success' | 'warning' | 'muted'): PrimitiveTone {
+        return tone === 'muted' ? 'neutral' : tone;
+    }
     public get State(): ContractState { return (this.Record?.State as ContractState) || 'Draft'; }
     public get TypeName(): string { return this.Record?.ContractType ?? ''; }
     public get CustomerName(): string { return this.Record?.CustomerOrganization ?? ''; }
