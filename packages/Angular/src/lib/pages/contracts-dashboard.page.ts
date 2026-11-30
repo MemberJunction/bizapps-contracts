@@ -499,7 +499,7 @@ export class MJCContractsDashboardPageComponent extends BaseDashboard {
 
     public OnFilterChanged(values: Record<string, unknown>): void {
         this.FilterValues = values;
-        const raw = Array.isArray(values['company']) ? (values['company'] as unknown[]) : [];
+        const raw = Array.isArray(values['company']) ? values['company'] : [];
         // Validated as UUIDs before they can reach SQL text — these are interpolated into an
         // ExtraFilter, and "it came from our own dropdown" is not a guarantee, it is an assumption.
         this.SelectedCompanyIDs = raw.map(String).filter(isUUID);

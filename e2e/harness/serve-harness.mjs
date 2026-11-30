@@ -795,6 +795,10 @@ mj-page-layout {
   min-height: 0;
 }
 
+mj-left-nav .mj-left-nav__item.mj-left-nav__item--active {
+  color: var(--mj-brand-primary-hover);
+}
+
 @media (min-width: 701px) {
   .mj-left-nav__switcher,
   .mj-left-nav__switcher *,
