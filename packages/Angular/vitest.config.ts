@@ -81,7 +81,7 @@ export default defineConfig({
         ],
     },
     test: {
-        include: ['src/**/__tests__/**/*.{test,spec}.ts'],
+        include: ['src/**/__tests__/**/*.{test,spec}.ts', 'src/lib/form-panels/*.spec.ts'],
         environment: 'node',
         globals: false,
         server: {
