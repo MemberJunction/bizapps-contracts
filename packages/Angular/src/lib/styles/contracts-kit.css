@@ -607,6 +607,7 @@ table.mjc-grid tbody tr:hover td { background: var(--mj-bg-surface-sunken); }
 .mjc-grid-card .mjc-grid-fill,
 .mjc-dashboard-grid-card .mjc-grid-fill {
   min-height: 320px;
+  height: 360px;
 }
 
 .mjc-card-header-bar {
@@ -652,8 +653,13 @@ table.mjc-grid tbody tr:hover td { background: var(--mj-bg-surface-sunken); }
 
 .mjc-obligation-list--grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
   gap: var(--mj-space-2);
+}
+
+.mjc-obligation-list--grid > mj-row {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .mjc-obligation-content {
@@ -687,4 +693,25 @@ table.mjc-grid tbody tr:hover td { background: var(--mj-bg-surface-sunken); }
   justify-content: flex-end;
   gap: var(--mj-space-1);
   flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .mjc-obligation-list--grid > mj-row.mj-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .mjc-obligation-list--grid > mj-row [mjrowcontent] {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .mjc-obligation-list--grid > mj-row [mjrowtrailing],
+  .mjc-obligation-badges {
+    flex: 1 1 100%;
+    flex-shrink: 1;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
 }
