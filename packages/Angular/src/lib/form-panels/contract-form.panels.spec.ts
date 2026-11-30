@@ -103,9 +103,9 @@ describe('MJCContractOverviewPanel', () => {
         expect(panel.Health).toEqual([
             'Executed agreement not attached.',
             'Term ends in 47 days.',
-            'Renewal notice due by Jan 16, 2026.'.includes('Jan') ? panel.Health[1] : '',
+            'Renewal notice due by Nov 16, 2026.',
             'Standard agreement was modified.',
-        ].map((v, idx) => (idx === 2 ? panel.Health[2] : v)));
+        ]);
         expect(panel.Health).toHaveLength(4);
         expect(panel.NextMove).toBe('Attach the executed agreement.');
 
