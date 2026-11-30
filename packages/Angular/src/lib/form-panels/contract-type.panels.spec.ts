@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { MJGlobal } from '@memberjunction/global';
 import { BaseFormComponent, BaseFormPanel } from '@memberjunction/ng-base-forms';
-import type { ContractTypeEntity } from '@mj-biz-apps/contracts-entities';
+import { ContractTypeEntity } from '@mj-biz-apps/contracts-entities';
 
 vi.mock('@mj-biz-apps/common-ng', () => ({
     PartyFieldComponent: class PartyFieldComponent {},
@@ -27,17 +27,20 @@ LoadMjBizappsContractsClient();
 const CONTRACT_TYPE_PANELS_PATH = fileURLToPath(new URL('./contract-type.panels.ts', import.meta.url));
 
 function makeContractTypeStub(overrides: Partial<ContractTypeEntity> = {}): ContractTypeEntity {
-    return Object.assign(
-        {
-            ID: 'ct-msa',
-            Name: 'Master Agreement',
-            DefaultAutoRenew: true,
-            DefaultRenewalNoticeDays: 60,
-            DefaultCancellationWindowDays: 30,
-            DefaultAnnualIncreasePercent: 3.5,
-        },
-        overrides,
-    ) as unknown as ContractTypeEntity;
+    const stub = Object.create(ContractTypeEntity.prototype) as ContractTypeEntity;
+    const fields: Partial<ContractTypeEntity> = {
+        ID: 'ct-msa',
+        Name: 'Master Agreement',
+        DefaultAutoRenew: true,
+        DefaultRenewalNoticeDays: 60,
+        DefaultCancellationWindowDays: 30,
+        DefaultAnnualIncreasePercent: 3.5,
+        ...overrides,
+    };
+    for (const [key, value] of Object.entries(fields)) {
+        Object.defineProperty(stub, key, { value, writable: true, configurable: true });
+    }
+    return stub;
 }
 
 describe('MJCContractTypeDefaultsPanel', () => {

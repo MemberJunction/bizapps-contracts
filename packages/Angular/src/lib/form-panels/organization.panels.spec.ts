@@ -7,9 +7,9 @@ import '@angular/compiler';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { CompositeKey, type BaseEntity } from '@memberjunction/core';
+import { BaseEntity, CompositeKey } from '@memberjunction/core';
 import { MJGlobal } from '@memberjunction/global';
-import { BaseFormPanel, type BaseFormComponent } from '@memberjunction/ng-base-forms';
+import { BaseFormComponent, BaseFormPanel } from '@memberjunction/ng-base-forms';
 import type { AfterDataLoadEventArgs } from '@memberjunction/ng-entity-viewer';
 
 vi.mock('@mj-biz-apps/common-ng', () => ({
@@ -24,11 +24,13 @@ LoadMjBizappsContractsClient();
 const ORG_PANELS_PATH = fileURLToPath(new URL('./organization.panels.ts', import.meta.url));
 
 function makeOrgStub(id: string | null, isSaved: boolean): BaseEntity {
-    return {
-        IsSaved: isSaved,
-        FirstPrimaryKey: id ? { Name: 'ID', Value: id } : null,
-        PrimaryKey: id ? CompositeKey.FromID(id) : new CompositeKey(),
-    } as unknown as BaseEntity;
+    const stub = Object.create(BaseEntity.prototype) as BaseEntity;
+    Object.defineProperties(stub, {
+        IsSaved: { value: isSaved, configurable: true },
+        FirstPrimaryKey: { value: id ? { Name: 'ID', Value: id } : null, configurable: true },
+        PrimaryKey: { value: id ? CompositeKey.FromID(id) : new CompositeKey(), configurable: true },
+    });
+    return stub;
 }
 
 describe('MJCOrganizationAgreementsPanel', () => {
@@ -51,7 +53,9 @@ describe('MJCOrganizationAgreementsPanel', () => {
     it('builds CustomerOrganizationID Params/NewValues for saved records and handles unsaved/zero rows cleanly', () => {
         const setCount = vi.fn();
         const panel = new MJCOrganizationAgreementsPanel();
-        panel.FormComponent = { SetSectionRowCount: setCount } as unknown as BaseFormComponent;
+        const form = Object.create(BaseFormComponent.prototype) as BaseFormComponent;
+        Object.defineProperty(form, 'SetSectionRowCount', { value: setCount, configurable: true });
+        panel.FormComponent = form;
 
         panel.Record = makeOrgStub("org-'cascadia'", true);
         expect(panel.Params).toEqual({

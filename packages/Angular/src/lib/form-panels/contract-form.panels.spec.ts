@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { MJGlobal } from '@memberjunction/global';
-import { BaseFormComponent, BaseFormPanel, type BaseFormComponent as BaseFormComponentType } from '@memberjunction/ng-base-forms';
-import { type ContractEntity, type ContractState } from '@mj-biz-apps/contracts-entities';
+import { BaseFormComponent, BaseFormPanel } from '@memberjunction/ng-base-forms';
+import { ContractEntity, type ContractState } from '@mj-biz-apps/contracts-entities';
 
 vi.mock('@mj-biz-apps/common-ng', () => ({
     PartyFieldComponent: class PartyFieldComponent {},
@@ -27,7 +27,8 @@ LoadMjBizappsContractsClient();
 const CONTRACT_FORM_PANELS_PATH = fileURLToPath(new URL('./contract-form.panels.ts', import.meta.url));
 
 function makeContractStub(overrides: Partial<ContractEntity> = {}): ContractEntity {
-    const base = {
+    const stub = Object.create(ContractEntity.prototype) as ContractEntity;
+    const fields: Partial<ContractEntity> = {
         ID: '11111111-1111-4111-8111-111111111101',
         State: 'Active' as ContractState,
         ContractType: 'Master Agreement',
@@ -54,8 +55,12 @@ function makeContractStub(overrides: Partial<ContractEntity> = {}): ContractEnti
         CreatingEntity: null,
         CreatingRecordID: null,
         IsSaved: true,
+        ...overrides,
     };
-    return Object.assign(base, overrides) as unknown as ContractEntity;
+    for (const [key, value] of Object.entries(fields)) {
+        Object.defineProperty(stub, key, { value, writable: true, configurable: true });
+    }
+    return stub;
 }
 
 function createOverviewPanel(record: ContractEntity): {
@@ -65,9 +70,9 @@ function createOverviewPanel(record: ContractEntity): {
     const navigateSpy = vi.fn();
     const panel = new MJCContractOverviewPanel();
     panel.Record = record;
-    panel.FormComponent = {
-        OnFormNavigate: navigateSpy,
-    } as unknown as BaseFormComponentType;
+    const form = Object.create(BaseFormComponent.prototype) as BaseFormComponent;
+    Object.defineProperty(form, 'OnFormNavigate', { value: navigateSpy, configurable: true });
+    panel.FormComponent = form;
     return { panel, navigateSpy };
 }
 
@@ -109,7 +114,12 @@ describe('MJCContractOverviewPanel', () => {
         expect(panel.Health).toHaveLength(4);
         expect(panel.NextMove).toBe('Attach the executed agreement.');
 
-        const ev = { preventDefault: vi.fn(), ctrlKey: false, metaKey: false } as unknown as MouseEvent;
+        const ev = Object.create(Event.prototype) as MouseEvent;
+        Object.defineProperties(ev, {
+            preventDefault: { value: vi.fn(), configurable: true },
+            ctrlKey: { value: false, configurable: true },
+            metaKey: { value: false, configurable: true },
+        });
         panel.OpenContact(ev);
         expect(navigateSpy).toHaveBeenCalledWith(
             expect.objectContaining({ EntityName: 'MJ_BizApps_Common: People' }),
@@ -144,7 +154,7 @@ describe('MJCContractOverviewPanel', () => {
                 State: 'Draft',
                 ContractType: null,
                 CustomerOrganization: null,
-                CustomerOrganizationID: null,
+                CustomerOrganizationID: undefined,
                 PrimaryContactPerson: null,
                 PrimaryContactPersonID: null,
                 Company: null,

@@ -11,8 +11,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Metadata, RunView, type IMetadataProvider, type RunViewParams, type RunViewResult } from '@memberjunction/core';
 import { UserInfoEngine } from '@memberjunction/core-entities';
 import { MJGlobal } from '@memberjunction/global';
-import { BaseFormComponent, BaseFormPanel, type BaseFormComponent as BaseFormComponentType } from '@memberjunction/ng-base-forms';
-import { type ContractEntity, type ContractState } from '@mj-biz-apps/contracts-entities';
+import { BaseFormComponent, BaseFormPanel } from '@memberjunction/ng-base-forms';
+import { ContractEntity, type ContractState } from '@mj-biz-apps/contracts-entities';
 
 vi.mock('@mj-biz-apps/common-ng', () => ({
     PartyFieldComponent: class PartyFieldComponent {},
@@ -39,7 +39,8 @@ class StubChangeDetectorRef extends ChangeDetectorRef {
 }
 
 function makeContractStub(overrides: Partial<ContractEntity> = {}): ContractEntity {
-    const base = {
+    const stub = Object.create(ContractEntity.prototype) as ContractEntity;
+    const fields: Partial<ContractEntity> = {
         ID: '11111111-1111-4111-8111-111111111101',
         ContractNumber: 'ICF-MSA-2026-001',
         Description: 'International Cheese Federation Annual Exhibitor Master Agreement',
@@ -62,20 +63,25 @@ function makeContractStub(overrides: Partial<ContractEntity> = {}): ContractEnti
         ParentContract: null,
         ParentContractID: null,
         IsSaved: true,
+        ...overrides,
     };
-    return Object.assign(base, overrides) as unknown as ContractEntity;
+    for (const [key, value] of Object.entries(fields)) {
+        Object.defineProperty(stub, key, { value, writable: true, configurable: true });
+    }
+    return stub;
 }
 
 function makeFormStub(provider?: IMetadataProvider): {
-    form: BaseFormComponentType;
+    form: BaseFormComponent;
     navigateSpy: ReturnType<typeof vi.fn>;
 } {
     const navigateSpy = vi.fn();
-    const form = {
-        ProviderToUse: provider ?? Metadata.Provider,
-        EditMode: false,
-        OnFormNavigate: navigateSpy,
-    } as unknown as BaseFormComponentType;
+    const form = Object.create(BaseFormComponent.prototype) as BaseFormComponent;
+    Object.defineProperties(form, {
+        ProviderToUse: { value: provider ?? Metadata.Provider, configurable: true },
+        EditMode: { value: false, configurable: true },
+        OnFormNavigate: { value: navigateSpy, configurable: true },
+    });
     return { form, navigateSpy };
 }
 
@@ -153,11 +159,12 @@ describe('MJCContractHeroPanel & MJCContractLineagePanel', () => {
         expect(activeHero.EndsInText).toBe('in 47 days');
         expect(activeHero.IsAwaitingDocument).toBe(true);
 
-        const mouseEvent = {
-            preventDefault: vi.fn(),
-            ctrlKey: false,
-            metaKey: true,
-        } as unknown as MouseEvent;
+        const mouseEvent = Object.create(Event.prototype) as MouseEvent;
+        Object.defineProperties(mouseEvent, {
+            preventDefault: { value: vi.fn(), configurable: true },
+            ctrlKey: { value: false, configurable: true },
+            metaKey: { value: true, configurable: true },
+        });
         activeHero.OpenCustomer(mouseEvent);
         expect(navigateSpy).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -197,12 +204,9 @@ describe('MJCContractHeroPanel & MJCContractLineagePanel', () => {
     });
 
     it('persists hero collapse state via UserInfoEngine.Instance', () => {
-        const getSetting = vi.fn().mockReturnValue('true');
-        const setSettingDebounced = vi.fn();
-        vi.spyOn(UserInfoEngine, 'Instance', 'get').mockReturnValue({
-            GetSetting: getSetting,
-            SetSettingDebounced: setSettingDebounced,
-        } as unknown as UserInfoEngine);
+        const engine = UserInfoEngine.Instance;
+        vi.spyOn(engine, 'GetSetting').mockReturnValue('true');
+        const setSettingDebounced = vi.spyOn(engine, 'SetSettingDebounced').mockImplementation(() => {});
 
         const { panel } = createHeroPanel(makeContractStub());
         panel.ngOnInit();
