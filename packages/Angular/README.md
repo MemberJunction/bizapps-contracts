@@ -35,4 +35,7 @@ Per [`docs/architecture/mj-docs-rubric.md`](../../docs/architecture/mj-docs-rubr
 ```bash
 pnpm --filter @mj-biz-apps/contracts-ng build
 pnpm --filter @mj-biz-apps/contracts-ng test
+node e2e/harness/verify-playwright.mjs
 ```
+
+`e2e/harness/serve-harness.mjs` (exporting `StartHarnessServer()`) and `e2e/harness/verify-playwright.mjs` bundle and mount the real compiled Angular section shells and dashboard/worklist pages in headless Chromium across Desktop (`1440×900`), Tablet (`768×1024`), and Mobile (`390×844`) viewports with `@axe-core/playwright` WCAG 2.1 AA verification.
