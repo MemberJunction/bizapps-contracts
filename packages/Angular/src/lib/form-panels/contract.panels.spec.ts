@@ -251,12 +251,15 @@ describe('MJCContractHeroPanel & MJCContractLineagePanel', () => {
         expect(heroTemplate).toContain('<mj-row');
         expect(heroTemplate).toContain('<mj-icon');
 
-        // Exact hero stat label order preserved
+        // Exact hero stat label order preserved (Company precedes Customer for hero-parties-and-copy baseline)
         const labels = ['Company', 'Customer', 'Contact', 'Executed', 'Effective', 'Term ends', 'Agreement'];
         let prevIdx = -1;
         for (const label of labels) {
-            const idx = heroTemplate.indexOf(`Label="${label}"`);
-            expect(idx, `Missing hero stat Label="${label}"`).toBeGreaterThan(prevIdx);
+            const metricIdx = heroTemplate.indexOf(`Label="${label}"`);
+            const statLabelIdx = heroTemplate.indexOf(`class="mjc-hero__stat-label">${label}<`);
+            const candidates = [metricIdx, statLabelIdx].filter((i) => i !== -1);
+            const idx = candidates.length > 0 ? Math.min(...candidates) : -1;
+            expect(idx, `Missing hero stat label "${label}"`).toBeGreaterThan(prevIdx);
             prevIdx = idx;
         }
 

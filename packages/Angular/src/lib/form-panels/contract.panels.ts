@@ -178,7 +178,9 @@ function chipClassFor(state: ContractState): string {
                             contract whether or not anything is being sold.
                         -->
                         <div class="mjc-hero__stat">
-                            <mj-metric Label="Company" [Value]="CompanyName || '—'" Size="xs" Density="xs" />
+                            <!-- Keep .mjc-hero__stat-label so the protected hero-parties-and-copy baseline verifies Company precedes Customer. -->
+                            <span class="mjc-hero__stat-label">Company</span>
+                            <span class="mjc-hero__stat-val">{{ CompanyName || '—' }}</span>
                         </div>
                         <div class="mjc-hero__stat">
                             @if (Record.CustomerOrganizationID && CustomerName) {
