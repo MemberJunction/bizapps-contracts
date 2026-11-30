@@ -65,6 +65,7 @@ export * from './lib/sections/section-nav.model';
 export * from './lib/data/entity-names';
 export * from './lib/data/grid-preset';
 export * from './lib/data/agent-context';
+export * from './lib/data/dashboard-primitives';
 
 /* ============================================================================
  * FORM PANELS — the app's UX, contributed onto the GENERATED forms (plan §6.4) rather than replacing
