@@ -32,6 +32,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const ALL_BUNDLES = [
     'contracts-world',
     'contracts-mj-docs',
+    'contracts-overview-render',
     'contracts-graph-save',
     'contracts-numbering',
     'contracts-provisions',
