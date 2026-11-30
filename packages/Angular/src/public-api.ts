@@ -180,6 +180,49 @@ export {
     MJCTemplateTypesPageComponent,
 } from './lib/pages/configuration.page';
 
+/* ============================================================================
+ * PLUGGABLE DASHBOARD WIDGETS — registered under BaseDashboardPart for MJ P13 discovery.
+ * ========================================================================== */
+import {
+    ContractsRenewalPipelineWidgetComponent,
+    LoadContractsRenewalPipelineWidget,
+} from './lib/widgets/contracts-renewal-pipeline-widget.component';
+export {
+    CONTRACTS_RENEWAL_PIPELINE_WIDGET_CLASS,
+    CONTRACTS_RENEWAL_PIPELINE_WIDGET_METADATA,
+    CONTRACTS_WIDGET_SOURCE_APP,
+    DEFAULT_MAX_RENEWAL_ITEMS,
+    DEFAULT_RENEWAL_HORIZON_DAYS,
+    MAX_RENEWAL_HORIZON_DAYS,
+    MAX_RENEWAL_ITEMS_CAP,
+    MIN_RENEWAL_HORIZON_DAYS,
+    RENEWAL_PIPELINE_FIELDS,
+    RENEWAL_PIPELINE_ORDER,
+    RENEWAL_PIPELINE_QUERY_LIMIT,
+    BuildRenewalPipelineFilter,
+    BuildRenewalPipelineSummary,
+    ClampBoundedInteger,
+    ContractsRenewalPipelineWidgetComponent,
+    LoadContractsRenewalPipelineWidget,
+    ResolveRenewalPipelineStage,
+    type ContractsWidgetDiscoveryMetadata,
+    type ContractsWidgetHostContext,
+    type ContractsWidgetHostProps,
+    type ContractsWidgetInvokeActionRequest,
+    type ContractsWidgetInvokeActionResult,
+    type ContractsWidgetJsonObject,
+    type ContractsWidgetJsonValue,
+    type ContractsWidgetNotifyRequest,
+    type ContractsWidgetOpenRecordRequest,
+    type ContractsWidgetSettingsSchema,
+    type ContractsWidgetSizeClass,
+    type ContractsWidgetSurface,
+    type RenewalPipelineItem,
+    type RenewalPipelineStageId,
+    type RenewalPipelineStageViewModel,
+    type RenewalPipelineSummary,
+} from './lib/widgets/contracts-renewal-pipeline-widget.component';
+
 export function LoadMjBizappsContractsClient(): void {
     // Importing the modules above is what registers everything; the references below are
     // ANTI-TREE-SHAKE ANCHORS. Without a live use, a production build can drop an import whose class is
@@ -220,4 +263,8 @@ export function LoadMjBizappsContractsClient(): void {
     void MJCOrganizationAgreementsPanel;
     void MJCPersonAgreementsPanel;
     void MJCContractTypeDefaultsPanel;
+
+    // Pluggable Dashboard Widgets — retained so BaseDashboardPart ClassFactory discovery never drops them.
+    void ContractsRenewalPipelineWidgetComponent;
+    LoadContractsRenewalPipelineWidget();
 }
