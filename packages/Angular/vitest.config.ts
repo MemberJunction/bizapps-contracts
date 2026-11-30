@@ -78,7 +78,6 @@ export default defineConfig({
             '@angular/router',
             '@memberjunction/core',
             '@memberjunction/global',
-            'rxjs',
         ],
     },
     test: {
@@ -89,6 +88,7 @@ export default defineConfig({
             deps: {
                 inline: [
                     /@angular\/cdk/,
+                    /angular-split/,
                     /@memberjunction\/ng-/,
                     /@memberjunction\/ui-primitives-core/,
                     /@mj-biz-apps\/common-ng/,
