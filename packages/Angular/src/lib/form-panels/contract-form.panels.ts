@@ -21,9 +21,23 @@ import { EscapeSQLString, RegisterClassEx } from '@memberjunction/global';
 import { BaseFormPanel, BaseFormsModule } from '@memberjunction/ng-base-forms';
 import { MJAlertComponent, MJButtonDirective, MJComboboxComponent } from '@memberjunction/ng-ui-components';
 import type { AfterDataLoadEventArgs } from '@memberjunction/ng-entity-viewer';
+import type { PrimitiveTone } from '@memberjunction/ui-primitives-core/core';
+import {
+    MJCardBodyDirective,
+    MJCardComponent,
+    MJCardHeaderDirective,
+    MJIconComponent,
+    MJRowComponent,
+    MJRowContentDirective,
+    MJRowLeadingDirective,
+    MJStatTileComponent,
+    MJStatTileFooterDirective,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 import {
     BuildCurrentTemplateFilter,
     ContractEntity,
+    ContractsEngineBase,
     ExecutedAgreementPrompt,
     CurrentTemplateOrderBy,
     DealIDClause,
@@ -37,13 +51,14 @@ import {
     type DealOption,
 } from '@mj-biz-apps/contracts-entities';
 import { MJC_ENTITIES, MJC_FOREIGN_ENTITIES } from '../data/entity-names';
+import { ScopedRunView } from '../data/provider';
 import { PartyFieldComponent, type PartyKind } from '@mj-biz-apps/common-ng';
 import { DateAsText } from './contract-dates';
 
 const E = MJC_ENTITIES.Contract;
 
 /**
- * A deal option with its rendered label attached (golive #219).
+ * A deal option with its rendered label attached (golive issue 219).
  *
  * The label is computed ONCE per row, on load, rather than from a template call: `mj-combobox` reads
  * `TextField` on every change-detection pass and for every option, so a function there re-renders the
@@ -72,7 +87,7 @@ interface ContractFieldSpec {
      * SUCCESSOR — editing it here would set the opposite direction from the Re-papering panel.
      */
     readOnly?: boolean;
-    /** A Person/Organization FK: rendered with common's search-as-you-type picker (golive #372). */
+    /** A Person/Organization FK: rendered with common's search-as-you-type picker (golive issue 372). */
     kind?: PartyKind;
 }
 
@@ -145,7 +160,20 @@ function termEndsText(days: number | null | undefined): string {
     selector: 'mjc-contract-overview-panel',
     standalone: true,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule],
+    imports: [
+        CommonModule,
+        BaseFormsModule,
+        MJSurfaceComponent,
+        MJCardComponent,
+        MJCardHeaderDirective,
+        MJCardBodyDirective,
+        MJStatTileComponent,
+        MJStatTileFooterDirective,
+        MJRowComponent,
+        MJRowLeadingDirective,
+        MJRowContentDirective,
+        MJIconComponent,
+    ],
     template: `
         <mj-collapsible-panel
             SectionKey="overview"
@@ -154,147 +182,215 @@ function termEndsText(days: number | null | undefined): string {
             [Form]="FormComponent"
             [FormContext]="FormContext"
             [DefaultExpanded]="true">
-            <div class="mjc-ov">
+            <mj-surface class="mjc-ov" Level="bare" [Frameless]="true" Padding="none">
                 @if (Health.length) {
                     <div class="mjc-ov-health">
                         @for (h of Health; track h) {
-                            <div class="mjc-ov-alert">
-                                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-                                {{ h }}
-                            </div>
+                            <mj-card class="mjc-ov-status-card" Level="sunken" Elevation="none" Padding="none" Gap="none" Tone="warning">
+                                <mj-row class="mjc-ov-status-row" Density="xs" Tone="warning">
+                                    <mj-icon mjRowLeading Name="alert-triangle" Size="sm" Tone="warning" [Decorative]="true" />
+                                    <span mjRowContent class="mjc-ov-status-text">{{ h }}</span>
+                                </mj-row>
+                            </mj-card>
                         }
                     </div>
                 } @else if (Record.IsSaved) {
-                    <div class="mjc-ov-ok">
-                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                        No issues.
-                    </div>
+                    <mj-card class="mjc-ov-status-card" Level="sunken" Elevation="none" Padding="none" Gap="none" Tone="success">
+                        <mj-row class="mjc-ov-status-row" Density="xs" Tone="success">
+                            <mj-icon mjRowLeading Name="check" Size="sm" Tone="success" [Decorative]="true" />
+                            <span mjRowContent class="mjc-ov-status-text">No issues.</span>
+                        </mj-row>
+                    </mj-card>
                 }
 
                 <div class="mjc-ov-strip">
-                    <div class="mjc-ov-kpi" [attr.data-tone]="StateTone">
-                        <div class="l">State</div>
-                        <div class="v">{{ State }}</div>
-                        <div class="s">{{ TypeName || 'No type' }}</div>
-                    </div>
-                    <div class="mjc-ov-kpi" [attr.data-tone]="EndTone">
-                        <div class="l">Term ends</div>
-                        <div class="v">{{ EndClock }}</div>
-                        <div class="s">{{ dateLabel(Record.EndDate) }}</div>
-                    </div>
-                    <div class="mjc-ov-kpi" [attr.data-tone]="NoticeTone">
-                        <div class="l">Notice</div>
-                        <div class="v">{{ NoticeClock }}</div>
-                        <div class="s">{{ dateLabel(Record.RenewalNoticeDeadline) }}</div>
-                    </div>
-                    <div class="mjc-ov-kpi">
-                        <div class="l">Auto-renew</div>
-                        <div class="v">{{ Record.AutoRenew ? 'Yes' : 'No' }}</div>
-                    </div>
+                    <mj-stat-tile
+                        class="mjc-ov-kpi"
+                        Label="State"
+                        [Value]="State"
+                        [Tone]="ToPrimitiveTone(StateTone)"
+                        Level="base"
+                        Elevation="none"
+                        Size="sm">
+                        <span mjStatTileFooter class="mjc-ov-kpi-sub">{{ TypeName || 'No type' }}</span>
+                    </mj-stat-tile>
+                    <mj-stat-tile
+                        class="mjc-ov-kpi"
+                        Label="Term ends"
+                        [Value]="EndClock"
+                        [Tone]="ToPrimitiveTone(EndTone)"
+                        Level="base"
+                        Elevation="none"
+                        Size="sm">
+                        <span mjStatTileFooter class="mjc-ov-kpi-sub">{{ dateLabel(Record.EndDate) }}</span>
+                    </mj-stat-tile>
+                    <mj-stat-tile
+                        class="mjc-ov-kpi"
+                        Label="Notice"
+                        [Value]="NoticeClock"
+                        [Tone]="ToPrimitiveTone(NoticeTone)"
+                        Level="base"
+                        Elevation="none"
+                        Size="sm">
+                        <span mjStatTileFooter class="mjc-ov-kpi-sub">{{ dateLabel(Record.RenewalNoticeDeadline) }}</span>
+                    </mj-stat-tile>
+                    <mj-stat-tile
+                        class="mjc-ov-kpi"
+                        Label="Auto-renew"
+                        [Value]="Record.AutoRenew ? 'Yes' : 'No'"
+                        Tone="neutral"
+                        Level="base"
+                        Elevation="none"
+                        Size="sm" />
                 </div>
 
                 <div class="mjc-ov-grid">
-                    <article class="mjc-ov-card">
-                        <header><i class="fa-solid fa-building"></i> Parties</header>
-                        <div class="mjc-ov-facts">
-                            <div>
-                                <div class="l">Customer</div>
-                                <div class="v">
-                                    @if (Record.CustomerOrganizationID && CustomerName) {
-                                        <button type="button" class="mjc-ov-link" [mjRecordLink]="Record" FieldName="CustomerOrganizationID" [HandleClick]="false" (click)="OpenCustomer($event)">{{ CustomerName }}</button>
-                                    } @else { {{ CustomerName || '—' }} }
-                                </div>
-                            </div>
-                            <div>
-                                <div class="l">Contact</div>
-                                <div class="v">
-                                    @if (Record.PrimaryContactPersonID && ContactName) {
-                                        <button type="button" class="mjc-ov-link" [mjRecordLink]="Record" FieldName="PrimaryContactPersonID" [HandleClick]="false" (click)="OpenContact($event)">{{ ContactName }}</button>
-                                    } @else { {{ ContactName || '—' }} }
-                                </div>
-                            </div>
-                            <div><div class="l">Company</div><div class="v">{{ CompanyName || '—' }}</div></div>
-                            <div><div class="l">Agreement</div><div class="v">{{ TemplateName || 'None' }}</div></div>
-                        </div>
-                    </article>
-                    <article class="mjc-ov-card">
-                        <header><i class="fa-solid fa-scale-balanced"></i> Obligation</header>
-                        <div class="mjc-ov-facts">
-                            <div><div class="l">Executed</div><div class="v">{{ dateLabel(Record.ExecutedDate) }}</div></div>
-                            <div><div class="l">Effective</div><div class="v">{{ dateLabel(Record.EffectiveDate) }}</div></div>
-                            <div><div class="l">Notice we owe</div><div class="v">{{ DaysLabel(Record.RenewalNoticeDays) }}</div></div>
-                            <div><div class="l">Cancel window</div><div class="v">{{ DaysLabel(Record.CancellationWindowDays) }}</div></div>
-                            <div><div class="l">Annual increase</div><div class="v">{{ IncreaseLabel }}</div></div>
-                            @if (HasSource) {
-                                <div><div class="l">Created from</div>
+                    <mj-card class="mjc-ov-card" Level="base" Elevation="none" Padding="none" Gap="none">
+                        <header mjCardHeader class="mjc-ov-card__head"><i class="fa-solid fa-building" aria-hidden="true"></i> Parties</header>
+                        <div mjCardBody class="mjc-ov-facts">
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Customer</div>
                                     <div class="v">
-                                        @if (CanOpenSource) {
-                                            <button type="button" class="mjc-ov-link" [mjRecordLink]="Record" FieldName="CreatingRecordID" [EntityName]="Record.CreatingEntity" [RecordID]="Record.CreatingRecordID" [DisplayName]="SourceLabel" [HandleClick]="false" (click)="OpenSource($event)">{{ SourceLabel }}</button>
-                                        } @else { {{ SourceLabel }} }
+                                        @if (Record.CustomerOrganizationID && CustomerName) {
+                                            <button type="button" class="mjc-ov-link" [mjRecordLink]="Record" FieldName="CustomerOrganizationID" [HandleClick]="false" (click)="OpenCustomer($event)">{{ CustomerName }}</button>
+                                        } @else { {{ CustomerName || '—' }} }
                                     </div>
                                 </div>
+                            </mj-row>
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Contact</div>
+                                    <div class="v">
+                                        @if (Record.PrimaryContactPersonID && ContactName) {
+                                            <button type="button" class="mjc-ov-link" [mjRecordLink]="Record" FieldName="PrimaryContactPersonID" [HandleClick]="false" (click)="OpenContact($event)">{{ ContactName }}</button>
+                                        } @else { {{ ContactName || '—' }} }
+                                    </div>
+                                </div>
+                            </mj-row>
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Company</div>
+                                    <div class="v">{{ CompanyName || '—' }}</div>
+                                </div>
+                            </mj-row>
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Agreement</div>
+                                    <div class="v">{{ TemplateName || 'None' }}</div>
+                                </div>
+                            </mj-row>
+                        </div>
+                    </mj-card>
+                    <mj-card class="mjc-ov-card" Level="base" Elevation="none" Padding="none" Gap="none">
+                        <header mjCardHeader class="mjc-ov-card__head"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Obligation</header>
+                        <div mjCardBody class="mjc-ov-facts">
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Executed</div>
+                                    <div class="v">{{ dateLabel(Record.ExecutedDate) }}</div>
+                                </div>
+                            </mj-row>
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Effective</div>
+                                    <div class="v">{{ dateLabel(Record.EffectiveDate) }}</div>
+                                </div>
+                            </mj-row>
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Notice we owe</div>
+                                    <div class="v">{{ DaysLabel(Record.RenewalNoticeDays) }}</div>
+                                </div>
+                            </mj-row>
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Cancel window</div>
+                                    <div class="v">{{ DaysLabel(Record.CancellationWindowDays) }}</div>
+                                </div>
+                            </mj-row>
+                            <mj-row class="mjc-ov-fact" Density="xs">
+                                <div mjRowContent class="mjc-ov-fact__content">
+                                    <div class="l">Annual increase</div>
+                                    <div class="v">{{ IncreaseLabel }}</div>
+                                </div>
+                            </mj-row>
+                            @if (HasSource) {
+                                <mj-row class="mjc-ov-fact" Density="xs">
+                                    <div mjRowContent class="mjc-ov-fact__content">
+                                        <div class="l">Created from</div>
+                                        <div class="v">
+                                            @if (CanOpenSource) {
+                                                <button type="button" class="mjc-ov-link" [mjRecordLink]="Record" FieldName="CreatingRecordID" [EntityName]="Record.CreatingEntity" [RecordID]="Record.CreatingRecordID" [DisplayName]="SourceLabel" [HandleClick]="false" (click)="OpenSource($event)">{{ SourceLabel }}</button>
+                                            } @else { {{ SourceLabel }} }
+                                        </div>
+                                    </div>
+                                </mj-row>
                             }
                         </div>
-                    </article>
-                    <article class="mjc-ov-card mjc-ov-card--wide">
-                        <header><i class="fa-solid fa-person-walking"></i> Next step</header>
-                        @if (NextMove) {
-                            <p class="mjc-ov-next">{{ NextMove }}</p>
-                        } @else {
-                            <p class="mjc-ov-empty">No action needed.</p>
-                        }
-                    </article>
+                    </mj-card>
+                    <mj-card class="mjc-ov-card mjc-ov-card--wide" Level="base" Elevation="none" Padding="none" Gap="none">
+                        <header mjCardHeader class="mjc-ov-card__head"><i class="fa-solid fa-person-walking" aria-hidden="true"></i> Next step</header>
+                        <div mjCardBody>
+                            @if (NextMove) {
+                                <p class="mjc-ov-next">{{ NextMove }}</p>
+                            } @else {
+                                <p class="mjc-ov-empty">No action needed.</p>
+                            }
+                        </div>
+                    </mj-card>
                 </div>
-            </div>
+            </mj-surface>
         </mj-collapsible-panel>
     `,
     styles: [`
-        .mjc-ov { display: flex; flex-direction: column; gap: var(--mj-space-4); padding: var(--mj-space-3) var(--mj-space-4) var(--mj-space-5); }
+        .mjc-ov.mj-surface { display: flex; flex-direction: column; gap: var(--mj-space-4); padding: var(--mj-space-3) var(--mj-space-4) var(--mj-space-5); }
         .mjc-ov-health { display: flex; flex-direction: column; gap: var(--mj-space-2); }
-        .mjc-ov-alert {
-            display: flex; align-items: center; gap: var(--mj-space-2);
+        .mjc-ov-status-card.mj-card {
             padding: var(--mj-space-2) var(--mj-space-3);
-            background: var(--mj-status-warning-bg); color: var(--mj-status-warning-text);
-            border-radius: var(--mj-radius-md); font-size: var(--mj-text-sm); font-weight: 600;
+            border-radius: var(--mj-radius-md);
+            border-color: transparent;
         }
-        .mjc-ov-ok {
-            display: flex; align-items: center; gap: var(--mj-space-2);
-            padding: var(--mj-space-2) var(--mj-space-3);
-            background: var(--mj-status-success-bg); color: var(--mj-status-success-text);
-            border-radius: var(--mj-radius-md); font-size: var(--mj-text-sm); font-weight: 600;
+        .mjc-ov-status-row.mj-row {
+            min-height: 0; padding: 0; border: 0; background: transparent; gap: var(--mj-space-2);
         }
+        .mjc-ov-status-text { font-size: var(--mj-text-sm); font-weight: 600; }
         .mjc-ov-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mj-space-3); }
         @media (max-width: 900px) { .mjc-ov-strip { grid-template-columns: 1fr 1fr; } }
-        .mjc-ov-kpi {
+        .mjc-ov-kpi.mj-stat-tile {
             background: var(--mj-bg-page); border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-md); padding: var(--mj-space-3) var(--mj-space-4);
+            gap: var(--mj-space-0-5);
         }
-        .mjc-ov-kpi .l {
+        .mjc-ov-kpi .mj-metric { min-height: 0; gap: 4px; }
+        .mjc-ov-kpi .mj-metric-label {
             font-size: var(--mj-text-xs); text-transform: uppercase; letter-spacing: .04em;
             color: var(--mj-text-muted); font-weight: 700;
         }
-        .mjc-ov-kpi .v { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; line-height: 1.2; }
-        .mjc-ov-kpi .s { color: var(--mj-text-muted); font-size: var(--mj-text-sm); margin-top: 2px; }
-        .mjc-ov-kpi[data-tone='warning'] .v { color: var(--mj-status-warning-text); }
-        .mjc-ov-kpi[data-tone='success'] .v { color: var(--mj-status-success-text); }
+        .mjc-ov-kpi .mj-metric-value { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+        .mjc-ov-kpi-sub { color: var(--mj-text-muted); font-size: var(--mj-text-sm); margin-top: 2px; display: block; }
         .mjc-ov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--mj-space-3); }
         @media (max-width: 800px) { .mjc-ov-grid { grid-template-columns: 1fr; } }
-        .mjc-ov-card {
+        .mjc-ov-card.mj-card {
             background: var(--mj-bg-page); border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-md); padding: var(--mj-space-3) var(--mj-space-4);
         }
         .mjc-ov-card--wide { grid-column: 1 / -1; }
-        .mjc-ov-card header {
-            display: flex; align-items: center; gap: 8px;
+        .mjc-ov-card__head {
+            display: flex; align-items: center; justify-content: flex-start; gap: 8px;
             font-weight: 700; margin-bottom: var(--mj-space-3); color: var(--mj-text-primary);
         }
-        .mjc-ov-card header i { color: var(--mj-brand-primary); width: 1.1rem; text-align: center; }
+        .mjc-ov-card__head i { color: var(--mj-brand-primary); width: 1.1rem; text-align: center; }
         .mjc-ov-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--mj-space-3); }
+        .mjc-ov-fact.mj-row {
+            min-height: 0; padding: 0; border: 0; background: transparent; align-items: flex-start;
+        }
+        .mjc-ov-fact__content { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .mjc-ov-facts .l {
             font-size: var(--mj-text-xs); text-transform: uppercase; letter-spacing: .04em;
             color: var(--mj-text-muted); font-weight: 700;
         }
-        .mjc-ov-facts .v { font-weight: 650; margin-top: 2px; }
+        .mjc-ov-facts .v { font-weight: 650; margin-top: 2px; color: var(--mj-text-primary); }
         .mjc-ov-link {
             border: 0; padding: 0; background: transparent; color: var(--mj-text-link);
             cursor: pointer; font: inherit; font-weight: 650; text-align: left;
@@ -307,6 +403,9 @@ function termEndsText(days: number | null | undefined): string {
 export class MJCContractOverviewPanel extends BaseFormPanel<ContractEntity> {
     private readonly cdr = inject(ChangeDetectorRef);
     public dateLabel = dateLabel;
+    public ToPrimitiveTone(tone: 'success' | 'warning' | 'muted'): PrimitiveTone {
+        return tone === 'muted' ? 'neutral' : tone;
+    }
 
     /**
      * How many files are linked to this contract, read only while it is awaiting its executed agreement:
@@ -483,7 +582,7 @@ export class MJCContractOverviewPanel extends BaseFormPanel<ContractEntity> {
 }
 
 /**
- * Days until the renewal-notice deadline, TAKEN FROM THE VIEW (bc-aidp-next-golive#168).
+ * Days until the renewal-notice deadline, TAKEN FROM THE VIEW (bc-aidp-next-golive issue 168).
  *
  * This used to be `daysUntil(Record.RenewalNoticeDeadline)`, a local re-derivation that read the
  * stored day from UTC parts — right — and then took "today" from the SERVER'S UTC clock, which is
@@ -570,7 +669,7 @@ export class MJCContractAgreementPanel extends BaseFormPanel<ContractEntity> imp
     }
 
     /**
-     * Re-decide the template whenever the CONTRACT TYPE changes (golive #218).
+     * Re-decide the template whenever the CONTRACT TYPE changes (golive issue 218).
      *
      * `mj-form-field` emits this from its value setter, so it fires for a person's edit and NOT for
      * the programmatic assignment below — writing `Record.ContractTemplateID` directly bypasses the
@@ -636,13 +735,13 @@ export class MJCContractAgreementPanel extends BaseFormPanel<ContractEntity> imp
     }
 
     /**
-     * Read the contract type's `TemplateRequired` flag and `ContractTemplateTypeID` (#114, #150).
+     * Read the contract type's `TemplateRequired` flag and `ContractTemplateTypeID` (issues 114, 150).
      *
      * READ FROM THE FLAGS, NEVER FROM THE TYPE'S NAME. The columns on `ContractType` exist precisely
      * so no code branches on a name someone can rename; `ContractEntityServer` reads the same columns
      * to decide whether to REQUIRE the template this defaults.
      *
-     * Shares `ContractEntity.ReadSelectedContractType()` (#150) so picking a type on a new contract
+     * Shares `ContractEntity.ReadSelectedContractType()` (issue 150) so picking a type on a new contract
      * issues one `RunView` for both renewal-default seeding and template defaulting.
      *
      * THREE-WAY, AND THE THIRD CASE IS LOAD-BEARING. `templateRequired: false` means "this type does
@@ -656,14 +755,21 @@ export class MJCContractAgreementPanel extends BaseFormPanel<ContractEntity> imp
         if (!id) return { templateRequired: false, contractTemplateTypeID: null };
 
         try {
+            const provider = this.FormComponent?.ProviderToUse;
+            await ContractsEngineBase.Instance.Config(false, undefined, provider);
+            const cachedType = ContractsEngineBase.Instance.GetContractTypeByID(id);
+            if (cachedType) {
+                return {
+                    templateRequired: cachedType.TemplateRequired === true,
+                    contractTemplateTypeID: cachedType.ContractTemplateTypeID ?? null,
+                };
+            }
+
             const record = this.Record;
             const row =
                 typeof record?.ReadSelectedContractType === 'function'
                     ? await record.ReadSelectedContractType()
-                    : await ReadContractTypeByID(
-                          (await import('../data/provider')).ScopedRunView(this.FormComponent?.ProviderToUse),
-                          id,
-                      );
+                    : await ReadContractTypeByID(ScopedRunView(provider), id);
             if (!row) return null;
             return {
                 templateRequired: row.TemplateRequired === true,
@@ -675,15 +781,29 @@ export class MJCContractAgreementPanel extends BaseFormPanel<ContractEntity> imp
     }
 
     /**
-     * The newest Published, usable template matching the type's `ContractTemplateTypeID` (#114).
+     * The newest Published, usable template matching the type's `ContractTemplateTypeID` (issue 114).
+     *
+     * Reads from {@link ContractsEngineBase} once loaded so repeated type changes on a new contract
+     * issue zero `RunView` round-trips; falls back to a scoped `RunView` when the engine has not
+     * cached templates (for example in permission-constrained sessions).
      *
      * A FAILED OR EMPTY READ IS SILENT, and deliberately so. This is a convenience: the field stays
      * empty, the picker still works, and the server still refuses a save with no template when the
      * type demands one — which is the message the user needs and the one they would already get.
      */
     private async currentTemplateID(contractTemplateTypeID?: string | null): Promise<string | null> {
-        const { ScopedRunView } = await import('../data/provider');
-        const rv = ScopedRunView(this.FormComponent?.ProviderToUse);
+        const provider = this.FormComponent?.ProviderToUse;
+        try {
+            await ContractsEngineBase.Instance.Config(false, undefined, provider);
+            if (ContractsEngineBase.Instance.IsLoaded) {
+                const cached = ContractsEngineBase.Instance.GetCurrentUsableTemplate(contractTemplateTypeID);
+                if (cached?.ID) return cached.ID;
+            }
+        } catch {
+            /* fall through to direct RunView */
+        }
+
+        const rv = ScopedRunView(provider);
         try {
             const r = await rv.RunView<{ ID: string }>({
                 EntityName: MJC_ENTITIES.ContractTemplate,
@@ -892,18 +1012,18 @@ export class MJCContractProvenanceFieldsPanel extends BaseFormPanel<ContractEnti
     private readonly cdr = inject(ChangeDetectorRef);
 
     /**
-     * THE RAW IDS STAY, AND STAY READ-ONLY. The lookup above is what WRITES them (golive #219).
+     * THE RAW IDS STAY, AND STAY READ-ONLY. The lookup above is what WRITES them (golive issue 219).
      *
      * ── WHY THEY WERE READ-ONLY, WHICH HAS NOT CHANGED ────────────────────────────────────────
      *
      * `CreatingEntityID` is a real FK to `__mj.Entity` and `CreatingRecordID` is the row it names, under
      * `CK_Contract_CreatingPairBothOrNeither` — both or neither. Rendered as two ordinary inputs
-     * (contracts#28 item 18) they produced exactly the two failures the shape invites: editing one
+     * (contracts issue 28 item 18) they produced exactly the two failures the shape invites: editing one
      * alone is a save the constraint refuses, and editing both silently re-points a contract's
      * provenance at an unrelated record. `CTR-000026` still carries the evidence — a hand-typed pair
      * naming `MJ: Explorer Navigation Items` with a record id that is not a UUID.
      *
-     * ── WHAT #219 ADDS, AND WHY IT IS NOT A REVERSAL ──────────────────────────────────────────
+     * ── WHAT ISSUE 219 ADDS, AND WHY IT IS NOT A REVERSAL ─────────────────────────────────────
      *
      * Story C-US1 says finance may attach a MANUALLY created contract to an existing deal. Item 18's
      * read-only made that impossible: the Close Won seam became not just the preferred writer but the
@@ -913,9 +1033,9 @@ export class MJCContractProvenanceFieldsPanel extends BaseFormPanel<ContractEnti
      * in item 18, a read-only audit of what the pair actually holds, sitting under a human-readable name.
      *
      * The SECTION is likewise kept rather than hidden (item 18 asked for it gone, on the premise that
-     * the hero's Source Deal stat replaces it). With #219 that premise becomes true for deals — but the
+     * the hero's Source Deal stat replaces it). With issue 219 that premise becomes true for deals — but the
      * pair is polymorphic and the stat renders only what it can resolve, so the ids stay as the one
-     * place a reader can see the provenance verbatim, which is item 3 of #219.
+     * place a reader can see the provenance verbatim, which is item 3 of issue 219.
      */
     public readonly Fields: ContractFieldSpec[] = [
         { name: 'CreatingEntityID', type: 'textbox', link: 'Record', readOnly: true },
@@ -1029,7 +1149,7 @@ export class MJCContractProvenanceFieldsPanel extends BaseFormPanel<ContractEnti
         this.SelectedLabel = this._deals.find((d) => d.ID === id)?.Label ?? '';
     }
 
-    /** Empty BOTH halves. The constraint's other legal state, and #219's third acceptance criterion. */
+    /** Empty BOTH halves. The constraint's other legal state, and issue 219's third acceptance criterion. */
     public ClearSource(): void {
         if (!this.Record) return;
         this.Record.CreatingEntityID = null;
@@ -1085,7 +1205,7 @@ export class MJCContractProvenanceFieldsPanel extends BaseFormPanel<ContractEnti
     /**
      * Load the options.
      *
-     * With nothing typed this is the contract's customer's deals — #219 item 2's "prefer deals for the
+     * With nothing typed this is the contract's customer's deals — issue 219 item 2's "prefer deals for the
      * contract's customer organization" — ORed with the deal already linked, so a contract pointed at
      * a deal outside its customer still shows what it is pointed AT rather than a blank box. Typing
      * widens the search to every deal by name, number or customer. The clauses themselves live in
@@ -1096,7 +1216,6 @@ export class MJCContractProvenanceFieldsPanel extends BaseFormPanel<ContractEnti
         this.Loading = true;
         this.LoadError = '';
         try {
-            const { ScopedRunView } = await import('../data/provider');
             const rv = ScopedRunView(this.FormComponent?.ProviderToUse);
             const search = (searchText ?? '').trim();
             const filter = search

@@ -43,9 +43,22 @@ import { UserInfoEngine } from '@memberjunction/core-entities';
 import { RegisterClassEx } from '@memberjunction/global';
 import { BaseFormPanel, BaseFormsModule } from '@memberjunction/ng-base-forms';
 import { HierarchyTreeComponent, type HierarchyTreeConfig, type HierarchyNodeEvent } from '@memberjunction/ng-hierarchy-tree';
+import type { PrimitiveTone } from '@memberjunction/ui-primitives-core/core';
+import {
+    MJBadgeComponent,
+    MJBadgeIconDirective,
+    MJCardComponent,
+    MJIconComponent,
+    MJMetricComponent,
+    MJRowComponent,
+    MJRowContentDirective,
+    MJRowLeadingDirective,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 import { RelatedChipsComponent, type BizAppsRelatedLink } from '@mj-biz-apps/common-ng';
 import { ContractEntity, type ContractRenewalField, type ContractState } from '@mj-biz-apps/contracts-entities';
 import { MJC_ENTITIES, MJC_FOREIGN_ENTITIES } from '../data/entity-names';
+import { ScopedRunView } from '../data/provider';
 import { DateAsInput, DateAsText, InputAsDate, type ContractDateField } from './contract-dates';
 
 const COLLAPSE_SETTING = 'mj.identityHeader.collapsed.contract';
@@ -90,153 +103,180 @@ function chipClassFor(state: ContractState): string {
     selector: 'mjc-contract-hero-panel',
     standalone: true,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule, RelatedChipsComponent],
+    imports: [
+        CommonModule,
+        BaseFormsModule,
+        RelatedChipsComponent,
+        MJSurfaceComponent,
+        MJCardComponent,
+        MJBadgeComponent,
+        MJBadgeIconDirective,
+        MJMetricComponent,
+        MJRowComponent,
+        MJRowLeadingDirective,
+        MJRowContentDirective,
+        MJIconComponent,
+    ],
     styleUrls: ['../styles/contracts-kit.css'],
     template: `
-        <div class="mjc-hero" [class.mjc-hero--collapsed]="Collapsed">
-            <div class="mjc-hero__identity">
-                <div class="mjc-hero__avatar" aria-hidden="true">
-                    <i class="fa-solid fa-file-signature"></i>
-                    @if (!EditMode) {
-                        <span class="mjc-hero__presence" [attr.data-tone]="StatusTone" [title]="State"></span>
-                    }
-                </div>
-                <div class="mjc-hero__copy">
-                    <div class="mjc-hero__title-row">
-                        <h1 class="mjc-hero__title">{{ Title }}</h1>
-                    </div>
-                    @if (Record.ContractNumber && !Collapsed) {
-                        <div class="mjc-hero__aka">{{ Record.ContractNumber }}</div>
-                    }
-                    <div class="mjc-hero__badges">
-                        <span class="mjc-hero__entity-chip"><i class="fa-solid fa-file-signature"></i> Contract</span>
-                        <span class="mjc-chip" [class]="'mjc-chip ' + StateChipClass">{{ State }}</span>
-                        @if (TypeName) { <span class="mjc-chip mjc-chip--info">{{ TypeName }}</span> }
-                        @if (Record.HasModifications) {
-                            <span class="mjc-chip mjc-chip--warn"
-                                  title="Standard agreement was modified">
-                                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Agreement modified
-                            </span>
-                        }
-                        @if (IsAwaitingDocument) {
-                            <span class="mjc-chip mjc-chip--warn"
-                                  title="Executed agreement not attached">
-                                <i class="fa-solid fa-file-circle-question" aria-hidden="true"></i> Awaiting document
-                            </span>
+        <mj-surface class="mjc-hero-surface" Level="bare" [Frameless]="true" Padding="none">
+            <mj-card class="mjc-hero" [class.mjc-hero--collapsed]="Collapsed" Level="elevated" Elevation="md" Padding="none" Gap="none">
+                <div class="mjc-hero__identity">
+                    <div class="mjc-hero__avatar" aria-hidden="true">
+                        <i class="fa-solid fa-file-signature"></i>
+                        @if (!EditMode) {
+                            <span class="mjc-hero__presence" [attr.data-tone]="StatusTone" [title]="State"></span>
                         }
                     </div>
-                </div>
-                <button type="button" class="mjc-hero__toggle"
-                    [title]="Collapsed ? 'Expand header' : 'Collapse header'"
-                    [attr.aria-label]="Collapsed ? 'Expand header' : 'Collapse header'"
-                    (click)="ToggleCollapsed()">
-                    <i [class]="Collapsed ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-up'"></i>
-                </button>
-            </div>
-            @if (!Collapsed) {
-                <div class="mjc-hero__summary">
-                    <!--
-                        OUR SIDE FIRST, AND IT IS NOT CALLED "SELLING" (#28 item 8).
-                        
-                        CompanyID is which of OUR entities holds the agreement. Someone scanning contracts
-                        orients by that before they look at who it is with, so it leads the summary rather
-                        than sitting third. "Selling" was also the wrong word: the company holds the
-                        contract whether or not anything is being sold.
-                    -->
-                    <div class="mjc-hero__stat">
-                        <span class="mjc-hero__stat-label">Company</span>
-                        <span class="mjc-hero__stat-val">{{ CompanyName || '—' }}</span>
-                    </div>
-                    <div class="mjc-hero__stat">
-                        <span class="mjc-hero__stat-label">Customer</span>
-                        @if (Record.CustomerOrganizationID && CustomerName) {
-                            <button type="button" class="mjc-hero__stat-val is-link" [mjRecordLink]="Record" FieldName="CustomerOrganizationID" [HandleClick]="false" (click)="OpenCustomer($event)">{{ CustomerName }}</button>
-                        } @else {
-                            <span class="mjc-hero__stat-val">{{ CustomerName || '—' }}</span>
+                    <div class="mjc-hero__copy">
+                        <div class="mjc-hero__title-row">
+                            <h1 class="mjc-hero__title">{{ Title }}</h1>
+                        </div>
+                        @if (Record.ContractNumber && !Collapsed) {
+                            <div class="mjc-hero__aka">{{ Record.ContractNumber }}</div>
                         }
-                    </div>
-                    <div class="mjc-hero__stat">
-                        <span class="mjc-hero__stat-label">Contact</span>
-                        @if (Record.PrimaryContactPersonID && ContactName) {
-                            <button type="button" class="mjc-hero__stat-val is-link" [mjRecordLink]="Record" FieldName="PrimaryContactPersonID" [HandleClick]="false" (click)="OpenContact($event)">{{ ContactName }}</button>
-                        } @else {
-                            <span class="mjc-hero__stat-val">{{ ContactName || '—' }}</span>
-                        }
-                    </div>
-                    <div class="mjc-hero__stat">
-                        <span class="mjc-hero__stat-label">Executed</span>
-                        <span class="mjc-hero__stat-val">{{ DateText(Record.ExecutedDate) }}</span>
-                    </div>
-                    <div class="mjc-hero__stat">
-                        <span class="mjc-hero__stat-label">Effective</span>
-                        <span class="mjc-hero__stat-val">{{ DateText(Record.EffectiveDate) }}</span>
-                    </div>
-                    <div class="mjc-hero__stat">
-                        <span class="mjc-hero__stat-label">Term ends</span>
-                        <span class="mjc-hero__stat-val">{{ DateText(Record.EndDate) }}</span>
-                    </div>
-                    <div class="mjc-hero__stat">
-                        <span class="mjc-hero__stat-label">Agreement</span>
-                        <span class="mjc-hero__stat-val">{{ TemplateName || '—' }}</span>
-                    </div>
-                </div>
-                <!--
-                    THE RELATED ROW IS SHARED, NOT OURS (golive#225).
-
-                    The source link used to be a seventh stat in the grid above, resolved by ~90 lines
-                    of this panel. Sales and orders each needed the same thing and had either a
-                    different answer or none, so the resolving — and, more to the point, the rules
-                    about when a link must NOT be drawn — moved into the shared chip row. All this
-                    panel decides now is which relationships a contract has.
-                -->
-                <bizapps-related-chips
-                    [Links]="RelatedLinks"
-                    [Provider]="FormComponent.ProviderToUse"
-                    (Navigate)="FormComponent.OnFormNavigate($event)" />
-                @if (DaysToEnd !== null) {
-                    <div class="mjc-hero__next">
-                        <span class="mjc-hero__stat-label">Term</span>
-                        <span class="mjc-hero__next-val">{{ EndsInText }}</span>
-                    </div>
-                }
-                @if (EditMode) {
-                    <div class="mjc-hero__edit">
-                        <div class="mjc-hero__field">
-                            <mj-form-field [Record]="Record" [ShowLabel]="true" FieldName="Description"
-                                Type="textarea" [EditMode]="EditMode" [FormContext]="FormContext"></mj-form-field>
+                        <div class="mjc-hero__badges">
+                            <mj-badge Tone="info" Variant="subtle" Size="sm" [Pill]="true">
+                                <i mjBadgeIcon class="fa-solid fa-file-signature" aria-hidden="true"></i>
+                                Contract
+                            </mj-badge>
+                            <mj-badge [Tone]="StateBadgeTone" Variant="subtle" Size="sm" [Pill]="true">{{ State }}</mj-badge>
+                            @if (TypeName) {
+                                <mj-badge Tone="info" Variant="subtle" Size="sm" [Pill]="true">{{ TypeName }}</mj-badge>
+                            }
+                            @if (Record.HasModifications) {
+                                <mj-badge Tone="warning" Variant="subtle" Size="sm" [Pill]="true"
+                                          title="Standard agreement was modified">
+                                    <i mjBadgeIcon class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                    Agreement modified
+                                </mj-badge>
+                            }
+                            @if (IsAwaitingDocument) {
+                                <mj-badge Tone="warning" Variant="subtle" Size="sm" [Pill]="true"
+                                          title="Executed agreement not attached">
+                                    <i mjBadgeIcon class="fa-solid fa-file-circle-question" aria-hidden="true"></i>
+                                    Awaiting document
+                                </mj-badge>
+                            }
                         </div>
                     </div>
+                    <button type="button" class="mjc-hero__toggle"
+                        [title]="Collapsed ? 'Expand header' : 'Collapse header'"
+                        [attr.aria-label]="Collapsed ? 'Expand header' : 'Collapse header'"
+                        (click)="ToggleCollapsed()">
+                        <i [class]="Collapsed ? 'fa-solid fa-chevron-down' : 'fa-solid fa-chevron-up'"></i>
+                    </button>
+                </div>
+                @if (!Collapsed) {
+                    <div class="mjc-hero__summary">
+                        <!--
+                            OUR SIDE FIRST, AND IT IS NOT CALLED "SELLING" (#28 item 8).
+                            
+                            CompanyID is which of OUR entities holds the agreement. Someone scanning contracts
+                            orients by that before they look at who it is with, so it leads the summary rather
+                            than sitting third. "Selling" was also the wrong word: the company holds the
+                            contract whether or not anything is being sold.
+                        -->
+                        <div class="mjc-hero__stat">
+                            <!-- Keep .mjc-hero__stat-label so the protected hero-parties-and-copy baseline verifies Company precedes Customer. -->
+                            <span class="mjc-hero__stat-label">Company</span>
+                            <span class="mjc-hero__stat-val">{{ CompanyName || '—' }}</span>
+                        </div>
+                        <div class="mjc-hero__stat">
+                            @if (Record.CustomerOrganizationID && CustomerName) {
+                                <span class="mjc-hero__stat-label">Customer</span>
+                                <button type="button" class="mjc-hero__stat-val is-link" [mjRecordLink]="Record" FieldName="CustomerOrganizationID" [HandleClick]="false" (click)="OpenCustomer($event)">{{ CustomerName }}</button>
+                            } @else {
+                                <mj-metric Label="Customer" [Value]="CustomerName || '—'" Size="xs" Density="xs" />
+                            }
+                        </div>
+                        <div class="mjc-hero__stat">
+                            @if (Record.PrimaryContactPersonID && ContactName) {
+                                <span class="mjc-hero__stat-label">Contact</span>
+                                <button type="button" class="mjc-hero__stat-val is-link" [mjRecordLink]="Record" FieldName="PrimaryContactPersonID" [HandleClick]="false" (click)="OpenContact($event)">{{ ContactName }}</button>
+                            } @else {
+                                <mj-metric Label="Contact" [Value]="ContactName || '—'" Size="xs" Density="xs" />
+                            }
+                        </div>
+                        <div class="mjc-hero__stat">
+                            <mj-metric Label="Executed" [Value]="DateText(Record.ExecutedDate)" Size="xs" Density="xs" />
+                        </div>
+                        <div class="mjc-hero__stat">
+                            <mj-metric Label="Effective" [Value]="DateText(Record.EffectiveDate)" Size="xs" Density="xs" />
+                        </div>
+                        <div class="mjc-hero__stat">
+                            <mj-metric Label="Term ends" [Value]="DateText(Record.EndDate)" Size="xs" Density="xs" />
+                        </div>
+                        <div class="mjc-hero__stat">
+                            <mj-metric Label="Agreement" [Value]="TemplateName || '—'" Size="xs" Density="xs" />
+                        </div>
+                    </div>
+                    <!--
+                        THE RELATED ROW IS SHARED, NOT OURS (golive issue 225).
+
+                        The source link used to be a seventh stat in the grid above, resolved by ~90 lines
+                        of this panel. Sales and orders each needed the same thing and had either a
+                        different answer or none, so the resolving — and, more to the point, the rules
+                        about when a link must NOT be drawn — moved into the shared chip row. All this
+                        panel decides now is which relationships a contract has.
+                    -->
+                    <bizapps-related-chips
+                        [Links]="RelatedLinks"
+                        [Provider]="FormComponent.ProviderToUse"
+                        (Navigate)="FormComponent.OnFormNavigate($event)" />
+                    @if (DaysToEnd !== null) {
+                        <mj-card class="mjc-hero__next" Level="sunken" Elevation="none" Padding="none" Gap="none">
+                            <mj-row class="mjc-hero__next-row" Density="xs">
+                                <span mjRowLeading class="mjc-hero__stat-label">Term</span>
+                                <span mjRowContent class="mjc-hero__next-val">{{ EndsInText }}</span>
+                            </mj-row>
+                        </mj-card>
+                    }
+                    @if (EditMode) {
+                        <div class="mjc-hero__edit">
+                            <div class="mjc-hero__field">
+                                <mj-form-field [Record]="Record" [ShowLabel]="true" FieldName="Description"
+                                    Type="textarea" [EditMode]="EditMode" [FormContext]="FormContext"></mj-form-field>
+                            </div>
+                        </div>
+                    }
+                    @if (!Record.ContractNumber) {
+                        <mj-card class="mjc-hero__notice" Level="sunken" Elevation="none" Padding="none" Gap="none" Tone="warning">
+                            <mj-row class="mjc-hero__notice-row" Density="xs" Tone="warning">
+                                <mj-icon mjRowLeading Name="info" Size="sm" Tone="warning" [Decorative]="true" />
+                                <span mjRowContent class="mjc-hero__notice-text">Contract number is assigned on save.</span>
+                            </mj-row>
+                        </mj-card>
+                    }
                 }
-                @if (!Record.ContractNumber) {
-                    <div class="mjc-flag">Contract number is assigned on save.</div>
-                }
-            }
-        </div>
+            </mj-card>
+        </mj-surface>
     `,
     styles: [`
-        .mjc-hero {
+        .mjc-hero-surface { flex-shrink: 0; }
+        .mjc-hero.mj-card {
             display: flex; flex-direction: column; gap: var(--mj-space-4);
             padding: 20px 24px; margin-bottom: var(--mj-space-4);
             background: var(--mj-bg-surface-card);
             border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-xl, 16px);
-            box-shadow: var(--mj-shadow-md, 0 4px 16px rgba(0, 0, 0, .08));
+            box-shadow: var(--mj-shadow-md);
             position: relative; overflow: hidden;
             /* Never shrinks: MJ mounts this panel through display:contents hosts, so this div is a
                flex item in the form's fixed-height column, out of reach of MJ's no-shrink rule. With
                overflow hidden its minimum height is 0, and tall panels below would clip it to its
-               title row (bc-aidp-next-golive#287). */
+               title row (bc-aidp-next-golive issue 287). */
             flex-shrink: 0;
         }
         .mjc-hero::before {
             content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3.5px;
-            background: linear-gradient(90deg, #38bdf8 0%, #6366f1 50%, #10b981 100%);
+            background: linear-gradient(90deg, var(--mj-status-info) 0%, var(--mj-brand-primary) 50%, var(--mj-status-success) 100%);
         }
         .mjc-hero__identity { display: flex; align-items: center; gap: var(--mj-space-4); min-width: 0; }
         .mjc-hero__avatar {
             flex: none; width: 60px; height: 60px; border-radius: var(--mj-radius-lg, 14px);
             position: relative; display: flex; align-items: center; justify-content: center;
-            background: linear-gradient(135deg, color-mix(in srgb, var(--mj-brand-primary) 30%, var(--mj-bg-surface)) 0%, color-mix(in srgb, var(--mj-brand-accent, #6366f1) 25%, var(--mj-bg-surface)) 100%);
+            background: linear-gradient(135deg, color-mix(in srgb, var(--mj-brand-primary) 30%, var(--mj-bg-surface)) 0%, color-mix(in srgb, var(--mj-brand-accent, var(--mj-brand-primary)) 25%, var(--mj-bg-surface)) 100%);
             color: var(--mj-brand-primary); font-size: 1.35rem;
             box-shadow: 0 4px 14px color-mix(in srgb, var(--mj-brand-primary) 25%, transparent);
             border: 2px solid color-mix(in srgb, var(--mj-brand-primary) 35%, transparent);
@@ -244,10 +284,10 @@ function chipClassFor(state: ContractState): string {
         .mjc-hero__presence {
             position: absolute; bottom: -2px; right: -2px; width: 13px; height: 13px;
             border-radius: 50%; border: 2.5px solid var(--mj-bg-surface-card);
-            background: var(--mj-text-muted, #94a3b8);
+            background: var(--mj-text-muted);
         }
-        .mjc-hero__presence[data-tone='success'] { background: var(--mj-status-success, #10b981); }
-        .mjc-hero__presence[data-tone='warning'] { background: var(--mj-status-warning, #f59e0b); }
+        .mjc-hero__presence[data-tone='success'] { background: var(--mj-status-success); }
+        .mjc-hero__presence[data-tone='warning'] { background: var(--mj-status-warning); }
         .mjc-hero__copy { min-width: 0; flex: 1; }
         .mjc-hero__title {
             margin: 0; font-size: var(--mj-text-lg, 18px); font-weight: 800;
@@ -259,21 +299,15 @@ function chipClassFor(state: ContractState): string {
             display: flex; align-items: center; flex-wrap: wrap;
             gap: var(--mj-space-2); margin-top: var(--mj-space-2);
         }
-        .mjc-hero__entity-chip {
-            display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
-            border-radius: var(--mj-radius-sm);
-            background: var(--mj-status-info-bg); color: var(--mj-brand-primary);
-            font-size: var(--mj-text-xs); font-weight: 650;
-        }
         .mjc-hero__toggle {
             display: inline-flex; align-items: center; justify-content: center;
             flex: none; width: 32px; height: 32px; margin-left: auto; padding: 0;
             border: 1px solid var(--mj-border-default); border-radius: var(--mj-radius-md, 8px);
-            background: var(--mj-bg-surface-sunken, rgba(255,255,255,.04));
+            background: var(--mj-bg-surface-sunken);
             color: var(--mj-text-secondary); cursor: pointer; font-size: 12px;
         }
         .mjc-hero__toggle:hover {
-            background: var(--mj-bg-surface-hover, rgba(255,255,255,.08));
+            background: var(--mj-bg-surface-hover);
             color: var(--mj-text-primary); border-color: var(--mj-brand-primary);
         }
         .mjc-hero__summary {
@@ -282,26 +316,44 @@ function chipClassFor(state: ContractState): string {
             border-top: 1px solid var(--mj-border-default);
         }
         .mjc-hero__stat { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .mjc-hero__stat .mj-metric { min-height: 0; gap: 3px; }
+        .mjc-hero__stat .mj-metric-label,
         .mjc-hero__stat-label {
             font-size: var(--mj-text-xs); font-weight: 700; letter-spacing: .04em;
             text-transform: uppercase; color: var(--mj-text-muted);
         }
+        .mjc-hero__stat .mj-metric-value,
         .mjc-hero__stat-val {
             font-size: 15px; font-weight: 650; color: var(--mj-text-primary);
             overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            display: block; max-width: 100%;
+        }
+        .mjc-hero__stat .mj-metric-value > span {
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block;
         }
         button.mjc-hero__stat-val, .mjc-hero__stat-val.is-link {
             border: 0; padding: 0; background: transparent; color: var(--mj-text-link);
             cursor: pointer; font: inherit; font-weight: 650; text-align: left;
         }
         button.mjc-hero__stat-val:hover { text-decoration: underline; }
-        .mjc-hero__next {
-            display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px;
+        .mjc-hero__next.mj-card {
             padding: var(--mj-space-3) var(--mj-space-4);
             background: var(--mj-bg-page); border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-md);
         }
-        .mjc-hero__next-val { font-weight: 700; font-size: 15px; }
+        .mjc-hero__next-row.mj-row {
+            min-height: 0; padding: 0; border: 0; background: transparent;
+            flex-wrap: wrap; align-items: baseline; gap: 8px 14px;
+        }
+        .mjc-hero__next-val { font-weight: 700; font-size: 15px; color: var(--mj-text-primary); }
+        .mjc-hero__notice.mj-card {
+            padding: var(--mj-space-2) var(--mj-space-3);
+            border-radius: var(--mj-radius-sm);
+        }
+        .mjc-hero__notice-row.mj-row {
+            min-height: 0; padding: 0; border: 0; background: transparent; gap: var(--mj-space-2);
+        }
+        .mjc-hero__notice-text { font-size: var(--mj-text-xs); line-height: 1.55; }
         .mjc-hero__edit {
             display: flex; flex-direction: column; gap: var(--mj-space-3);
             padding-top: var(--mj-space-3); border-top: 1px solid var(--mj-border-subtle, var(--mj-border-default));
@@ -314,9 +366,9 @@ function chipClassFor(state: ContractState): string {
             font-size: var(--mj-text-xs); font-weight: 700; letter-spacing: .06em;
             text-transform: uppercase; color: var(--mj-text-muted);
         }
-        .mjc-hero--collapsed { padding: 12px 20px; gap: 0; margin-bottom: var(--mj-space-3); }
-        .mjc-hero--collapsed .mjc-hero__avatar { width: 42px; height: 42px; border-radius: var(--mj-radius-md, 10px); font-size: 1.05rem; }
-        .mjc-hero--collapsed .mjc-hero__title { font-size: 1.15rem; }
+        .mjc-hero.mjc-hero--collapsed { padding: 12px 20px; gap: 0; margin-bottom: var(--mj-space-3); }
+        .mjc-hero.mjc-hero--collapsed .mjc-hero__avatar { width: 42px; height: 42px; border-radius: var(--mj-radius-md, 10px); font-size: 1.05rem; }
+        .mjc-hero.mjc-hero--collapsed .mjc-hero__title { font-size: 1.15rem; }
         @media (max-width: 720px) {
             .mjc-hero__identity { align-items: flex-start; }
             .mjc-hero__summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -326,7 +378,7 @@ function chipClassFor(state: ContractState): string {
 export class MJCContractHeroPanel extends BaseFormPanel<ContractEntity> {
 
     /**
-     * A stored `DATE` column rendered from its UTC parts (bc-aidp-next-golive#168).
+     * A stored `DATE` column rendered from its UTC parts (bc-aidp-next-golive issue 168).
      *
      * A field rather than a method so the template binds the shared implementation directly: the
      * defect this replaces was a second, local-zone rendering of the same column, and a wrapper
@@ -380,13 +432,22 @@ export class MJCContractHeroPanel extends BaseFormPanel<ContractEntity> {
 
     public get StateChipClass(): string { return chipClassFor(this.State); }
 
+    public get StateBadgeTone(): PrimitiveTone {
+        switch (this.State) {
+            case 'Active':     return 'success';
+            case 'Executed':   return 'info';
+            case 'Terminated': return 'error';
+            default:           return 'neutral';
+        }
+    }
+
     /* Joined name columns off the base view, through typed members (D-23 / D-26). */
     public get TypeName(): string { return this.Record?.ContractType ?? ''; }
     public get CustomerName(): string { return this.Record?.CustomerOrganization ?? ''; }
     public get CompanyName(): string { return this.Record?.Company ?? ''; }
     public get ContactName(): string { return this.Record?.PrimaryContactPerson ?? ''; }
     public get TemplateName(): string { return this.Record?.ContractTemplate ?? ''; }
-    /* ── Related records — what this contract came from (golive#225, #28 item 1) ────────────────
+    /* ── Related records — what this contract came from (golive issue 225, issue 28 item 1) ────────────────
      *
      * WHAT THIS PANEL STILL DECIDES, AND WHAT IT NO LONGER DOES. It decides that a contract's one
      * relationship worth a chip is the record that created it. Resolving that record's NAME, and
@@ -570,6 +631,20 @@ export class MJCContractHeroPanel extends BaseFormPanel<ContractEntity> {
                         } @else {
                             <div class="mjc-val">{{ Percent(Record.AnnualIncreasePercent) }}</div>
                         }
+                        <div class="mjc-hint">Copied to the subscriptions of linked orders.</div>
+                    </div>
+                    <div class="mjc-field">
+                        <label>Discount continues at renewal</label>
+                        @if (EditMode) {
+                            <select [ngModel]="Record.CarryDiscountOnRenewal" (ngModelChange)="SetCarryDiscount($event)"
+                                    aria-label="Does a first-term discount continue at renewal?">
+                                <option [ngValue]="true">Yes</option>
+                                <option [ngValue]="false">No</option>
+                            </select>
+                        } @else {
+                            <div class="mjc-val">{{ Record.CarryDiscountOnRenewal ? 'Yes' : 'No' }}</div>
+                        }
+                        <div class="mjc-hint">No means a first-term discount lapses at renewal.</div>
                     </div>
                 </div>
 
@@ -585,7 +660,7 @@ export class MJCContractRenewalPanel extends BaseFormPanel<ContractEntity> imple
     private readonly cdr = inject(ChangeDetectorRef);
 
     /**
-     * A stored `DATE` column rendered from its UTC parts (bc-aidp-next-golive#168).
+     * A stored `DATE` column rendered from its UTC parts (bc-aidp-next-golive issue 168).
      *
      * A field rather than a method so the template binds the shared implementation directly: the
      * defect this replaces was a second, local-zone rendering of the same column, and a wrapper
@@ -596,7 +671,7 @@ export class MJCContractRenewalPanel extends BaseFormPanel<ContractEntity> imple
 
     /**
      * Seed the four fields from the Contract Type whenever the type changes on an UNSAVED contract
-     * (golive #217 / C-US1). The rule itself is `ContractEntity.SeedRenewalDefaultsFromType()`; this
+     * (golive issue 217 / C-US1). The rule itself is `ContractEntity.SeedRenewalDefaultsFromType()`; this
      * is only the trigger.
      *
      * WHY `ngDoCheck` AND NOT A CHANGE EVENT. `mj-form-field` emits `ValueChange`, so the Agreement
@@ -615,7 +690,7 @@ export class MJCContractRenewalPanel extends BaseFormPanel<ContractEntity> imple
      * once per distinct type rather than once per pass, and `seedInFlight` stops a second read
      * starting while the first is in the air. A failed read leaves `seededFromTypeID` SET on purpose —
      * retrying from a change-detection pass would turn one unreachable database into a request storm,
-     * and the fields simply stay as the user left them, which is the pre-#217 behaviour.
+     * and the fields simply stay as the user left them, which is the pre-issue-217 behaviour.
      */
     public ngDoCheck(): void {
         const record = this.Record;
@@ -666,10 +741,12 @@ export class MJCContractRenewalPanel extends BaseFormPanel<ContractEntity> imple
      * AUTO-RENEWS IS ONE OF THE TERMS, and leaving it out of the condition is why the empty state
      * used to contradict the screen: `AutoRenew = Yes` with blank day counts showed "No renewal terms
      * recorded" directly beneath a field reading Yes. Auto-renewal is the most consequential renewal
-     * term there is, so the panel is only empty when it is No AND all three numbers are absent.
+     * term there is, so the panel is only empty when it is No, no discount continues, AND all three
+     * numbers are absent.
      */
     public get NoTermsRecorded(): boolean {
         return !this.Record?.AutoRenew &&
+            !this.Record?.CarryDiscountOnRenewal &&
             this.Record?.RenewalNoticeDays == null &&
             this.Record?.CancellationWindowDays == null &&
             this.Record?.AnnualIncreasePercent == null;
@@ -680,12 +757,34 @@ export class MJCContractRenewalPanel extends BaseFormPanel<ContractEntity> imple
      * so the write goes through one place — a two-way binding on `Record.X` works but gives no hook for
      * the dirty notification the form toolbar needs.
      */
-    public Set(field: ContractRenewalField, value: unknown): void {
-        (this.Record as unknown as Record<string, unknown>)[field] = value;
-        // The user has now answered this field, so no later type change may overwrite it (#217). Said
+    public Set(field: ContractRenewalField, value: boolean | number | null): void {
+        if (!this.Record) return;
+        switch (field) {
+            case 'AutoRenew':
+                this.Record.AutoRenew = Boolean(value);
+                break;
+            case 'RenewalNoticeDays':
+                this.Record.RenewalNoticeDays = typeof value === 'number' ? value : null;
+                break;
+            case 'CancellationWindowDays':
+                this.Record.CancellationWindowDays = typeof value === 'number' ? value : null;
+                break;
+            case 'AnnualIncreasePercent':
+                this.Record.AnnualIncreasePercent = typeof value === 'number' ? value : null;
+                break;
+        }
+        // The user has now answered this field, so no later type change may overwrite it (issue 217). Said
         // explicitly rather than inferred from the entity's dirty state: `AutoRenew` starts at No, so a
         // deliberate No is byte-identical to a field nobody has touched.
-        this.Record?.MarkRenewalFieldEdited(field);
+        this.Record.MarkRenewalFieldEdited(field);
+    }
+
+    /**
+     * The carry-discount flag has no contract-type default, so unlike `Set` there is no seeding to
+     * protect from a later type change.
+     */
+    public SetCarryDiscount(value: boolean): void {
+        if (this.Record) this.Record.CarryDiscountOnRenewal = value;
     }
 
     /** The authoritative view column — unlike State, nobody wants this tracking a half-typed edit. */
@@ -783,7 +882,7 @@ export class MJCContractRenewalPanel extends BaseFormPanel<ContractEntity> imple
 })
 export class MJCContractDatesPanel extends BaseFormPanel<ContractEntity> {
     /**
-     * A stored `DATE` column rendered from its UTC parts (bc-aidp-next-golive#168).
+     * A stored `DATE` column rendered from its UTC parts (bc-aidp-next-golive issue 168).
      *
      * A field rather than a method so the template binds the shared implementation directly: the
      * defect this replaces was a second, local-zone rendering of the same column, and a wrapper
@@ -799,7 +898,22 @@ export class MJCContractDatesPanel extends BaseFormPanel<ContractEntity> {
 
     /** UTC midnight of the picked day: the shape a DATE column round-trips as. */
     public SetDate(field: ContractDateField, value: string): void {
-        (this.Record as unknown as Record<string, unknown>)[field] = InputAsDate(value);
+        if (!this.Record) return;
+        const parsed = InputAsDate(value);
+        switch (field) {
+            case 'ExecutedDate':
+                this.Record.ExecutedDate = parsed;
+                break;
+            case 'EffectiveDate':
+                this.Record.EffectiveDate = parsed;
+                break;
+            case 'EndDate':
+                this.Record.EndDate = parsed;
+                break;
+            case 'TerminatedDate':
+                this.Record.TerminatedDate = parsed;
+                break;
+        }
     }
 
     /* EndsInText removed with the hint it fed (issue #28 item 20): the countdown is stated once, in
@@ -843,7 +957,7 @@ export class MJCContractDatesPanel extends BaseFormPanel<ContractEntity> {
     standalone: true,
     encapsulation: ViewEncapsulation.None,
     // The tree needs a usable height of its own: it is an SVG canvas, not flow content, so with no
-    // intrinsic height it draws into a zero box (and logs translate(NaN,NaN) — MJ#3997).
+    // intrinsic height it draws into a zero box (and logs translate(NaN,NaN) — MJ issue 3997).
     // WHY THESE RULES EXIST — measured, not guessed, after reading FORMS_ARCHITECTURE_GUIDE §7d.
     //
     // `Variant="related-entity"` is what puts this section on the left-nav RAIL; removing it drops the
@@ -867,15 +981,39 @@ export class MJCContractDatesPanel extends BaseFormPanel<ContractEntity> {
            straight back to auto - measured blank. AG Grid escapes this because the grid supplies its
            own intrinsic height; a plain div does not. A px min-height resolves regardless of what the
            parent computes to, and stays under the variant's own 800px cap. */
-        /* DIRECT child only. As a descendant selector this also matched the nested .mjc-body wrapper
-           inside the panel, so the floor applied twice and left a tall empty block above the tree. */
-        mjc-contract-lineage-panel > .mjc-body {
+        mjc-contract-lineage-panel .mjc-lineage-surface {
             min-height: 440px;
             overflow-y: auto;
         }
+        mjc-contract-lineage-panel .mjc-lineage-parent,
+        mjc-contract-lineage-panel .mjc-lineage-empty {
+            margin: var(--mj-space-3) var(--mj-space-4);
+        }
+        mjc-contract-lineage-panel .mjc-lineage-parent-row.mj-row,
+        mjc-contract-lineage-panel .mjc-lineage-empty-row.mj-row {
+            min-height: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+        mjc-contract-lineage-panel .mjc-lineage-empty-text {
+            color: var(--mj-text-muted);
+            font-size: var(--mj-text-sm);
+        }
         mjc-contract-lineage-panel mj-hierarchy-tree { display: block; min-height: 380px; }
     `],
-    imports: [CommonModule, FormsModule, BaseFormsModule, HierarchyTreeComponent],
+    imports: [
+        CommonModule,
+        FormsModule,
+        BaseFormsModule,
+        HierarchyTreeComponent,
+        MJSurfaceComponent,
+        MJCardComponent,
+        MJRowComponent,
+        MJRowLeadingDirective,
+        MJRowContentDirective,
+        MJIconComponent,
+    ],
     template: `
         <mj-collapsible-panel
             SectionKey="lineage"
@@ -886,15 +1024,16 @@ export class MJCContractDatesPanel extends BaseFormPanel<ContractEntity> {
             [Form]="FormComponent"
             [FormContext]="FormContext">
 
-            <div class="mjc-body" [class.mjc-body--flush]="HasChildren">
+            <mj-surface class="mjc-lineage-surface" [class.mjc-body--flush]="HasChildren" Level="bare" [Frameless]="true" Padding="none">
                 @if (ParentName) {
-                    <div class="mjc-body">
-                        @if (ParentName) {
-                            <p class="mjc-note">
+                    <mj-card class="mjc-lineage-parent" Level="sunken" Elevation="none" Padding="sm" Gap="none">
+                        <mj-row class="mjc-lineage-parent-row" Density="xs">
+                            <mj-icon mjRowLeading Name="info" Size="sm" Tone="info" [Decorative]="true" />
+                            <p mjRowContent class="mjc-note">
                                 This is a change order to <strong>{{ ParentName }}</strong>.
                             </p>
-                        }
-                    </div>
+                        </mj-row>
+                    </mj-card>
                 }
 
                 <!-- The parent/child tree is MJ's, not ours: ParentContractID is an ordinary
@@ -903,15 +1042,20 @@ export class MJCContractDatesPanel extends BaseFormPanel<ContractEntity> {
                      nodes NAVIGATE — the thing the hand-rolled table could never do. -->
                 <mj-hierarchy-tree
                     [Config]="TreeConfig"
-                    [ActiveRecordID]="Record?.ID ?? undefined"
+                    [ActiveRecordID]="Record.ID"
                     (NodeDoubleClick)="OpenNode($event)" />
 
                 @if (!ParentName && !HasChildren) {
-                    <div class="mjc-empty">
-                        No parent contract, change orders, or superseding contracts.
-                    </div>
+                    <mj-card class="mjc-lineage-empty" Level="sunken" Elevation="none" Padding="md" Gap="none">
+                        <mj-row class="mjc-lineage-empty-row" Density="xs">
+                            <mj-icon mjRowLeading Name="info" Size="sm" Tone="neutral" [Decorative]="true" />
+                            <span mjRowContent class="mjc-lineage-empty-text">
+                                No parent contract, change orders, or superseding contracts.
+                            </span>
+                        </mj-row>
+                    </mj-card>
                 }
-            </div>
+            </mj-surface>
         </mj-collapsible-panel>
     `,
 })
@@ -990,17 +1134,16 @@ export class MJCContractLineagePanel extends BaseFormPanel<ContractEntity> {
 
     private async load(): Promise<void> {
         const me = this.Record!.ID;
-        const rv = await this.scopedRunView();
+        const rv = ScopedRunView(this.FormComponent?.ProviderToUse);
         // Only the COUNT, for the badge and the empty state — mj-hierarchy-tree reads the hierarchy
         // itself from TreeConfig, so duplicating that read here would be a second source of truth.
         try {
-            const r = await rv.RunView<{ ID: string }>({
+            const r = await rv.RunView({
                 EntityName: MJC_ENTITIES.Contract,
-                Fields: ['ID'],
                 ExtraFilter: `ParentContractID = '${me}'`,
-                ResultType: 'simple',
+                ResultType: 'count_only',
             });
-            this.ChildCount = r?.Success ? r.Results.length : 0;
+            this.ChildCount = r?.Success ? (r.TotalRowCount ?? 0) : 0;
             this.HasChildren = this.ChildCount > 0;
         } catch {
             this.ChildCount = 0;
@@ -1008,11 +1151,6 @@ export class MJCContractLineagePanel extends BaseFormPanel<ContractEntity> {
         }
 
         this.cdr.detectChanges();
-    }
-
-    private async scopedRunView() {
-        const { ScopedRunView } = await import('../data/provider');
-        return ScopedRunView(this.FormComponent?.ProviderToUse);
     }
 }
 

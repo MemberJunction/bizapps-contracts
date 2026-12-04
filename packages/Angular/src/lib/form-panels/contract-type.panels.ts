@@ -1,5 +1,5 @@
 /**
- * @fileoverview Custom form panel for `ContractType`'s "Default Contract Terms" section (#149).
+ * @fileoverview Custom form panel for `ContractType`'s "Default Contract Terms" section (issue 149).
  *
  * WHY THIS PANEL REPLACES THE GENERATED `defaultContractTerms` SECTION:
  * `ContractType.DefaultAutoRenew` is a nullable `BIT` whose three states each have distinct meaning
@@ -27,6 +27,14 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RegisterClassEx } from '@memberjunction/global';
 import { BaseFormPanel, BaseFormsModule } from '@memberjunction/ng-base-forms';
+import type { PrimitiveTone } from '@memberjunction/ui-primitives-core/core';
+import {
+    MJBadgeComponent,
+    MJRowComponent,
+    MJRowContentDirective,
+    MJSurfaceBodyDirective,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 import type { ContractTypeEntity } from '@mj-biz-apps/contracts-entities';
 import { MJC_ENTITIES } from '../data/entity-names';
 import {
@@ -62,7 +70,16 @@ export {
     selector: 'mjc-contract-type-defaults-panel',
     standalone: true,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, FormsModule, BaseFormsModule],
+    imports: [
+        CommonModule,
+        FormsModule,
+        BaseFormsModule,
+        MJSurfaceComponent,
+        MJSurfaceBodyDirective,
+        MJRowComponent,
+        MJRowContentDirective,
+        MJBadgeComponent,
+    ],
     styles: [`
         .mjc-ct-defaults-grid {
             display: grid;
@@ -88,65 +105,83 @@ export {
             font-size: var(--mj-text-xs, 0.78rem);
             color: var(--mj-text-muted);
         }
+        .mjc-ct-ro-row.mj-row {
+            min-height: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+        .mjc-ct-ro-row .mj-row-content {
+            align-items: flex-start;
+            flex: 0 1 auto;
+        }
     `],
     template: `
         <mj-collapsible-panel
             SectionKey="defaultContractTerms"
             SectionName="Default Contract Terms"
-            Icon="fa fa-sliders-h"
+            Icon="fa-solid fa-sliders"
             [Form]="FormComponent"
             [FormContext]="FormContext">
-            <div class="mjc-ct-defaults-grid">
-                <div class="mj-forms-field">
-                    <label class="mj-forms-field-label" for="mjc-default-auto-renew">Default Auto Renew</label>
-                    <div class="mj-forms-field-control">
-                        @if (EditMode) {
-                            <select
-                                id="mjc-default-auto-renew"
-                                class="mjc-ct-select"
-                                [ngModel]="AutoRenewOption"
-                                (ngModelChange)="OnAutoRenewChange($event)"
-                                aria-label="Default Auto Renew">
-                                @for (opt of Options; track opt.value) {
-                                    <option [ngValue]="opt.value">{{ opt.label }}</option>
-                                }
-                            </select>
-                            <div class="mjc-ct-hint">
-                                Seeds Contract.AutoRenew on a new contract of this type. Choose "No default" to leave new contracts unchanged.
-                            </div>
-                        } @else {
-                            <span class="mj-forms-field-value">{{ AutoRenewLabel }}</span>
-                        }
+            <mj-surface Level="bare" [Frameless]="true" Padding="none">
+                <div mjSurfaceBody class="mjc-ct-defaults-grid">
+                    <div class="mj-forms-field">
+                        <label class="mj-forms-field-label" for="mjc-default-auto-renew">Default Auto Renew</label>
+                        <div class="mj-forms-field-control">
+                            @if (EditMode) {
+                                <select
+                                    id="mjc-default-auto-renew"
+                                    class="mjc-ct-select"
+                                    [ngModel]="AutoRenewOption"
+                                    (ngModelChange)="OnAutoRenewChange($event)"
+                                    aria-label="Default Auto Renew">
+                                    @for (opt of Options; track opt.value) {
+                                        <option [ngValue]="opt.value">{{ opt.label }}</option>
+                                    }
+                                </select>
+                                <div class="mjc-ct-hint">
+                                    Seeds Contract.AutoRenew on a new contract of this type. Choose "No default" to leave new contracts unchanged.
+                                </div>
+                            } @else {
+                                <mj-row class="mjc-ct-ro-row" Density="xs">
+                                    <span mjRowContent class="mj-forms-field-value">
+                                        <mj-badge [Tone]="AutoRenewTone" Variant="subtle" Size="sm" [Pill]="true">
+                                            {{ AutoRenewLabel }}
+                                        </mj-badge>
+                                    </span>
+                                </mj-row>
+                            }
+                        </div>
                     </div>
+
+                    <mj-form-field
+                        [Record]="Record"
+                        [ShowLabel]="true"
+                        FieldName="DefaultRenewalNoticeDays"
+                        Type="number"
+                        [EditMode]="EditMode"
+                        [FormContext]="FormContext">
+                    </mj-form-field>
+
+                    <mj-form-field
+                        [Record]="Record"
+                        [ShowLabel]="true"
+                        FieldName="DefaultCancellationWindowDays"
+                        Type="number"
+                        [EditMode]="EditMode"
+                        [FormContext]="FormContext">
+                    </mj-form-field>
+
+                    <mj-form-field
+                        [Record]="Record"
+                        [ShowLabel]="true"
+                        FieldName="DefaultAnnualIncreasePercent"
+                        Type="number"
+                        [EditMode]="EditMode"
+                        [FormContext]="FormContext">
+                    </mj-form-field>
                 </div>
-
-                <mj-form-field
-                    [Record]="Record"
-                    [ShowLabel]="true"
-                    FieldName="DefaultRenewalNoticeDays"
-                    Type="number"
-                    [EditMode]="EditMode"
-                    [FormContext]="FormContext">
-                </mj-form-field>
-
-                <mj-form-field
-                    [Record]="Record"
-                    [ShowLabel]="true"
-                    FieldName="DefaultCancellationWindowDays"
-                    Type="number"
-                    [EditMode]="EditMode"
-                    [FormContext]="FormContext">
-                </mj-form-field>
-
-                <mj-form-field
-                    [Record]="Record"
-                    [ShowLabel]="true"
-                    FieldName="DefaultAnnualIncreasePercent"
-                    Type="number"
-                    [EditMode]="EditMode"
-                    [FormContext]="FormContext">
-                </mj-form-field>
-            </div>
+            </mj-surface>
         </mj-collapsible-panel>
     `,
 })
@@ -159,6 +194,12 @@ export class MJCContractTypeDefaultsPanel extends BaseFormPanel<ContractTypeEnti
 
     public get AutoRenewLabel(): string {
         return FormatDefaultAutoRenew(this.Record?.DefaultAutoRenew);
+    }
+
+    public get AutoRenewTone(): PrimitiveTone {
+        if (this.Record?.DefaultAutoRenew === true) return 'success';
+        if (this.Record?.DefaultAutoRenew === false) return 'neutral';
+        return 'info';
     }
 
     public OnAutoRenewChange(choice: string | null | undefined): void {

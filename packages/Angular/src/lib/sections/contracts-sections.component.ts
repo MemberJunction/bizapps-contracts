@@ -18,6 +18,7 @@
  * @module @mj-biz-apps/contracts-ng
  */
 import {
+    ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
     OnInit,
@@ -30,8 +31,8 @@ import {
 import { CommonModule } from '@angular/common';
 import { RegisterClass } from '@memberjunction/global';
 import { BaseResourceComponent } from '@memberjunction/ng-shared';
-import type { MJLeftNavSection } from '@memberjunction/ng-ui-components';
-import type { ResourceData } from '@memberjunction/core-entities';
+import { MJPageLayoutComponent, type MJLeftNavSection } from '@memberjunction/ng-ui-components';
+import { UserInfoEngine, type ResourceData } from '@memberjunction/core-entities';
 
 import { MJCSectionShellComponent } from './section-shell.component';
 import {
@@ -44,6 +45,7 @@ import {
 } from './section-nav.model';
 import { MJC_ENTITIES } from '../data/entity-names';
 import { ScopedRunView } from '../data/provider';
+import { RunContractCounts } from '../data/contract-counts';
 import { NoticeWindowWithin } from '../data/business-day';
 
 import {
@@ -78,9 +80,9 @@ interface MJCHostedPage {
     Error?: { subscribe: (fn: (err: Error) => void) => void };
     /** `BaseResourceComponent` hook the error guard uses to tell the initial load from a refresh. */
     LoadCompleteEvent?: (() => void) | null;
-    /** Hosting `BaseResourceComponent` so hosted sub-pages can publish agent context & client tools (#154). */
+    /** Hosting `BaseResourceComponent` so hosted sub-pages can publish agent context & client tools (issue 154). */
     HostResource?: BaseResourceComponent | null;
-    /** Re-publishes agent context & client tools when a cached sub-page is re-inserted (#154). */
+    /** Re-publishes agent context & client tools when a cached sub-page is re-inserted (issue 154). */
     PublishAgentState?: () => void;
 }
 
@@ -128,6 +130,7 @@ export abstract class MJCSectionBaseComponent extends BaseResourceComponent impl
         // rather than a bug. Orders debugged exactly this; inheriting the fix is cheaper than
         // rediscovering it.
         setTimeout(async () => {
+            queueMicrotask(() => this.NotifyLoadStarted());
             try {
                 await this.showPage(this.ActivePageId!);
                 await this.refreshBadges();
@@ -260,17 +263,17 @@ export abstract class MJCSectionBaseComponent extends BaseResourceComponent impl
      */
     protected restorePageId(): string {
         try {
-            const saved = globalThis.localStorage?.getItem(this.preferenceKey);
+            const saved = UserInfoEngine.Instance.GetSetting(this.preferenceKey);
             if (saved && this.subPages.some((p) => p.Id === saved)) return saved;
         } catch {
-            /* storage unavailable — the default is a fine answer */
+            /* UserInfoEngine not yet configured — the default is a fine answer */
         }
         return this.defaultPageId;
     }
 
     protected persistPageId(pageId: string): void {
         try {
-            globalThis.localStorage?.setItem(this.preferenceKey, pageId);
+            UserInfoEngine.Instance.SetSettingDebounced(this.preferenceKey, pageId);
         } catch {
             /* preferences simply do not persist */
         }
@@ -305,19 +308,22 @@ export abstract class MJCSectionBaseComponent extends BaseResourceComponent impl
 @Component({
     selector: 'mjc-contracts-section',
     standalone: true,
-    imports: [CommonModule, MJCSectionShellComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [CommonModule, MJPageLayoutComponent, MJCSectionShellComponent],
     template: `
-        <mjc-section-shell
-            Title="Contracts"
-            Icon="fa-solid fa-file-signature"
-            Subtitle="What we agreed, and where the paper is"
-            [NavSections]="NavSections"
-            [ActivePageId]="ActivePageId"
-            [Loading]="IsLoading"
-            [Error]="LoadError"
-            (PageSelected)="OnPageSelected($event)">
-            <ng-container #pageHost />
-        </mjc-section-shell>
+        <mj-page-layout>
+            <mjc-section-shell
+                Title="Contracts"
+                Icon="fa-solid fa-file-signature"
+                Subtitle="What we agreed, and where the paper is"
+                [NavSections]="NavSections"
+                [ActivePageId]="ActivePageId"
+                [Loading]="IsLoading"
+                [Error]="LoadError"
+                (PageSelected)="OnPageSelected($event)">
+                <ng-container #pageHost />
+            </mjc-section-shell>
+        </mj-page-layout>
     `,
 })
 export class ContractsSectionResource extends MJCSectionBaseComponent {
@@ -359,27 +365,21 @@ export class ContractsSectionResource extends MJCSectionBaseComponent {
      * so an unreadable count renders no badge at all instead of a "0" that says "nothing to do here".
      */
     protected override async refreshBadges(): Promise<void> {
-        const rv = ScopedRunView();
-        const count = async (filter: string): Promise<number | undefined> => {
-            try {
-                const r = await rv.RunView({ EntityName: MJC_ENTITIES.Contract, ExtraFilter: filter, MaxRows: 1 });
-                return r?.TotalRowCount ?? 0;
-            } catch {
-                return undefined;
-            }
-        };
-
-        const [renewals, awaiting, modified] = await Promise.all([
+        const { Counts } = await RunContractCounts(ScopedRunView(), [
             // The view's own day-count, so the badge counts the same rows the Renewals page then
-            // shows (bc-aidp-next-golive#168). On `CAST(GETUTCDATE() AS date)` the badge lost a
+            // shows (bc-aidp-next-golive issue 168). On `CAST(GETUTCDATE() AS date)` the badge lost a
             // contract every American evening while the page it links to still listed it, because
             // `vwContracts` judges the deadline on `bt.Today` and this judged it on the UTC day.
-            count(`State IN ('Active','Executed') AND ${NoticeWindowWithin(120)}`),
-            count('IsAwaitingDocument = 1'),
-            count('HasModifications = 1'),
+            { Key: 'RenewalsDue', ExtraFilter: `State IN ('Active','Executed') AND ${NoticeWindowWithin(120)}` },
+            { Key: 'AwaitingDocuments', ExtraFilter: 'IsAwaitingDocument = 1' },
+            { Key: 'Modified', ExtraFilter: 'HasModifications = 1' },
         ]);
 
-        this.badges = { RenewalsDue: renewals, AwaitingDocuments: awaiting, Modified: modified };
+        this.badges = {
+            RenewalsDue: Counts['RenewalsDue'] ?? undefined,
+            AwaitingDocuments: Counts['AwaitingDocuments'] ?? undefined,
+            Modified: Counts['Modified'] ?? undefined,
+        };
         this.NavSections = BuildLeftNavSections(this.subPages, this.badges);
     }
 }
@@ -392,19 +392,22 @@ export class ContractsSectionResource extends MJCSectionBaseComponent {
 @Component({
     selector: 'mjc-templates-section',
     standalone: true,
-    imports: [CommonModule, MJCSectionShellComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [CommonModule, MJPageLayoutComponent, MJCSectionShellComponent],
     template: `
-        <mjc-section-shell
-            Title="Templates"
-            Icon="fa-solid fa-file-lines"
-            Subtitle="The standard terms, version by version"
-            [NavSections]="NavSections"
-            [ActivePageId]="ActivePageId"
-            [Loading]="IsLoading"
-            [Error]="LoadError"
-            (PageSelected)="OnPageSelected($event)">
-            <ng-container #pageHost />
-        </mjc-section-shell>
+        <mj-page-layout>
+            <mjc-section-shell
+                Title="Templates"
+                Icon="fa-solid fa-file-lines"
+                Subtitle="The standard terms, version by version"
+                [NavSections]="NavSections"
+                [ActivePageId]="ActivePageId"
+                [Loading]="IsLoading"
+                [Error]="LoadError"
+                (PageSelected)="OnPageSelected($event)">
+                <ng-container #pageHost />
+            </mjc-section-shell>
+        </mj-page-layout>
     `,
 })
 export class ContractsTemplatesSectionResource extends MJCSectionBaseComponent {
@@ -441,19 +444,22 @@ export class ContractsTemplatesSectionResource extends MJCSectionBaseComponent {
 @Component({
     selector: 'mjc-configuration-section',
     standalone: true,
-    imports: [CommonModule, MJCSectionShellComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [CommonModule, MJPageLayoutComponent, MJCSectionShellComponent],
     template: `
-        <mjc-section-shell
-            Title="Configuration"
-            Icon="fa-solid fa-sliders"
-            Subtitle="The vocabularies every contract inherits"
-            [NavSections]="NavSections"
-            [ActivePageId]="ActivePageId"
-            [Loading]="IsLoading"
-            [Error]="LoadError"
-            (PageSelected)="OnPageSelected($event)">
-            <ng-container #pageHost />
-        </mjc-section-shell>
+        <mj-page-layout>
+            <mjc-section-shell
+                Title="Configuration"
+                Icon="fa-solid fa-sliders"
+                Subtitle="The vocabularies every contract inherits"
+                [NavSections]="NavSections"
+                [ActivePageId]="ActivePageId"
+                [Loading]="IsLoading"
+                [Error]="LoadError"
+                (PageSelected)="OnPageSelected($event)">
+                <ng-container #pageHost />
+            </mjc-section-shell>
+        </mj-page-layout>
     `,
 })
 export class ContractsConfigurationSectionResource extends MJCSectionBaseComponent {

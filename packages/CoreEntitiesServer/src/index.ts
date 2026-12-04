@@ -17,7 +17,9 @@
  * loaded below (the contract number, server-side defaults, and the rules that need cross-entity
  * reads) and ONE remote operation, `Contracts.Supersede` (`SupersedeOperation.ts`).
  */
+import { LoadContractsEngine } from '@mj-biz-apps/contracts-entities';
 import { LoadContractEntityServer } from './ContractEntityServer.js';
+import { LoadContractOrderEntityServer } from './ContractOrderEntityServer.js';
 import { LoadContractTemplateEntityServer } from './ContractTemplateEntityServer.js';
 import { LoadContractTemplateProvisionEntityServer } from './ContractTemplateProvisionEntityServer.js';
 import { LoadContractTypeEntityServers } from './ContractTypeEntityServers.js';
@@ -26,6 +28,8 @@ import { LoadContractTemplateModificationEntityServer } from './ContractTemplate
 import { LoadSupersedeOperation } from './SupersedeOperation.js';
 
 export { ContractEntityServer, IsNewlySelected, LoadContractEntityServer } from './ContractEntityServer.js';
+export { ContractOrderEntityServer, LoadContractOrderEntityServer } from './ContractOrderEntityServer.js';
+export * from './renewal-terms.js';
 export {
     ContractTemplateModificationEntityServer,
     LoadContractTemplateModificationEntityServer,
@@ -48,7 +52,10 @@ export * from './delete-guard.js';
  * subclasses silently never register, so every invariant in them stops existing with no error.
  */
 export function LoadMjBizappsContractsEntitiesServer(): void {
+    LoadContractsEngine();
     LoadContractEntityServer();
+    // Copies the contract's renewal terms to a newly linked order's subscriptions (issue #77).
+    LoadContractOrderEntityServer();
     LoadSupersedeOperation();
     LoadContractTemplateModificationEntityServer();
     // R-8's delete guards. These have NO Validate/Save rules at all, so a dropped registration is

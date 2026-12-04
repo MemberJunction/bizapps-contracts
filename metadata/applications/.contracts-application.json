@@ -69,6 +69,83 @@
         }
       ]
     },
+    "relatedEntities": {
+      "MJ: Components": [
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "ContractsRenewalPipeline",
+            "Namespace": "Contracts/Widgets",
+            "Version": "1.0.0",
+            "Title": "Renewal Pipeline",
+            "Description": "Upcoming contract renewals staged by notice-deadline urgency and term-end horizon.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "ContractsRenewalPipelineWidget",
+            "Icon": "fa-solid fa-file-contract",
+            "Category": "Contracts",
+            "SupportedSurfaces": "home,dashboard,desktop-widget",
+            "Specification": {
+              "name": "ContractsRenewalPipeline",
+              "namespace": "Contracts/Widgets",
+              "version": "1.0.0",
+              "title": "Renewal Pipeline",
+              "description": "Upcoming contract renewals staged by notice-deadline urgency and term-end horizon.",
+              "type": "widget",
+              "driverClass": "ContractsRenewalPipelineWidget",
+              "defaultColSpan": 6,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "desktop-widget"
+              ]
+            }
+          },
+          "primaryKey": {
+            "ID": "846250C4-BDD5-4F1A-91E6-813F2565BE17"
+          }
+        },
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "ContractsPendingSignatures",
+            "Namespace": "Contracts/Widgets",
+            "Version": "1.0.0",
+            "Title": "Pending Signatures",
+            "Description": "Contracts awaiting counterparty or internal signature, highlighting overdue signers.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "ContractsPendingSignaturesWidget",
+            "Icon": "fa-solid fa-file-signature",
+            "Category": "Contracts",
+            "SupportedSurfaces": "home,dashboard,mobile,tray",
+            "Specification": {
+              "name": "ContractsPendingSignatures",
+              "namespace": "Contracts/Widgets",
+              "version": "1.0.0",
+              "title": "Pending Signatures",
+              "description": "Contracts awaiting counterparty or internal signature, highlighting overdue signers.",
+              "type": "widget",
+              "driverClass": "ContractsPendingSignaturesWidget",
+              "defaultColSpan": 4,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "mobile",
+                "tray"
+              ]
+            }
+          },
+          "primaryKey": {
+            "ID": "0719B78E-D0D1-4AF9-9B92-2B3B821DDDAE"
+          }
+        }
+      ]
+    },
     "primaryKey": {
       "ID": "7C1D2E3F-4A5B-4C6D-8E9F-0A1B2C3D4E5F"
     },

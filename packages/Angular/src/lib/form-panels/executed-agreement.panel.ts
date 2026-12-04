@@ -1,7 +1,7 @@
 /**
- * @fileoverview Executed agreement — mark WHICH linked file is the signed contract (golive #213).
+ * @fileoverview Executed agreement — mark WHICH linked file is the signed contract (golive issue 213).
  *
- * WHY THIS PANEL EXISTS. Since contracts #36 (golive #203 item 16) `vwContracts.IsAwaitingDocument`
+ * WHY THIS PANEL EXISTS. Since contracts issue 36 (golive issue 203 item 16) `vwContracts.IsAwaitingDocument`
  * clears only when a file linked to the contract carries MJ's file category named
  * 'Executed Agreement'. Files themselves attach through MJ's stock Attachments panel on the form
  * toolbar — but at 6.1.0-edge.4 that panel cannot set a file's category: its upload has no dialog to
@@ -34,6 +34,11 @@
  * is nothing to restore in practice). After either write the form re-reads the record, because the
  * header chip and the Overview health line read the PERSISTED view column rather than re-deriving it.
  *
+ * THE TERMINATION AGREEMENT is a second category on the same list: the signed agreement that ends a
+ * contract before its term. A file in it is always shown with its own chip; marking one is offered
+ * only when the contract has a Terminated Date or already holds such a file, because no other
+ * contract has a termination agreement to mark. It does not affect `IsAwaitingDocument`.
+ *
  * @module @mj-biz-apps/contracts-ng
  */
 import { ChangeDetectorRef, Component, ViewEncapsulation, inject } from '@angular/core';
@@ -44,7 +49,7 @@ import type { MJFileEntity } from '@memberjunction/core-entities';
 import { BaseFormPanel, BaseFormsModule } from '@memberjunction/ng-base-forms';
 import { FileStorageModule, type RecordAttachmentsConfig } from '@memberjunction/ng-file-storage';
 import { MJAlertComponent, MJButtonDirective, MJRefreshButtonComponent } from '@memberjunction/ng-ui-components';
-import { ContractEntity, EXECUTED_AGREEMENT_FILE_CATEGORY } from '@mj-biz-apps/contracts-entities';
+import { ContractEntity, EXECUTED_AGREEMENT_FILE_CATEGORY, TERMINATION_AGREEMENT_FILE_CATEGORY } from '@mj-biz-apps/contracts-entities';
 import { MJC_ENTITIES, MJC_FOREIGN_ENTITIES } from '../data/entity-names';
 import { ScopedRunView } from '../data/provider';
 
@@ -59,6 +64,11 @@ interface LinkedFile {
 /** The view's predicate, in TypeScript: `fc.Name = 'Executed Agreement'` under a case-insensitive collation. */
 function isExecutedAgreementCategory(categoryName: string | null | undefined): boolean {
     return (categoryName ?? '').trim().toLowerCase() === EXECUTED_AGREEMENT_FILE_CATEGORY.toLowerCase();
+}
+
+/** The same comparison for the termination-agreement category. */
+function isTerminationAgreementCategory(categoryName: string | null | undefined): boolean {
+    return (categoryName ?? '').trim().toLowerCase() === TERMINATION_AGREEMENT_FILE_CATEGORY.toLowerCase();
 }
 
 @RegisterClassEx(BaseFormPanel, {
@@ -143,6 +153,10 @@ function isExecutedAgreementCategory(categoryName: string | null | undefined): b
                                                 <span class="mjc-chip mjc-chip--ok">
                                                     <i class="fa-solid fa-file-circle-check" aria-hidden="true"></i> Executed agreement
                                                 </span>
+                                            } @else if (IsTerminationAgreement(f)) {
+                                                <span class="mjc-chip mjc-chip--ok">
+                                                    <i class="fa-solid fa-file-circle-xmark" aria-hidden="true"></i> Termination agreement
+                                                </span>
                                             } @else if (f.CategoryName) {
                                                 <span class="mjc-chip mjc-chip--muted">{{ f.CategoryName }}</span>
                                             } @else {
@@ -157,6 +171,12 @@ function isExecutedAgreementCategory(categoryName: string | null | undefined): b
                                                             [attr.aria-label]="'Unmark ' + f.Name + ' as the executed agreement'">
                                                         Unmark
                                                     </button>
+                                                } @else if (IsTerminationAgreement(f)) {
+                                                    <button mjButton variant="flat" size="sm" type="button" [disabled]="Busy"
+                                                            (click)="UnmarkTermination(f)"
+                                                            [attr.aria-label]="'Unmark ' + f.Name + ' as the termination agreement'">
+                                                        Unmark
+                                                    </button>
                                                 } @else {
                                                     <button mjButton variant="primary" size="sm" type="button"
                                                             [disabled]="Busy || !CategoryID"
@@ -164,6 +184,14 @@ function isExecutedAgreementCategory(categoryName: string | null | undefined): b
                                                             [attr.aria-label]="'Mark ' + f.Name + ' as the executed agreement'">
                                                         Mark as executed agreement
                                                     </button>
+                                                    @if (ShowTermination) {
+                                                        <button mjButton variant="flat" size="sm" type="button"
+                                                                [disabled]="Busy || !TerminationCategoryID"
+                                                                (click)="MarkTermination(f)"
+                                                                [attr.aria-label]="'Mark ' + f.Name + ' as the termination agreement'">
+                                                            Mark as termination agreement
+                                                        </button>
+                                                    }
                                                 }
                                             }
                                         </td>
@@ -181,12 +209,16 @@ function isExecutedAgreementCategory(categoryName: string | null | undefined): b
                     } @else {
                         @if (!CanUpdateFiles) {
                             <div class="mjc-hint">
-                                Marking a file changes its category on MJ: Files, which your roles cannot update.
-                                Ask an administrator to grant update permission on MJ: Files.
+                                You don't have permission to mark a file as the executed agreement.
+                                Please contact your administrator if you need access.
                             </div>
                         } @else if (CategoryMissing) {
                             <mj-alert Variant="warning" Size="sm"
                                       [Message]="'The file category named ' + CategoryName + ' does not exist on this database, so nothing can be marked. The contracts migration V202609010100 seeds it.'" />
+                        }
+                        @if (ShowTermination && CanUpdateFiles && !LoadError && !Loading && !TerminationCategoryID) {
+                            <mj-alert Variant="warning" Size="sm"
+                                      [Message]="'The file category named ' + TerminationCategoryName + ' does not exist on this database, so no file can be marked as the termination agreement. It ships in the contracts metadata.'" />
                         }
                         @if (Unreadable) {
                             <div class="mjc-hint">
@@ -202,6 +234,12 @@ function isExecutedAgreementCategory(categoryName: string | null | undefined): b
                         “Awaiting document” clears when a linked file is marked as the executed agreement. Removing
                         and opening files stays with the Attachments button on the toolbar.
                     </div>
+                    @if (ShowTermination) {
+                        <div class="mjc-hint">
+                            This contract has a Terminated Date or a termination agreement on file: the signed
+                            early-termination agreement is the linked file marked as the termination agreement.
+                        </div>
+                    }
                 </div>
             </div>
         </mj-collapsible-panel>
@@ -231,6 +269,9 @@ export class MJCContractExecutedAgreementPanel extends BaseFormPanel<ContractEnt
     public CategoryID: string | null = null;
     /** True after a successful load that found no category row — a database the migration has not reached. */
     public CategoryMissing = false;
+    public readonly TerminationCategoryName = TERMINATION_AGREEMENT_FILE_CATEGORY;
+    /** The `MJ: File Categories` row named {@link TERMINATION_AGREEMENT_FILE_CATEGORY}, resolved per load; null when absent. */
+    public TerminationCategoryID: string | null = null;
     public Loading = false;
     /** True while a Mark/Unmark is in flight, so a button cannot be double-fired. */
     public Busy = false;
@@ -314,6 +355,18 @@ export class MJCContractExecutedAgreementPanel extends BaseFormPanel<ContractEnt
         return isExecutedAgreementCategory(file.CategoryName);
     }
 
+    public IsTerminationAgreement(file: LinkedFile): boolean {
+        return isTerminationAgreementCategory(file.CategoryName);
+    }
+
+    /**
+     * Whether the termination-agreement controls and copy show: only a contract with a Terminated Date,
+     * or one that already holds a file in that category, has a termination agreement to point at.
+     */
+    public get ShowTermination(): boolean {
+        return this.Record?.TerminatedDate != null || this._files.some((f) => this.IsTerminationAgreement(f));
+    }
+
     /** The form's toolbar Refresh, or a refresh this panel triggered after a write: re-read the list. */
     public override OnRecordRefreshed(): void {
         void this.load();
@@ -333,6 +386,15 @@ export class MJCContractExecutedAgreementPanel extends BaseFormPanel<ContractEnt
 
     public async Unmark(file: LinkedFile): Promise<void> {
         await this.setCategory(file, null, `Unmarked — ${file.Name} is no longer the executed agreement.`);
+    }
+
+    public async MarkTermination(file: LinkedFile): Promise<void> {
+        if (!this.TerminationCategoryID) return;
+        await this.setCategory(file, this.TerminationCategoryID, `Marked — ${file.Name} is the termination agreement.`);
+    }
+
+    public async UnmarkTermination(file: LinkedFile): Promise<void> {
+        await this.setCategory(file, null, `Unmarked — ${file.Name} is no longer the termination agreement.`);
     }
 
     /** The host form's provider, so this panel reads and writes wherever the record it is showing came from. */
@@ -376,14 +438,51 @@ export class MJCContractExecutedAgreementPanel extends BaseFormPanel<ContractEnt
         if (!refreshed) await this.load();
     }
 
-    /** Category row, then links, then the files they name — three reads, the last two skipped when nothing is linked. */
+    /** Both category rows + record links batched in one `RunViews` call, then the files they name (skipped when nothing is linked). */
     private async load(): Promise<void> {
         if (!this.Record?.IsSaved) return;
         this.Loading = true;
         try {
             const rv = ScopedRunView(this.FormComponent?.ProviderToUse);
-            await this.resolveCategory(rv);
-            this._files = await this.loadLinkedFiles(rv);
+            const entityID = this.Record.EntityInfo.ID;
+            const [categoryResult, terminationResult, linksResult] = await rv.RunViews([
+                {
+                    EntityName: MJC_FOREIGN_ENTITIES.FileCategory,
+                    Fields: ['ID', 'Name'],
+                    ExtraFilter: `Name = '${EscapeSQLString(EXECUTED_AGREEMENT_FILE_CATEGORY)}'`,
+                    ResultType: 'simple',
+                },
+                {
+                    EntityName: MJC_FOREIGN_ENTITIES.FileCategory,
+                    Fields: ['ID', 'Name'],
+                    ExtraFilter: `Name = '${EscapeSQLString(TERMINATION_AGREEMENT_FILE_CATEGORY)}'`,
+                    ResultType: 'simple',
+                },
+                {
+                    EntityName: MJC_FOREIGN_ENTITIES.FileEntityRecordLink,
+                    Fields: ['ID', 'FileID'],
+                    ExtraFilter: `EntityID = '${EscapeSQLString(entityID)}' AND RecordID = '${EscapeSQLString(this.Record.ID)}'`,
+                    ResultType: 'simple',
+                },
+            ]);
+            if (!categoryResult?.Success) {
+                throw new Error(categoryResult?.ErrorMessage || 'file categories could not be read');
+            }
+            const categoryRows = categoryResult.Results as Array<{ ID: string; Name: string }>;
+            this.CategoryID = categoryRows[0]?.ID ?? null;
+            this.CategoryMissing = !this.CategoryID;
+
+            if (!terminationResult?.Success) {
+                throw new Error(terminationResult?.ErrorMessage || 'file categories could not be read');
+            }
+            const terminationRows = terminationResult.Results as Array<{ ID: string; Name: string }>;
+            this.TerminationCategoryID = terminationRows[0]?.ID ?? null;
+
+            if (!linksResult?.Success) {
+                throw new Error(linksResult?.ErrorMessage || 'file links could not be read');
+            }
+            const linkRows = linksResult.Results as Array<{ ID: string; FileID: string }>;
+            this._files = await this.loadFilesByLinks(rv, linkRows);
             // A later success clears an earlier failure, and clears it HERE rather than at the top of the
             // try, so a reload does not blank the explanation while it is in flight.
             this.LoadError = '';
@@ -399,37 +498,18 @@ export class MJCContractExecutedAgreementPanel extends BaseFormPanel<ContractEnt
         }
     }
 
-    /** The category the view resolves on, looked up the way the view does it: by Name. */
-    private async resolveCategory(rv: RunView): Promise<void> {
-        const r = await rv.RunView<{ ID: string; Name: string }>({
-            EntityName: MJC_FOREIGN_ENTITIES.FileCategory,
-            Fields: ['ID', 'Name'],
-            ExtraFilter: `Name = '${EscapeSQLString(EXECUTED_AGREEMENT_FILE_CATEGORY)}'`,
-            ResultType: 'simple',
-        });
-        if (!r?.Success) throw new Error(r?.ErrorMessage || 'file categories could not be read');
-        this.CategoryID = r.Results[0]?.ID ?? null;
-        this.CategoryMissing = !this.CategoryID;
-    }
-
     /**
-     * The links for THIS record, then the files they name — through MJ's polymorphic
-     * `MJ: File Entity Record Links` (EntityID + RecordID), which is where the view looks too.
+     * Load the `MJ: Files` entities named by `links`.
      * `entity_object` on the files is load-bearing: Mark/Unmark save the very entity that was read.
      */
-    private async loadLinkedFiles(rv: RunView): Promise<LinkedFile[]> {
-        const entityID = this.Record.EntityInfo.ID;
-        const links = await rv.RunView<{ ID: string; FileID: string }>({
-            EntityName: MJC_FOREIGN_ENTITIES.FileEntityRecordLink,
-            Fields: ['ID', 'FileID'],
-            ExtraFilter: `EntityID = '${EscapeSQLString(entityID)}' AND RecordID = '${EscapeSQLString(this.Record.ID)}'`,
-            ResultType: 'simple',
-        });
-        if (!links?.Success) throw new Error(links?.ErrorMessage || 'file links could not be read');
+    private async loadFilesByLinks(
+        rv: RunView,
+        linkRows: ReadonlyArray<{ ID: string; FileID: string }>,
+    ): Promise<LinkedFile[]> {
         this.Unreadable = 0;
-        if (!links.Results.length) return [];
+        if (!linkRows.length) return [];
 
-        const ids = links.Results.map((l) => `'${EscapeSQLString(l.FileID)}'`).join(',');
+        const ids = linkRows.map((l) => `'${EscapeSQLString(l.FileID)}'`).join(',');
         const files = await rv.RunView<MJFileEntity>({
             EntityName: MJC_FOREIGN_ENTITIES.File,
             ExtraFilter: `ID IN (${ids})`,
@@ -437,7 +517,7 @@ export class MJCContractExecutedAgreementPanel extends BaseFormPanel<ContractEnt
             ResultType: 'entity_object',
         });
         if (!files?.Success) throw new Error(files?.ErrorMessage || 'file details could not be read');
-        this.Unreadable = Math.max(0, links.Results.length - files.Results.length);
+        this.Unreadable = Math.max(0, linkRows.length - files.Results.length);
         return files.Results.map((f) => ({ FileID: f.ID, Name: f.Name, CategoryName: f.Category, Entity: f }));
     }
 }

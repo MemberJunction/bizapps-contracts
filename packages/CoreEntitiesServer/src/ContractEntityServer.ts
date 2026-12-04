@@ -21,11 +21,13 @@ import { RegisterClass, UUIDsEqual } from '@memberjunction/global';
 import {
     BuildCurrentTemplateFilter,
     ContractEntity,
+    ContractsEngineBase,
     CurrentTemplateOrderBy,
     IsSameContractLevel,
     MayWriteDefaultTemplate,
 } from '@mj-biz-apps/contracts-entities';
 import { GuardedDelete, plural } from './delete-guard.js';
+import { ApplyContractRenewalTerms, E_CONTRACT_ORDER, type RenewalTermsOutcome, ReportRenewalTermsOutcome } from './renewal-terms.js';
 
 /**
  * The template a contract being CREATED should carry when its creator named none, or null to leave
@@ -149,7 +151,7 @@ export const ASSIGN_CONTRACT_NUMBER_SQL: PlatformSQL = {
     default: `DECLARE @contractNumber NVARCHAR(50);
              EXEC __mj_BizAppsContracts.spAssignNextContractNumber @ContractNumber = @contractNumber OUTPUT;
              SELECT @contractNumber AS ContractNumber;`,
-    postgresql: `SELECT __mj_BizAppsContracts."spAssignNextContractNumber"() AS "ContractNumber";`,
+    postgresql: `SELECT __mj_bizappscontracts."spAssignNextContractNumber"() AS "ContractNumber";`,
 };
 
 /**
@@ -183,12 +185,12 @@ export function lineageProbeSQL(
         postgresql: `WITH RECURSIVE lineage AS (
                  SELECT "ID", "${column}", 1 AS "Depth",
                         "ContractNumber"::text AS "Chain"
-                   FROM __mj_BizAppsContracts."Contract"
+                   FROM __mj_bizappscontracts."Contract"
                   WHERE "ID" = '${startID}'
                  UNION ALL
                  SELECT c."ID", c."${column}", l."Depth" + 1,
                         l."Chain" || ' -> ' || c."ContractNumber"
-                   FROM __mj_BizAppsContracts."Contract" c
+                   FROM __mj_bizappscontracts."Contract" c
                    JOIN lineage l ON c."ID" = l."${column}"
                   WHERE l."Depth" < 50
              )
@@ -255,28 +257,28 @@ export function modificationsAgainstTemplateSQL(contractID: string, templateID: 
               WHERE NOT EXISTS (SELECT 1 FROM covered cv WHERE cv.Origin = h.[ContractID]);`,
         postgresql: `WITH RECURSIVE subtree AS (
                  SELECT "ID", 1 AS "Depth"
-                   FROM __mj_BizAppsContracts."Contract"
+                   FROM __mj_bizappscontracts."Contract"
                   WHERE "ID" = '${contractID}'
                  UNION ALL
                  SELECT c."ID", s."Depth" + 1
-                   FROM __mj_BizAppsContracts."Contract" c
+                   FROM __mj_bizappscontracts."Contract" c
                    JOIN subtree s ON c."ParentContractID" = s."ID"
                   WHERE s."Depth" < 50
              ),
              hits AS (
                  SELECT m."ContractID"
-                   FROM __mj_BizAppsContracts."ContractTemplateModification" m
-                   JOIN __mj_BizAppsContracts."ContractTemplateProvision" p ON p."ID" = m."ContractTemplateProvisionID"
+                   FROM __mj_bizappscontracts."ContractTemplateModification" m
+                   JOIN __mj_bizappscontracts."ContractTemplateProvision" p ON p."ID" = m."ContractTemplateProvisionID"
                    JOIN subtree s ON s."ID" = m."ContractID"
                   WHERE p."ContractTemplateID" = '${templateID}'
              ),
              ancestry AS (
                  SELECT o."ContractID" AS "Origin", c."ID", c."ParentContractID", c."ContractTemplateID", 1 AS "Depth"
                    FROM (SELECT DISTINCT "ContractID" FROM hits) o
-                   JOIN __mj_BizAppsContracts."Contract" c ON c."ID" = o."ContractID"
+                   JOIN __mj_bizappscontracts."Contract" c ON c."ID" = o."ContractID"
                  UNION ALL
                  SELECT a."Origin", c."ID", c."ParentContractID", c."ContractTemplateID", a."Depth" + 1
-                   FROM __mj_BizAppsContracts."Contract" c
+                   FROM __mj_bizappscontracts."Contract" c
                    JOIN ancestry a ON c."ID" = a."ParentContractID"
                   WHERE a."Depth" < 50
              ),
@@ -351,6 +353,9 @@ export function TemplateClearRefusalMessage(counts: TemplateClearCounts): string
 
 @RegisterClass(BaseEntity, 'MJ_BizApps_Contracts: Contracts')
 export class ContractEntityServer extends ContractEntity {
+    /** What the last save's copy to subscriptions did (issue #77). Null when no copy ran. */
+    public LastRenewalTermsOutcome: RenewalTermsOutcome | null = null;
+
     /**
      * Mint `ContractNumber` on first save, default an empty `ContractTemplateID` when the type requires
      * one (see {@link ResolveServerDefaultTemplate}), then persist.
@@ -362,6 +367,11 @@ export class ContractEntityServer extends ContractEntity {
      *
      * Contracts needs no `SkipRelatedCollections` dance, unlike orders: nothing here prepares child
      * rows before the graph executor runs, so the plain save carries `Modifications` with it.
+     *
+     * After the save, a change to the annual increase or the carry-discount flag is copied to the
+     * subscriptions of every linked order (issue #77, `renewal-terms.ts`). A subscription that refuses
+     * the value is logged and reported on {@link LastRenewalTermsOutcome}; the contract save still
+     * succeeds, because the contract records the paper whatever Orders accepts.
      */
     public override async Save(): Promise<boolean> {
         try {
@@ -392,7 +402,19 @@ export class ContractEntityServer extends ContractEntity {
             if (template) {
                 this.ContractTemplateID = template;
             }
-            return await super.Save();
+            // Read before the save clears the dirty flags. A new contract has no linked orders yet, so
+            // only an edit to a saved one can have subscriptions to update.
+            const termsChanged =
+                this.IsSaved &&
+                (!!this.GetFieldByName('AnnualIncreasePercent')?.Dirty ||
+                    !!this.GetFieldByName('CarryDiscountOnRenewal')?.Dirty);
+            if (!(await super.Save())) return false;
+
+            this.LastRenewalTermsOutcome = null;
+            if (termsChanged) {
+                await this.copyRenewalTerms();
+            }
+            return true;
         } catch (err) {
             LogError(`ContractEntityServer.Save failed for contract ${this.ContractNumber ?? this.ID}: ${err}`);
             throw err;
@@ -548,6 +570,13 @@ export class ContractEntityServer extends ContractEntity {
                         `negotiated. Remove ${n === 1 ? 'it' : 'them'} first if this contract really should go.`,
                 },
                 {
+                    EntityName: E_CONTRACT_ORDER,
+                    Filter: `ContractID = '${this.ID}'`,
+                    Describe: (n) =>
+                        `It governs ${plural(n, 'order')}, whose subscriptions take their renewal terms from it. ` +
+                        `Remove the order ${n === 1 ? 'link' : 'links'} first if this contract really should go.`,
+                },
+                {
                     EntityName: 'MJ_BizApps_Contracts: Contracts',
                     Filter: `ParentContractID = '${this.ID}'`,
                     Describe: (n) =>
@@ -564,6 +593,18 @@ export class ContractEntityServer extends ContractEntity {
             ],
             (o) => super.Delete(o),
         );
+    }
+
+    /** Copy this contract's renewal terms to the subscriptions of its linked orders. */
+    private async copyRenewalTerms(): Promise<void> {
+        const terms = {
+            ContractID: this.ID,
+            ContractNumber: this.ContractNumber,
+            AnnualIncreasePercent: this.AnnualIncreasePercent,
+            CarryDiscountOnRenewal: this.CarryDiscountOnRenewal,
+        };
+        this.LastRenewalTermsOutcome = await ApplyContractRenewalTerms(this.RunViewProviderToUse, terms, this.ContextCurrentUser);
+        ReportRenewalTermsOutcome(terms, this.LastRenewalTermsOutcome);
     }
 
     /**
@@ -651,19 +692,19 @@ export class ContractEntityServer extends ContractEntity {
      * actionable where "invalid template" sends the user back to the same picker.
      */
     private async retiredTemplateType(): Promise<string | null> {
-        const template = await this.RunViewProviderToUse.RunView<{ ContractTemplateTypeID: string }>(
-            {
-                EntityName: 'MJ_BizApps_Contracts: Contract Templates',
-                ExtraFilter: `ID = '${this.ContractTemplateID}'`,
-                Fields: ['ContractTemplateTypeID'],
-                ResultType: 'simple',
-            },
-            this.ContextCurrentUser,
-        );
-        const typeID = template?.Results?.[0]?.ContractTemplateTypeID;
+        const template = await this.selectedTemplate();
+        const typeID = template?.ContractTemplateTypeID;
         // A template we cannot read is not a template we can call retired. Staying silent leaves the
         // FK constraint as the floor, which is the right failure for a missing row.
         if (!typeID) return null;
+
+        const engine = ContractsEngineBase.Instance;
+        if (engine.MatchesProvider(this.ProviderToUse)) {
+            const cachedType = engine.GetContractTemplateTypeByID(typeID);
+            if (cachedType) {
+                return cachedType.Status === RETIRED ? cachedType.Name : null;
+            }
+        }
 
         const type = await this.RunViewProviderToUse.RunView<{ Name: string; Status: string | null }>(
             {
@@ -836,19 +877,7 @@ export class ContractEntityServer extends ContractEntity {
         if (!this.isNewlySelected('SupersededByContractID')) return;
         if (UUIDsEqual(this.SupersededByContractID, this.ID)) return;
 
-        const target = await this.RunViewProviderToUse.RunView<{
-            ContractNumber: string;
-            CustomerOrganizationID: string;
-        }>(
-            {
-                EntityName: 'MJ_BizApps_Contracts: Contracts',
-                ExtraFilter: `ID = '${this.SupersededByContractID}'`,
-                Fields: ['ContractNumber', 'CustomerOrganizationID'],
-                ResultType: 'simple',
-            },
-            this.ContextCurrentUser,
-        );
-        const row = target?.Results?.[0];
+        const row = await this.supersededTarget();
         // Not-found is refuseCrossLevelSupersession's to report — see the note above.
         if (!row) return;
 
@@ -878,16 +907,7 @@ export class ContractEntityServer extends ContractEntity {
         // not the same thing as trusting another layer to catch it.
         if (UUIDsEqual(this.SupersededByContractID, this.ID)) return;
 
-        const target = await this.RunViewProviderToUse.RunView<{ ContractNumber: string; ParentContractID: string | null }>(
-            {
-                EntityName: 'MJ_BizApps_Contracts: Contracts',
-                ExtraFilter: `ID = '${this.SupersededByContractID}'`,
-                Fields: ['ContractNumber', 'ParentContractID'],
-                ResultType: 'simple',
-            },
-            this.ContextCurrentUser,
-        );
-        const row = target?.Results?.[0];
+        const row = await this.supersededTarget();
         if (!row) {
             // A contract cannot be superseded by one that does not exist — the successor must be saved
             // before anything can point at it. `FK_Contract_SupersededBy` would refuse this too, but it
@@ -1082,20 +1102,92 @@ export class ContractEntityServer extends ContractEntity {
      * same `isNewlySelected` gate as R-5, which also means an ordinary re-save of an existing contract
      * costs nothing.
      */
-    private async refuseUnusableTemplate(result: ValidationResult): Promise<void> {
-        if (!this.ContractTemplateID) return;
-        if (!this.isNewlySelected('ContractTemplateID')) return;
-
-        const template = await this.RunViewProviderToUse.RunView<{ Name: string; IsUsable: boolean; Status: string }>(
+    /**
+     * Single memoized read of the superseded target contract shared by
+     * `refuseCrossLevelSupersession` and `refuseCrossCustomerSupersession`, avoiding two separate
+     * `RunView` round-trips against the same row during one validation pass.
+     */
+    private async supersededTarget(): Promise<{
+        ContractNumber: string;
+        ParentContractID: string | null;
+        CustomerOrganizationID: string;
+    } | null> {
+        const id = this.SupersededByContractID;
+        if (!id) return null;
+        if (this.cachedSupersededTarget?.id === id) {
+            return this.cachedSupersededTarget.row;
+        }
+        const target = await this.RunViewProviderToUse.RunView<{
+            ContractNumber: string;
+            ParentContractID: string | null;
+            CustomerOrganizationID: string;
+        }>(
             {
-                EntityName: 'MJ_BizApps_Contracts: Contract Templates',
-                ExtraFilter: `ID = '${this.ContractTemplateID}'`,
-                Fields: ['Name', 'IsUsable', 'Status'],
+                EntityName: 'MJ_BizApps_Contracts: Contracts',
+                ExtraFilter: `ID = '${id}'`,
+                Fields: ['ContractNumber', 'ParentContractID', 'CustomerOrganizationID'],
                 ResultType: 'simple',
             },
             this.ContextCurrentUser,
         );
-        const row = template?.Results?.[0];
+        const row = target?.Results?.[0] ?? null;
+        this.cachedSupersededTarget = { id, row };
+        return row;
+    }
+
+    private cachedSupersededTarget:
+        | {
+              id: string;
+              row: { ContractNumber: string; ParentContractID: string | null; CustomerOrganizationID: string } | null;
+          }
+        | undefined = undefined;
+
+    /**
+     * Single memoized read of the newly selected template shared by `refuseUnusableTemplate` and
+     * `retiredTemplateType`, avoiding two separate `RunView` round-trips against the same row.
+     */
+    private async selectedTemplate(): Promise<{
+        Name: string;
+        IsUsable: boolean;
+        Status: string;
+        ContractTemplateTypeID: string;
+    } | null> {
+        const id = this.ContractTemplateID;
+        if (!id) return null;
+        if (this.cachedSelectedTemplate?.id === id) {
+            return this.cachedSelectedTemplate.row;
+        }
+        const template = await this.RunViewProviderToUse.RunView<{
+            Name: string;
+            IsUsable: boolean;
+            Status: string;
+            ContractTemplateTypeID: string;
+        }>(
+            {
+                EntityName: 'MJ_BizApps_Contracts: Contract Templates',
+                ExtraFilter: `ID = '${id}'`,
+                Fields: ['Name', 'IsUsable', 'Status', 'ContractTemplateTypeID'],
+                ResultType: 'simple',
+            },
+            this.ContextCurrentUser,
+        );
+        const row = template?.Results?.[0] ?? null;
+        this.cachedSelectedTemplate = { id, row };
+        return row;
+    }
+
+    private cachedSelectedTemplate:
+        | {
+              id: string;
+              row: { Name: string; IsUsable: boolean; Status: string; ContractTemplateTypeID: string } | null;
+          }
+        | undefined = undefined;
+
+    private async refuseUnusableTemplate(result: ValidationResult): Promise<void> {
+        if (!this.ContractTemplateID) return;
+        if (!this.isNewlySelected('ContractTemplateID')) return;
+
+        const row = await this.selectedTemplate();
         // A template we cannot read is not one we can call unusable — the FK stays the floor.
         if (!row) return;
 
