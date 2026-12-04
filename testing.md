@@ -100,6 +100,7 @@ The integration bundles, and what each covers, are listed in
 | Metadata push | ✅ manual | — | 2026-08-18: `errorCount: 0`, 7 created / 9 updated, twice from zero. Not automated. Issue #80 records a later push into an empty database rolling back on `FK_MLModelScoringBinding_MLModel`, because `directoryOrder` does not list the `ml-*` folders |
 | Screens render at all | ✅ manual | — | driven in system Chrome, 2026-08-18: 3 sections, 5 rail items, dashboard tiles, 0 console errors; screenshots in `design-docs/ui-design/`. `test-harnesses/render-check.mjs` scripts the check outside the suite. **Not automated** |
 | Screen BEHAVIOUR (filter, open, edit, save) | ✗ | ✗ | nothing clicks through a create → filter → open → edit → save cycle yet. This is the biggest single gap |
+| `contracts-overview-render` (`OV1`–`OV4`) | ✅ 3 (`overview-render-integration.test.ts`) | ⚠ seeded Vitest green; live DB queued (L3 follow-up) | Multi-domain seeded read-only overview checks across Contract Hero/Overview, ContractType three-state `DefaultAutoRenew`, Organization Agreements, and Person Agreements (`packages/IntegrationTests/src/checks/overview-render.checks.ts`, wired into `test-harnesses/integration.mjs`). Executed end-to-end against seeded multi-domain provider in Vitest (`7/7` IntegrationTests tests passing) plus headless Chromium `e2e/harness/verify-playwright.mjs`; live SQL Server / PostgreSQL execution tracked under **L3-FOLLOWUP-CONTRACTS-AC8-LIVE-DB** below. |
 | Attachments and the executed agreement | ✅ 15 | — | files attach through MJ's stock `mj-record-attachments` on the form toolbar. `IsAwaitingDocument` clears only when a linked file carries the file category 'Executed Agreement' (latest `vwContracts`, `V202609211200`), which the app's Executed agreement panel sets. The unit tests pin that one category name across the migration seed, the view and the panel. Upload needs a configured storage account; clearing the flag by marking a file is not exercised |
 
 Unit files with no row above: `default-template`, `renewal-defaults`, `seed-renewal-defaults-entity`,
@@ -125,6 +126,20 @@ not the screens, so that gap is still open.
 The last recorded question that touches testing is **Q-4** in [`plans/QUESTIONS.md`](plans/QUESTIONS.md)
 (historical): the scope and source of the list of existing active contracts to migrate, which gated
 item 13's demo/migration coverage.
+
+### L3 Follow-Up Ticket: `L3-FOLLOWUP-CONTRACTS-AC8-LIVE-DB`
+
+- **Title:** Wire `pnpm run test:integration` (`contracts-overview-render`) into CI and run live SQL Server / PostgreSQL verification
+- **Why Deferred (Sandbox / Scope Constraint):**
+  1. Sandboxed UI Slice `A30EC198-2208-480C-8532-18D6D6E68779` has no provisioned `bizapps-contracts` SQL Server / PostgreSQL database credentials in the joined workspace (`sf-workspace-db-broker.mjs rehearse-db` fails at `sqlcmd` auth with `liner: function not supported in this terminal`).
+  2. [`.github/workflows/db-checks.yml`](.github/workflows/db-checks.yml#L8-L9) notes that `pnpm run test:integration` is not run in CI yet, and `.github/**` is explicitly `outOfScope` in FactoryPlan `5F69BF80-1288-4680-80DC-0D2A9AD6C860`.
+- **What Is Already Verified:** `contracts-overview-render` (`OV1`–`OV4`) is implemented in [`packages/IntegrationTests/src/checks/overview-render.checks.ts`](packages/IntegrationTests/src/checks/overview-render.checks.ts), wired into [`test-harnesses/integration.mjs`](test-harnesses/integration.mjs), and passes multi-domain seeded cross-stack execution in [`packages/IntegrationTests/src/__tests__/overview-render-integration.test.ts`](packages/IntegrationTests/src/__tests__/overview-render-integration.test.ts) plus headless Chromium verification via [`e2e/harness/verify-playwright.mjs`](e2e/harness/verify-playwright.mjs).
+- **Required L3 Action:** On a provisioned SQL Server & PostgreSQL instance (or by extending `.github/workflows/db-checks.yml`), run:
+  ```bash
+  pnpm run build:packages
+  node test-harnesses/integration.mjs contracts-overview-render
+  DB_PLATFORM=postgresql node test-harnesses/integration.mjs contracts-overview-render
+  ```
 
 ---
 

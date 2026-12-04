@@ -36,6 +36,27 @@ it is in the wrong place.
 The review test: *could a non-Angular host do this same work with the same objects?* If yes, the
 logic belongs on the entity, its shared or server subclass, or a Remote Operation.
 
+## Performance & caching — 5-Rule BizApps Standard
+
+**[`docs/claude/04-performance.md`](docs/claude/04-performance.md) is binding for this repo.**
+
+1. **`BaseEngine` taxonomy & config caching:** Bounded lookup/registry tables (`Contract Types`, `Contract Template Types`, `Contract Templates`) are cached once per session in `ContractsEngineBase` (`BaseSingleton` + `@RegisterForStartup()`, `AutoRefresh: true`) in `packages/Entities`. Always call `await ContractsEngineBase.Instance.Config(false, contextUser, provider)` before reading — never re-query taxonomy tables per component mount.
+2. **Multi-provider, impersonation & RLS `CacheLocal` safety:** Override `ProviderToUse` to follow the active provider (`this._activeProvider ?? Metadata.Provider`), auto-evict caches and force-refresh on user/provider switch, expose `InvalidateCache()`, gate every entity load on `CanRead`, and set `CacheLocal: false` on any RLS-scoped entity or view with cross-entity virtual columns (`CacheLocal: true` ONLY on shared non-RLS lookup tables).
+3. **`rv.RunViews([...])` batching:** Collapse `Promise.all([new RunView().RunView(...), ...])` and sequential independent `await rv.RunView(...)` waterfalls into a single `RunView.FromMetadataProvider(provider).RunViews([...])` call. Use `ResultType: 'simple'` + narrow `Fields` for read-only projections and `ResultType: 'count_only'` for counts.
+4. **`ConversationEngine`-style bounded container caching (NO arbitrary filtered list caching):** Cache bounded per-container bundles (e.g., `ContractsEngineBase.GetTemplateProvisions(templateID)` with LRU cap + `BaseEntity` event invalidation + `InvalidateTemplateProvisionsCache()` + user/provider-switch eviction). Never cache unbounded transactional tables (`Contracts`, `Contract Orders`, `Contract Template Modifications`) or arbitrary `ExtraFilter` search queries in global singletons.
+5. **RLS-safe two-step entity reads:** Never write raw SQL subqueries against RLS-filtered `vw*` base views inside `ExtraFilter`. Read the RLS-scoped entity via `RunView` first (checking `CanRead`), then pass `ID IN (...)` to the dependent read.
+
+## MJ Docs (`MJ: Artifacts`) vs. `MJ: Comments` vs. Quick Notes
+
+**[`docs/architecture/mj-docs-rubric.md`](docs/architecture/mj-docs-rubric.md) and [`.mj/specs/mj-docs-contract-draft-integration.md`](.mj/specs/mj-docs-contract-draft-integration.md) are binding for this repo.**
+
+Choose the persistence surface by document structure and queryability — never collapse structured clause data into opaque document blobs, and never duplicate MJ's artifact versioning inside ad-hoc `NVARCHAR(MAX)` columns:
+
+- **MJ Docs (`MJ: Artifacts`):** Use for versioned, rich long-form documents — **Assembled Contract Drafts**, **AI Contract Review Memos**, and **Executive Summaries** — linked from `Contract` via optional nullable `Contract.DocumentArtifactID` (`UNIQUEIDENTIFIER NULL`, `FK -> [__mj].[Artifact]([ID])`) and previewed optionally via `@memberjunction/ng-artifacts`. Keep executed signed PDFs in MJ's standard attachments (`__mj.File` + `__mj.FileEntityRecordLink` with file category `'Executed Agreement'`), which drives `vwContracts.IsAwaitingDocument`.
+- **`MJ: Comments`:** Use for threaded human and agent discussion, review feedback, and negotiation commentary anchored to entities.
+- **Quick Notes & Relational Columns:** Keep atomic `ContractTemplateProvision` and `ContractTemplateModification` clause rows and `Contract.Notes` strictly relational so clause-assembly rules, obligation reporting, renewal-risk features, and approval routing remain SQL-queryable.
+- **`PUBLISH_NO_BREAK_POLICY.md` & `@memberjunction/*@6.3.0-edge.1` Guardrails:** All schema evolution within a published era is strictly additive (nullable FK column, zero column drops, renames, type narrowings, or required non-defaulted additions; see `MJ/packages/OpenApp/PUBLISH_NO_BREAK_POLICY.md`). Keep `@memberjunction/ng-artifacts` declared as a `^6.3.0-edge.1` peer dependency (plus `devDependencies` entry, never `dependencies`) so hosts retain a single copy of `@memberjunction/core`. Preserve Dual Form Registration Parity (`@RegisterClass(BaseFormComponent, 'MJ_BizApps_Contracts: Contracts')` remains active; contribute preview UX via `@RegisterClassEx(BaseFormPanel, ...)` with `ChangeDetectionStrategy.OnPush`, `--mj-*` CSS design tokens, `UserInfoEngine.Instance`, and zero `window.print()`).
+- **Deterministic PostgreSQL Parity:** Every T-SQL schema migration under `migrations/` must have a deterministic PostgreSQL counterpart in `migrations-pg/` generated strictly via workspace MJCLI `mj migrate convert --split --bake-codegen` (never freehand `.pg.sql` authoring or legacy regex `mj sql-convert`; use bounded `.pg.sql.needs-hand` + `mj migrate rebake --capture-only` only when hand-written routines require it) and stamped on line 1 with `-- @mj-pg-provenance: split-bake v1`.
 
 ## Database changes — INCREMENTAL MIGRATIONS ONLY
 
@@ -193,4 +214,8 @@ Generated files are committed, and AIDP Next ships them as they are: it excludes
   per session, and never closes, relabels, transfers or assigns anything.
 - MJ-core bugs go to `MemberJunction/MJ` (always pass `--repo`); mjdev-tool bugs to
   `MemberJunction/MJDev`. Say which repo you chose and why under "Duplicate search".
+
+## Reusable Skills
+
+- **Refresh README Screenshots** (`.claude/skills/refresh-readme-screenshots/SKILL.md`, mirrored in `.agents/skills/refresh-readme-screenshots/SKILL.md`): Idempotently re-seeds the public More Cheese (ICF) showcase world (`pnpm run seed:showcase`), runs live GraphQL/AI verification (`pnpm run test:integration:live`), and captures all 7 HiDPI marketing screenshots (`pnpm run screenshots:refresh`) documented in `docs/README_SCREENSHOTS_PLAYBOOK.md`.
 
