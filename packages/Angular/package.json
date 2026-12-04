@@ -1,5 +1,5 @@
 {
-  "mjdevManaged": "MJDEV-MANAGED: mjdev owns parts of this file — the \"packages/dev-apps/*\" workspaces glob, any dev-linked open-app dependencies (e.g. \"@mj-biz-apps/*\"), and the Angular \"overrides\" pin set. Do not hand-edit those; the tool wires and reverts them. They are left visible in git status, but the git-tree guard blocks committing them. See .mjdev-docs/MANAGED-FILES.md; revert with `mjdev git:stage-clean <slug> package.json`.",
+  "mjdevManaged": "MJDEV-MANAGED: mjdev owns parts of this file \u2014 the \"packages/dev-apps/*\" workspaces glob, any dev-linked open-app dependencies (e.g. \"@mj-biz-apps/*\"), and the Angular \"overrides\" pin set. Do not hand-edit those; the tool wires and reverts them. They are left visible in git status, but the git-tree guard blocks committing them. See .mjdev-docs/MANAGED-FILES.md; revert with `mjdev git:stage-clean <slug> package.json`.",
   "name": "@mj-biz-apps/contracts-ng",
   "version": "6.3.0-edge.1",
   "type": "module",
@@ -31,6 +31,7 @@
     "@memberjunction/ng-base-forms": "^6.3.0-edge.1",
     "@memberjunction/ng-dashboard-viewer": "^6.3.0-edge.1",
     "@memberjunction/ng-entity-viewer": "^6.3.0-edge.1",
+    "@memberjunction/ng-file-storage": "^6.3.0-edge.1",
     "@memberjunction/ng-hierarchy-tree": "^6.3.0-edge.1",
     "@memberjunction/ng-link-directives": "^6.3.0-edge.1",
     "@memberjunction/ng-shared": "^6.3.0-edge.1",
@@ -56,6 +57,7 @@
     "@memberjunction/ng-artifacts": "6.3.0-edge.1",
     "@memberjunction/ng-base-forms": "^6.3.0-edge.1",
     "@memberjunction/ng-entity-viewer": "^6.3.0-edge.1",
+    "@memberjunction/ng-file-storage": "^6.3.0-edge.1",
     "@memberjunction/ng-hierarchy-tree": "^6.3.0-edge.1",
     "@memberjunction/ng-link-directives": "^6.3.0-edge.1",
     "@memberjunction/ng-shared": "^6.3.0-edge.1",

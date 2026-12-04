@@ -219,6 +219,9 @@ importers:
       '@memberjunction/ng-entity-viewer':
         specifier: ^6.3.0-edge.1
         version: 6.3.0-edge.1(5aa2e92c66672909a4c5e9d547b2649e)
+      '@memberjunction/ng-file-storage':
+        specifier: ^6.3.0-edge.1
+        version: 6.3.0-edge.1(d32c43614f6fcab072eb6d44871c6433)
       '@memberjunction/ng-hierarchy-tree':
         specifier: ^6.3.0-edge.1
         version: 6.3.0-edge.1(d62cc2c2e97110d4c86260f1743bf69e)
