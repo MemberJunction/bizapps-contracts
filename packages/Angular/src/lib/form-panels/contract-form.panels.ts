@@ -435,7 +435,6 @@ export class MJCContractOverviewPanel extends BaseFormPanel<ContractEntity> {
 
     private async countLinkedFiles(recordID: string): Promise<void> {
         try {
-            const { ScopedRunView } = await import('../data/provider');
             const r = await ScopedRunView(this.FormComponent?.ProviderToUse).RunView({
                 EntityName: MJC_FOREIGN_ENTITIES.FileEntityRecordLink,
                 ExtraFilter: `EntityID = '${EscapeSQLString(this.Record.EntityInfo.ID)}' AND RecordID = '${EscapeSQLString(recordID)}'`,
