@@ -33,7 +33,7 @@ CREATE INDEX IF NOT EXISTS "IDX_Contract_CreatingEntity_RecordUUID"
     WHERE "CreatingRecordUUID" IS NOT NULL;
 
 -- Register Contract.CreatingRecordUUID in __mj."EntityField" (apply-time MAX(Sequence)+1) and refresh views
-DO $
+DO $ef$
 BEGIN
   IF NOT EXISTS (
     SELECT 1
@@ -65,7 +65,7 @@ BEGIN
       NOW(), NOW()
     );
   END IF;
-END $;
+END $ef$;
 
 -- Refresh vwContractsGenerated and rebind layered vwContracts to expose CreatingRecordUUID
 DO $vw_regen$
@@ -326,21 +326,44 @@ END $vw_regen$;
 DO $if_view_exists$
 BEGIN
   IF to_regclass('"__mj_bizappscontracts"."vwContracts"') IS NOT NULL THEN
-    EXECUTE 'GRANT SELECT ON "__mj_bizappscontracts"."vwContracts" TO "cdp_UI";
-GRANT SELECT ON "__mj_bizappscontracts"."vwContracts" TO "cdp_Developer";
-GRANT SELECT ON "__mj_bizappscontracts"."vwContracts" TO "cdp_Integration";';
-  END IF;
-END
-$if_view_exists$;
-
-
-DO $if_view_exists$
-BEGIN
-  IF to_regclass('"__mj_bizappscontracts"."vwContracts"') IS NOT NULL THEN
     EXECUTE 'SELECT "__mj"."spRebindLayeredOuterView"(''__mj_bizappscontracts'', ''vwContracts'', ''vwContractsGenerated'');';
   END IF;
 END
 $if_view_exists$;
+
+-- Restore view SELECT grants and CRUD function EXECUTE grants AFTER spRebindLayeredOuterView
+-- (DROP VIEW ... CASCADE inside spRebindLayeredOuterView / vw_regen can drop grants on recreated objects)
+DO $restore_grants$
+DECLARE
+  v_role TEXT;
+  v_proc RECORD;
+BEGIN
+  FOREACH v_role IN ARRAY ARRAY['cdp_UI', 'cdp_Developer', 'cdp_Integration'] LOOP
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = v_role) THEN
+      IF to_regclass('"__mj_bizappscontracts"."vwContractsGenerated"') IS NOT NULL THEN
+        EXECUTE format('GRANT SELECT ON "__mj_bizappscontracts"."vwContractsGenerated" TO %I', v_role);
+      END IF;
+      IF to_regclass('"__mj_bizappscontracts"."vwContracts"') IS NOT NULL THEN
+        EXECUTE format('GRANT SELECT ON "__mj_bizappscontracts"."vwContracts" TO %I', v_role);
+      END IF;
+    END IF;
+  END LOOP;
+
+  FOR v_proc IN
+    SELECT p.oid::regprocedure AS sig
+    FROM pg_catalog.pg_proc AS p
+    INNER JOIN pg_catalog.pg_namespace AS n ON n.oid = p.pronamespace
+    WHERE n.nspname = '__mj_bizappscontracts'
+      AND p.proname IN ('spCreateContract', 'spUpdateContract', 'spDeleteContract')
+  LOOP
+    FOREACH v_role IN ARRAY ARRAY['cdp_Developer', 'cdp_Integration'] LOOP
+      IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = v_role) THEN
+        EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO %I', v_proc.sig::text, v_role);
+      END IF;
+    END LOOP;
+  END LOOP;
+END
+$restore_grants$;
 
 
 -- -----------------------------------------------------------------------------
