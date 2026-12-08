@@ -7,7 +7,7 @@
 > answers "why".
 >
 > **TAKEN FROM THE FULL MIGRATION CHAIN.** Every table, column, nullability, foreign key, `CHECK` and
-> index below is the end state of `migrations/B202608040001…` through `V202611261520…`, each later
+> index below is the end state of `migrations/B202608040001…` through `V202612081400…`, each later
 > file applied over the earlier ones. Later migrations redefine `vwContracts`; §4 describes the
 > latest definition (`V202609211200`).
 >
@@ -81,6 +81,7 @@ erDiagram
         uuid ContractTemplateID FK "ContractTemplate · nullable"
         uuid CreatingEntityID FK "__mj.Entity · nullable"
         nvarchar CreatingRecordID "nvarchar450 · nullable · the Deal"
+        uuid CreatingRecordUUID "nullable · persisted computed column · extracted from CreatingRecordID"
         uuid ParentContractID FK "self · nullable · change orders"
         uuid SupersededByContractID FK "self · nullable · re-papering"
         nvarchar SigningProviderURL "nullable · direct PandaDoc link"
@@ -225,7 +226,7 @@ says a contract records **at most one** modification per provision.
 ### 3.3 Non-unique indexes
 
 `IX_Contract_CreatingRecord` on `(CreatingEntityID, CreatingRecordID)` — the reverse lookup "which
-contract came from this deal?". `IX_ContractTemplateProvision_SortKey` on
+contract came from this deal?". `IDX_Contract_CreatingEntity_RecordUUID` filtered on `(CreatingEntityID, CreatingRecordUUID) WHERE CreatingRecordUUID IS NOT NULL` — native RLS seek index for polymorphic creating-record inheritance. `IX_ContractTemplateProvision_SortKey` on
 `(ContractTemplateID, ProvisionSortKey)` — a template's clauses in document order.
 `IX_ContractOrder_OrderID` on `(OrderID)` — the contracts that govern an order. CodeGen
 additionally creates an `IDX_AUTO_MJ_FKEY_*` index on every foreign key column.
