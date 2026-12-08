@@ -53,6 +53,9 @@
   "directoryOrder": [
     "schema-info",
     "entities",
+    "entity-access-policies",
+    "row-level-security-filters",
+    "entity-permissions",
     "entity-fields",
     "entity-settings",
     "contract-template-types",
