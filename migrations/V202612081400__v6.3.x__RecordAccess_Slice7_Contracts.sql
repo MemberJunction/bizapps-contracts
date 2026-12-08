@@ -44,6 +44,85 @@ BEGIN
 END;
 GO
 
+-- Register Contract.CreatingRecordUUID in __mj.EntityField (apply-time MAX(Sequence)+1) and refresh views
+IF NOT EXISTS (
+    SELECT 1
+    FROM [${mjSchema}].[EntityField]
+    WHERE [ID] = 'D8F5A120-9C41-4A72-B3E6-7189C4E2F101'
+       OR ([EntityID] = '5DEB0B11-ED6C-48B3-9200-F4441396C5E2' AND [Name] = N'CreatingRecordUUID')
+)
+BEGIN
+    INSERT INTO [${mjSchema}].[EntityField]
+    (
+        [ID],
+        [EntityID],
+        [Sequence],
+        [Name],
+        [DisplayName],
+        [Description],
+        [Type],
+        [Length],
+        [Precision],
+        [Scale],
+        [AllowsNull],
+        [DefaultValue],
+        [AutoIncrement],
+        [AllowUpdateAPI],
+        [IsVirtual],
+        [IsComputed],
+        [RelatedEntityID],
+        [RelatedEntityFieldName],
+        [IsNameField],
+        [IncludeInUserSearchAPI],
+        [IncludeRelatedEntityNameFieldInBaseView],
+        [DefaultInView],
+        [IsPrimaryKey],
+        [IsUnique],
+        [RelatedEntityDisplayType],
+        [__mj_CreatedAt],
+        [__mj_UpdatedAt]
+    )
+    VALUES
+    (
+        'D8F5A120-9C41-4A72-B3E6-7189C4E2F101',
+        '5DEB0B11-ED6C-48B3-9200-F4441396C5E2',
+        (SELECT COALESCE(MAX([Sequence]), 0) + 1 FROM [${mjSchema}].[EntityField] WHERE [EntityID] = '5DEB0B11-ED6C-48B3-9200-F4441396C5E2'),
+        N'CreatingRecordUUID',
+        N'Creating Record UUID',
+        N'Persisted computed UUID extracted from CreatingRecordID (raw UUID or ID|<uuid>) for indexed native RLS polymorphic inheritance.',
+        N'uniqueidentifier',
+        16,
+        0,
+        0,
+        1,
+        NULL,
+        0,
+        0,
+        0,
+        1,
+        NULL,
+        NULL,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        N'Search',
+        GETUTCDATE(),
+        GETUTCDATE()
+    );
+END;
+GO
+
+IF OBJECT_ID(N'[${flyway:defaultSchema}].[vwContractsGenerated]', N'V') IS NOT NULL
+    EXEC sp_refreshview N'[${flyway:defaultSchema}].[vwContractsGenerated]';
+GO
+
+IF OBJECT_ID(N'[${flyway:defaultSchema}].[vwContracts]', N'V') IS NOT NULL
+    EXEC sp_refreshview N'[${flyway:defaultSchema}].[vwContracts]';
+GO
+
 -- -----------------------------------------------------------------------------
 -- Hierarchy Closure Triggers (MaintainClosure / Containment)
 -- -----------------------------------------------------------------------------
