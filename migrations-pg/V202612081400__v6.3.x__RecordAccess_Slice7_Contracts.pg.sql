@@ -1,4 +1,4 @@
--- @mj-pg-provenance: split-bake v1 source=V202612081400__v6.3.x__RecordAccess_Slice7_Contracts.sql source-sha256=2ed555b35b03116596af4e54cc945c742c8c1bd8ee3b1783daed8eca93791f1e mode=baked
+-- @mj-pg-provenance: split-bake v1 source=V202612081400__v6.3.x__RecordAccess_Slice7_Contracts.sql source-sha256=595ccf48295a72a27bb3183417f0deaa2e657bb733331736dc17e898719fc827 mode=baked
 -- ============================================================================
 -- MemberJunction PostgreSQL Migration — V202612081400__v6.3.x__RecordAccess_Slice7_Contracts.sql
 -- Record Access & Hierarchy RLS Framework — Slice 7A: Contracts
@@ -30,7 +30,7 @@ ALTER TABLE __mj_bizappscontracts."Contract"
 
 CREATE INDEX IF NOT EXISTS "IDX_Contract_CreatingEntity_RecordUUID"
     ON __mj_bizappscontracts."Contract" ("CreatingEntityID", "CreatingRecordUUID")
-    WHERE "CreatingRecordUUID" IS NOT NULL;
+    WHERE "CreatingEntityID" IS NOT NULL;
 
 -- Register Contract.CreatingRecordUUID in __mj."EntityField" (apply-time MAX(Sequence)+1) and refresh views
 DO $ef$

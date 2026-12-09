@@ -40,7 +40,7 @@ IF NOT EXISTS (
 BEGIN
     CREATE NONCLUSTERED INDEX [IDX_Contract_CreatingEntity_RecordUUID]
         ON [${flyway:defaultSchema}].[Contract] ([CreatingEntityID], [CreatingRecordUUID])
-        WHERE [CreatingRecordUUID] IS NOT NULL;
+        WHERE [CreatingEntityID] IS NOT NULL;
 END;
 GO
 
