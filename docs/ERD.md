@@ -226,7 +226,7 @@ says a contract records **at most one** modification per provision.
 ### 3.3 Non-unique indexes
 
 `IX_Contract_CreatingRecord` on `(CreatingEntityID, CreatingRecordID)` — the reverse lookup "which
-contract came from this deal?". `IDX_Contract_CreatingEntity_RecordUUID` filtered on `(CreatingEntityID, CreatingRecordUUID) WHERE CreatingRecordUUID IS NOT NULL` — native RLS seek index for polymorphic creating-record inheritance. `IX_ContractTemplateProvision_SortKey` on
+contract came from this deal?". `IDX_Contract_CreatingEntity_RecordUUID` filtered on `(CreatingEntityID, CreatingRecordUUID) WHERE CreatingEntityID IS NOT NULL` — native RLS seek index for polymorphic creating-record inheritance. `IX_ContractTemplateProvision_SortKey` on
 `(ContractTemplateID, ProvisionSortKey)` — a template's clauses in document order.
 `IX_ContractOrder_OrderID` on `(OrderID)` — the contracts that govern an order. CodeGen
 additionally creates an `IDX_AUTO_MJ_FKEY_*` index on every foreign key column.
