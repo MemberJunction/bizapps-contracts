@@ -25,8 +25,8 @@ import {
 } from '../generated/entity_subclasses.js';
 
 const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
-const TSQL_MIGRATION_NAME = 'V202611261520__v1.2.x__Contract_DocumentArtifactID.sql';
-const PG_MIGRATION_NAME = 'V202611261520__v1.2.x__Contract_DocumentArtifactID.pg.sql';
+const TSQL_MIGRATION_NAME = 'V202612170000__v7.0.x__MJ_6_3_Consolidated_Edge.sql';
+const PG_MIGRATION_NAME = 'V202612170000__v7.0.x__MJ_6_3_Consolidated_Edge.pg.sql';
 const TSQL_MIGRATION_PATH = `${REPO_ROOT}migrations/${TSQL_MIGRATION_NAME}`;
 const PG_MIGRATION_PATH = `${REPO_ROOT}migrations-pg/${PG_MIGRATION_NAME}`;
 
