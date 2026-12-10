@@ -45,6 +45,10 @@
         "name": "@mj-biz-apps/contracts-server",
         "role": "bootstrap",
         "startupExport": "LoadMjBizappsContractsServer"
+      },
+      {
+        "name": "@mj-biz-apps/contracts-actions",
+        "role": "library"
       }
     ],
     "client": [
@@ -57,10 +61,6 @@
     "shared": [
       {
         "name": "@mj-biz-apps/contracts-entities",
-        "role": "library"
-      },
-      {
-        "name": "@mj-biz-apps/contracts-actions",
         "role": "library"
       }
     ]
