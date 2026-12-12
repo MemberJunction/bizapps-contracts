@@ -19,19 +19,19 @@
     "@mj-biz-apps/contracts-entities": "^6.3.0-edge.1"
   },
   "peerDependencies": {
-    "@memberjunction/core": "^6.3.0-edge.1",
-    "@memberjunction/core-entities": "^6.3.0-edge.1",
-    "@memberjunction/global": "^6.3.0-edge.1",
-    "@memberjunction/sqlserver-dataprovider": "^6.3.0-edge.1",
-    "@mj-biz-apps/orders-entities": ">=5.28.0 <7.0.0"
+    "@memberjunction/core": ">=6.3.0-edge.4 <6.4.0",
+    "@memberjunction/core-entities": ">=6.3.0-edge.4 <6.4.0",
+    "@memberjunction/global": ">=6.3.0-edge.4 <6.4.0",
+    "@memberjunction/sqlserver-dataprovider": ">=6.3.0-edge.4 <6.4.0",
+    "@mj-biz-apps/orders-entities": ">=7.0.0 <8.0.0"
   },
   "devDependencies": {
-    "@memberjunction/core": "^6.3.0-edge.1",
-    "@memberjunction/core-entities": "^6.3.0-edge.1",
-    "@memberjunction/global": "^6.3.0-edge.1",
-    "@memberjunction/sqlserver-dataprovider": "^6.3.0-edge.1",
-    "@mj-biz-apps/common-entities": "5.65.0",
-    "@mj-biz-apps/orders-entities": "5.49.0",
+    "@memberjunction/core": "6.3.0-edge.4",
+    "@memberjunction/core-entities": "6.3.0-edge.4",
+    "@memberjunction/global": "6.3.0-edge.4",
+    "@memberjunction/sqlserver-dataprovider": "6.3.0-edge.4",
+    "@mj-biz-apps/common-entities": "7.0.0",
+    "@mj-biz-apps/orders-entities": "7.0.0",
     "typescript": "^5.9.3",
     "vitest": "^4.0.18"
   },
