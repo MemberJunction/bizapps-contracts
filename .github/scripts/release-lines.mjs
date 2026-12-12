@@ -156,6 +156,8 @@ export function ValidateRecord(record) {
     const mj = SEMVER.exec(line.mjVersion ?? '');
     if (!mj || mj[1] !== key[1] || mj[2] !== key[2]) {
       problems.push(`${where}: mjVersion must be a ${line.key}.x version (got "${line.mjVersion}")`);
+    } else if (mj[4] && line.branch !== 'next') {
+      problems.push(`${where}: prerelease mjVersion "${line.mjVersion}" is only allowed while branch is "next" (graduate to a GA ${line.key}.x release before cutting ${line.branch})`);
     }
     if (!Number.isInteger(line.appMajor) || line.appMajor < 0) {
       problems.push(`${where}: appMajor must be a whole number (got "${line.appMajor}")`);
