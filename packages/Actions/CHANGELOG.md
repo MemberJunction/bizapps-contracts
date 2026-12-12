@@ -1,5 +1,15 @@
 # @mj-biz-apps/contracts-actions
 
+## 7.0.0
+
+### Major Changes
+
+- 38cd9d4: Release `v7.0.0` for the MemberJunction `6.3` release line (`>=6.3.0-edge.4 <6.4.0`) and BizApps `7.0.0` (`common`, `tasks`, `orders`), including consolidated MJ 6.3 edge migrations and metadata sync.
+
+### Patch Changes
+
+- ab0f578: Add nullable `Contract.DocumentArtifactID` (`UNIQUEIDENTIFIER NULL`, `FK -> [__mj].[Artifact]([ID])`) additive 4-part T-SQL migration, deterministic `split-bake v1` PostgreSQL counterpart, regenerated entity/GraphQL/form classes, lowercase PostgreSQL schema-casing fixes in server/action PlatformSQL, optional `@memberjunction/ng-artifacts` `ContractDocumentPreviewComponent` / `MJCContractDocumentPreviewPanel` Angular preview panel, `<mj-page-layout>` + `UserInfoEngine.Instance` OpenApp v3 section hygiene, multi-domain MJ Docs seed script, and dual-DBMS integration & unit test suites.
+
 ## 1.1.0
 
 ## 1.0.0
