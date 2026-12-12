@@ -326,20 +326,15 @@ jobs:
           fi
           echo "Back-merge: $PR_URL" >> "$GITHUB_STEP_SUMMARY"
 
-      # `next` never versions, so nothing there consumes changesets. Each one travels to a line with
-      # its backport and is consumed by that line's release; this removes the copies on `next` that
-      # this release consumed, so `.changeset/` on `next` holds only what no line has released yet
-      # (edge-only work, and fixes nobody backported). At the next cut, what remains is that line's
-      # first release. A changeset backported to two lines is released once on each line; the
-      # first release to consume it removes it here, and the second finds nothing to remove.
+      # When `next` is not itself a releasing line, nothing there consumes changesets; each one
+      # travels to a line with its backport and is consumed by that line's release, so this step
+      # removes consumed copies from `next`.
       #
-      # "Consumed" = the file was added somewhere in this release's history and is gone now. A
-      # changeset that never reached this line is never in its history, so it stays.
-      #
-      # Red on failure for the same reason as the back-merge: npm already has the release, and a
-      # stale changeset on `next` would be released a second time at the next cut.
+      # When `next` IS an active releasing line (e.g. MJ 6.3 direct-from-next), `next` consumes
+      # its own changesets through the `main -> next` back-merge, and an LTS patch release (e.g.
+      # `lts/6.2`) MUST NOT delete backported changesets from `next` before `next` releases them.
       - name: Remove this release's changesets from next
-        if: steps.tag.outputs.released == 'true'
+        if: steps.tag.outputs.released == 'true' && needs.resolve.outputs.back_merge != 'next'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           VERSION: ${{ steps.tag.outputs.version }}
@@ -347,6 +342,18 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags origin next
+          if node -e '
+            const fs = require("fs");
+            const { execFileSync } = require("child_process");
+            const raw = execFileSync("git", ["show", "origin/next:release-lines.json"], { encoding: "utf8" });
+            const reg = JSON.parse(raw);
+            const nextReleases = Object.values(reg.lines || {}).some((l) => l && l.branch === "next" && l.status !== "eol");
+            process.exit(nextReleases ? 0 : 1);
+          '; then
+            echo "Skipping next changeset cleanup: origin/next is an active releasing line and consumes its own changesets via back-merge."
+            echo "Next cleanup: skipped (next is an active releasing line)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           CONSUMED=()
           while IFS= read -r f; do
             case "$f" in *.md) ;; *) continue ;; esac
