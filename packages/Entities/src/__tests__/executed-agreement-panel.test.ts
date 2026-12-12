@@ -47,8 +47,11 @@ const migration = (): string => {
     const dir = root('migrations');
     const found = readdirSync(dir)
         .filter((f) => f.endsWith('.sql'))
-        .filter((f) => readFileSync(dir + '/' + f, 'utf8').includes(MIGRATION_MARKER));
-    expect(found, 'exactly one migration seeds the FileCategory row').toHaveLength(1);
+        .filter((f) => {
+            const sql = readFileSync(dir + '/' + f, 'utf8');
+            return sql.includes(MIGRATION_MARKER) && sql.includes("N'Executed Agreement'");
+        });
+    expect(found, 'exactly one migration seeds the Executed Agreement FileCategory row').toHaveLength(1);
     return readFileSync(dir + '/' + found[0], 'utf8');
 };
 

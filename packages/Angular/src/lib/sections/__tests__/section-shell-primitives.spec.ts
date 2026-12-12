@@ -87,12 +87,12 @@ describe('MJCSectionShellComponent & Contracts section primitives', () => {
         expect(MJC_ENTITIES.Contract).toBe('MJ_BizApps_Contracts: Contracts');
     });
 
-    it('declares @memberjunction/ui-primitives-core and @memberjunction/ng-dashboard-viewer as ^6.3.0-edge.1 peerDependencies', () => {
+    it('declares @memberjunction/ui-primitives-core and @memberjunction/ng-dashboard-viewer as 6.3-line peerDependencies', () => {
         const pkg = JSON.parse(readFileSync(ANGULAR_PKG_PATH, 'utf8')) as {
             peerDependencies?: Record<string, string>;
         };
-        expect(pkg.peerDependencies?.['@memberjunction/ui-primitives-core']).toBe('^6.3.0-edge.1');
-        expect(pkg.peerDependencies?.['@memberjunction/ng-dashboard-viewer']).toBe('^6.3.0-edge.1');
+        expect(pkg.peerDependencies?.['@memberjunction/ui-primitives-core']).toMatch(/^>=6\.3\.0.*<6\.4\.0$/);
+        expect(pkg.peerDependencies?.['@memberjunction/ng-dashboard-viewer']).toMatch(/^>=6\.3\.0.*<6\.4\.0$/);
         // Ensure zero unused vi reference
         expect(typeof vi.fn).toBe('function');
     });

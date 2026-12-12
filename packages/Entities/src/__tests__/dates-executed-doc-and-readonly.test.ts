@@ -72,7 +72,10 @@ const migrationFiles = (): string[] => {
     const dir = root('migrations');
     return readdirSync(dir)
         .filter((x) => x.endsWith('.sql'))
-        .filter((f) => readFileSync(dir + '/' + f, 'utf8').includes(MIGRATION_MARKER));
+        .filter((f) => {
+            const sql = readFileSync(dir + '/' + f, 'utf8');
+            return sql.includes(MIGRATION_MARKER) && sql.includes("N'Executed Agreement'");
+        });
 };
 const migration = (): string => {
     const dir = root('migrations');

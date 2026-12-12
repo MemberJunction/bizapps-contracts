@@ -750,7 +750,8 @@ export class ContractsRenewalPipelineWidgetComponent
     @Input() public MaxItems: number = DEFAULT_MAX_RENEWAL_ITEMS;
     @Input() public HorizonDays: number = DEFAULT_RENEWAL_HORIZON_DAYS;
     @Input() public UserStateScope: string | null = null;
-    @Output() public UserSettingsChanged = new EventEmitter<ContractsWidgetJsonObject>();
+    @Output() public UserSettingsChanged: EventEmitter<ContractsWidgetJsonObject> =
+        new EventEmitter<ContractsWidgetJsonObject>();
 
     public ActiveStage: RenewalPipelineStageId | null = null;
     public Summary: RenewalPipelineSummary = BuildRenewalPipelineSummary({

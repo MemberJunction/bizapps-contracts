@@ -1022,7 +1022,8 @@ export class ContractsPendingSignaturesWidgetComponent
     @Input() public MaxItems: number = DEFAULT_MAX_PENDING_SIGNATURES_ITEMS;
     @Input() public OverdueDays: number = DEFAULT_PENDING_SIGNATURE_OVERDUE_DAYS;
     @Input() public UserStateScope: string | null = null;
-    @Output() public UserSettingsChanged = new EventEmitter<ContractsWidgetJsonObject>();
+    @Output() public UserSettingsChanged: EventEmitter<ContractsWidgetJsonObject> =
+        new EventEmitter<ContractsWidgetJsonObject>();
 
     public OverdueOnly = false;
     public Summary: PendingSignaturesSummary = BuildPendingSignaturesSummary({
