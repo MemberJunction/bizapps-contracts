@@ -1,5 +1,33 @@
 # @mj-biz-apps/contracts-core-entities-server
 
+## 7.0.0
+
+### Major Changes
+
+- 38cd9d4: Release `v7.0.0` for the MemberJunction `6.3` release line (`>=6.3.0-edge.4 <6.4.0`) and BizApps `7.0.0` (`common`, `tasks`, `orders`), including consolidated MJ 6.3 edge migrations and metadata sync.
+
+### Minor Changes
+
+- 912a42d: Add the `Contracts & Renewals` Chief of Staff skill under `metadata/chief-of-staff-skills/`, granted to `Chief of Staff` so installing BizApps Contracts automatically enables it for all personal Chief of Staff instances, with unit tests verifying metadata auto-install integrity and two-user RLS isolation.
+- 6a57258: Bind core MemberJunction `Get Records` and `Get Record` actions to the `Contracts & Renewals` Chief of Staff skill so live executive renewal, risk, awaiting-document, and provision-modification queries run cleanly through `RunView` with row-level security, and add the More Cheese (ICF) showcase seed, live integration suite, marketing documentation, and HiDPI screenshot refresh skill.
+
+### Patch Changes
+
+- ab0f578: Add nullable `Contract.DocumentArtifactID` (`UNIQUEIDENTIFIER NULL`, `FK -> [__mj].[Artifact]([ID])`) additive 4-part T-SQL migration, deterministic `split-bake v1` PostgreSQL counterpart, regenerated entity/GraphQL/form classes, lowercase PostgreSQL schema-casing fixes in server/action PlatformSQL, optional `@memberjunction/ng-artifacts` `ContractDocumentPreviewComponent` / `MJCContractDocumentPreviewPanel` Angular preview panel, `<mj-page-layout>` + `UserInfoEngine.Instance` OpenApp v3 section hygiene, multi-domain MJ Docs seed script, and dual-DBMS integration & unit test suites.
+- 0ffcdb9: Add `ContractsEngineBase` (`BaseEngine` / `BaseSingleton` + `@RegisterForStartup()`) for bounded Contracts taxonomy and template caching with multi-provider/impersonation safety, `CanRead` gating, and bounded per-template provisions caching; collapse unbatched `RunView` waterfalls into `RunViews` batches across Angular panels and server entity classes; and document the 5-Rule BizApps Performance & Caching Standard in `CLAUDE.md`, `AGENTS.md`, and `docs/claude/04-performance.md`.
+- Updated dependencies [ab0f578]
+- Updated dependencies [0ffcdb9]
+- Updated dependencies [c94a5f0]
+- Updated dependencies [d391b78]
+- Updated dependencies [1341cd6]
+- Updated dependencies [6440740]
+- Updated dependencies [b52ac04]
+- Updated dependencies [38cd9d4]
+- Updated dependencies [e13d135]
+- Updated dependencies [6e4b14f]
+- Updated dependencies [d62e335]
+  - @mj-biz-apps/contracts-entities@7.0.0
+
 ## 1.1.0
 
 ### Patch Changes
