@@ -40,6 +40,7 @@ export * from './required-field-prose';
 /* The two lookup entities, which exist ONLY to validate their value-list columns — a rule MJ does not
  * yet provide (MJ#3969). Deleted wholesale when it lands; see value-list-validation.ts. */
 export * from './ContractTypeEntity';
+export * from './ContractsEngineBase';
 export * from './contract-type-cache';
 export * from './value-list-validation';
 
@@ -70,6 +71,10 @@ export * from './renewal-defaults';
 /* The file category that clears IsAwaitingDocument (golive #203 item 16 / #213). One spelling, shared by
  * the view, the migration seed and the form panel that marks a file. */
 export * from './executed-agreement';
+
+/* The Overview's wording while the executed agreement is missing: upload and mark, or mark only when
+ * files are already linked (golive #490). */
+export * from './executed-agreement-prompt';
 
 /* NOTE on `src/generated/remote_operations.ts`: CodeGen writes it, and it is deliberately NOT
  * re-exported. v2 ships zero remote operations (plan §6.3), so every symbol in that file is an

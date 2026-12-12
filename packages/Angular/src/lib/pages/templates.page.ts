@@ -12,36 +12,61 @@
  *
  * @module @mj-biz-apps/contracts-ng
  */
-import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationService } from '@memberjunction/ng-shared';
 import type { CompositeKey } from '@memberjunction/core';
 import type { RunViewParams } from '@memberjunction/core';
 import { BaseFormsModule } from '@memberjunction/ng-base-forms';
+import {
+    MJCardBodyDirective,
+    MJCardComponent,
+    MJSurfaceBodyDirective,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 import { MJC_ENTITIES } from '../data/entity-names';
 import { MJCFkNavigateDirective } from '../directives/fk-navigate.directive';
+
+const TEMPLATE_PAGE_IMPORTS = [
+    CommonModule,
+    BaseFormsModule,
+    MJCFkNavigateDirective,
+    MJSurfaceComponent,
+    MJSurfaceBodyDirective,
+    MJCardComponent,
+    MJCardBodyDirective,
+] as const;
 
 /** One row per published agreement version. */
 @Component({
     selector: 'mjc-agreement-versions-page',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule, MJCFkNavigateDirective],
+    imports: [...TEMPLATE_PAGE_IMPORTS],
     template: `
         <div class="mjc-page mjc-page--grid">
-            <p class="mjc-page__intro">
-                Every published version of the standard terms. Open one to read and curate its
-                provisions. A new edition is a <strong>new row</strong> — an existing version is never
-                rewritten, because contracts already signed against it say they incorporate exactly
-                what it said at the time.
-            </p>
-            <div class="mjc-grid-fill">
-                <mj-explorer-entity-data-grid mjcFkNavigate
-                    [Params]="Params"
-                        [ShowToolbar]="true"
-                        [NavigateOnDoubleClick]="true"
-                (Navigate)="OnNavigate($event)" />
-            </div>
+            <mj-surface class="mjc-grid-toolbar-surface" Level="base" Padding="sm" Radius="surface">
+                <div mjSurfaceBody class="mjc-grid-toolbar-body">
+                    <p class="mjc-page__intro">
+                        Every published version of the standard terms. Open one to read and curate its
+                        provisions. A new edition is a <strong>new row</strong> — an existing version is never
+                        rewritten, because contracts already signed against it say they incorporate exactly
+                        what it said at the time.
+                    </p>
+                </div>
+            </mj-surface>
+            <mj-card class="mjc-grid-card" Level="elevated" Elevation="sm" Padding="none" Gap="none">
+                <div mjCardBody class="mjc-card-body-fill">
+                    <div class="mjc-grid-fill">
+                        <mj-explorer-entity-data-grid mjcFkNavigate
+                            [Params]="Params"
+                                [ShowToolbar]="true"
+                                [NavigateOnDoubleClick]="true"
+                        (Navigate)="OnNavigate($event)" />
+                    </div>
+                </div>
+            </mj-card>
         </div>
     `,
 })
@@ -128,23 +153,32 @@ export class MJCAgreementVersionsPageComponent implements OnInit {
 @Component({
     selector: 'mjc-all-provisions-page',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule, MJCFkNavigateDirective],
+    imports: [...TEMPLATE_PAGE_IMPORTS],
     template: `
         <div class="mjc-page mjc-page--grid">
-            <p class="mjc-page__intro">
-                Every numbered clause across every agreement version, in document order. Ordered by
-                <code>ProvisionSortKey</code>, a collation key derived from the provision number —
-                sorting on the number itself would put <code>1.10</code> before <code>1.2</code>,
-                and the Master Agreement's two longest sections are exactly the ones that breaks.
-            </p>
-            <div class="mjc-grid-fill">
-                <mj-explorer-entity-data-grid mjcFkNavigate
-                    [Params]="Params"
-                        [ShowToolbar]="true"
-                        [NavigateOnDoubleClick]="true"
-                (Navigate)="OnNavigate($event)" />
-            </div>
+            <mj-surface class="mjc-grid-toolbar-surface" Level="base" Padding="sm" Radius="surface">
+                <div mjSurfaceBody class="mjc-grid-toolbar-body">
+                    <p class="mjc-page__intro">
+                        Every numbered clause across every agreement version, in document order. Ordered by
+                        <code>ProvisionSortKey</code>, a collation key derived from the provision number —
+                        sorting on the number itself would put <code>1.10</code> before <code>1.2</code>,
+                        and the Master Agreement's two longest sections are exactly the ones that breaks.
+                    </p>
+                </div>
+            </mj-surface>
+            <mj-card class="mjc-grid-card" Level="elevated" Elevation="sm" Padding="none" Gap="none">
+                <div mjCardBody class="mjc-card-body-fill">
+                    <div class="mjc-grid-fill">
+                        <mj-explorer-entity-data-grid mjcFkNavigate
+                            [Params]="Params"
+                                [ShowToolbar]="true"
+                                [NavigateOnDoubleClick]="true"
+                        (Navigate)="OnNavigate($event)" />
+                    </div>
+                </div>
+            </mj-card>
         </div>
     `,
 })

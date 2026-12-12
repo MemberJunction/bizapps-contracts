@@ -1,0 +1,95 @@
+[
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
+      "Name": "Contracts - Company Isolation",
+      "Description": "Grants active members of Contract.CompanyID read/update access and propagates grants to linked records.",
+      "PolicyKind": "Company",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
+      "TargetRecordField": "ID",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": false,
+      "PropagatesToLinked": true,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": false,
+      "CanShare": false,
+      "IsActive": true,
+      "Sequence": 10,
+      "PrincipalSourceType": "Company",
+      "PrincipalIDField": "CompanyID"
+    },
+    "primaryKey": {
+      "ID": "369E0916-F9FE-5677-91AB-E97CEB34F5AE"
+    }
+  },
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
+      "Name": "Contracts - Parent Contract Containment",
+      "Description": "Inherits parent Contract grants down ParentContractID containment hierarchy via RecordHierarchyClosure.",
+      "PolicyKind": "ParentInherit",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
+      "TargetRecordField": "ID",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": false,
+      "PropagatesToLinked": true,
+      "CanRead": true,
+      "CanUpdate": false,
+      "CanDelete": false,
+      "CanShare": false,
+      "IsActive": true,
+      "Sequence": 20,
+      "ParentEntityField": "ParentContractID"
+    },
+    "primaryKey": {
+      "ID": "2483650E-E6A6-5F38-8853-24D8B94399F6"
+    }
+  },
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contract Template Modifications",
+      "Name": "Contract Template Modifications - Inherit From Contract",
+      "Description": "Inherits record access from parent Contract via ContractID.",
+      "PolicyKind": "ParentInherit",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
+      "TargetRecordField": "ID",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": false,
+      "PropagatesToLinked": false,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": true,
+      "CanShare": false,
+      "IsActive": true,
+      "Sequence": 10,
+      "ParentEntityField": "ContractID"
+    },
+    "primaryKey": {
+      "ID": "05ACFAE4-AA42-54F8-81B9-96F769A8ABCC"
+    }
+  },
+  {
+    "fields": {
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contract Orders",
+      "Name": "Contract Orders - Inherit From Contract",
+      "Description": "Inherits record access from parent Contract via ContractID.",
+      "PolicyKind": "ParentInherit",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
+      "TargetRecordField": "ID",
+      "DefaultMaxVisibilityTier": 1,
+      "InheritUpHierarchy": false,
+      "PropagatesToLinked": false,
+      "CanRead": true,
+      "CanUpdate": true,
+      "CanDelete": true,
+      "CanShare": false,
+      "IsActive": true,
+      "Sequence": 10,
+      "ParentEntityField": "ContractID"
+    },
+    "primaryKey": {
+      "ID": "7F9A755C-4717-50CD-9EE2-CF38C85EDD70"
+    }
+  }
+]

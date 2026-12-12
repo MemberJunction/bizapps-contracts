@@ -12,15 +12,31 @@
  *
  * @module @mj-biz-apps/contracts-ng
  */
-import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationService } from '@memberjunction/ng-shared';
 import type { CompositeKey } from '@memberjunction/core';
 import type { RunViewParams } from '@memberjunction/core';
 import { BaseFormsModule } from '@memberjunction/ng-base-forms';
+import {
+    MJCardBodyDirective,
+    MJCardComponent,
+    MJSurfaceBodyDirective,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 import { MJC_ENTITIES } from '../data/entity-names';
 import { ScopedRunView } from '../data/provider';
 import { MJCFkNavigateDirective } from '../directives/fk-navigate.directive';
+
+const CONFIG_PAGE_IMPORTS = [
+    CommonModule,
+    BaseFormsModule,
+    MJCFkNavigateDirective,
+    MJSurfaceComponent,
+    MJSurfaceBodyDirective,
+    MJCardComponent,
+    MJCardBodyDirective,
+] as const;
 
 /** Shared skeleton: one intro sentence, one stock grid. */
 @Component({ template: '' })
@@ -117,29 +133,38 @@ const CONFIG_TEMPLATE = `
 @Component({
     selector: 'mjc-contract-types-page',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule, MJCFkNavigateDirective],
+    imports: [...CONFIG_PAGE_IMPORTS],
     template: `
         <div class="mjc-page mjc-page--grid">
-            <p class="mjc-page__intro">
-                What kind of document a contract is. Two columns here carry rules, and the rest is
-                labelling. <strong>Requires Executed Document</strong> is what makes a contract appear on
-                the <em>Awaiting documents</em> worklist, so a Payment Link — where nobody signs anything
-                — never reports as missing paper. <strong>Parent status requirement</strong> decides
-                whether a contract of this type must name the agreement it changes
-                (<em>Required</em> — a Change Order amends something, so it has to say what), must not
-                (<em>Prohibited</em> — it stands on its own), or may do either when left blank. Both are
-                enforced when a contract is saved, and neither is decided from the type's NAME.
-            </p>
-            <p class="mjc-page__intro">
-                Retire a type by setting its <strong>Status</strong> to <em>Inactive</em> rather than
-                deleting it: it stops being offered for new contracts, and every contract already
-                referencing it keeps resolving.
-            </p>
-            <div class="mjc-grid-fill">
-                <mj-explorer-entity-data-grid mjcFkNavigate [Params]="Params" [ShowToolbar]="true" [ToolbarConfig]="GridToolbar" [NavigateOnDoubleClick]="true"
-                (Navigate)="OnNavigate($event)" />
-            </div>
+            <mj-surface class="mjc-grid-toolbar-surface" Level="base" Padding="sm" Radius="surface">
+                <div mjSurfaceBody class="mjc-grid-toolbar-body">
+                    <p class="mjc-page__intro">
+                        What kind of document a contract is. Two columns here carry rules, and the rest is
+                        labelling. <strong>Requires Executed Document</strong> is what makes a contract appear on
+                        the <em>Awaiting documents</em> worklist, so a Payment Link — where nobody signs anything
+                        — never reports as missing paper. <strong>Parent status requirement</strong> decides
+                        whether a contract of this type must name the agreement it changes
+                        (<em>Required</em> — a Change Order amends something, so it has to say what), must not
+                        (<em>Prohibited</em> — it stands on its own), or may do either when left blank. Both are
+                        enforced when a contract is saved, and neither is decided from the type's NAME.
+                    </p>
+                    <p class="mjc-page__intro">
+                        Retire a type by setting its <strong>Status</strong> to <em>Inactive</em> rather than
+                        deleting it: it stops being offered for new contracts, and every contract already
+                        referencing it keeps resolving.
+                    </p>
+                </div>
+            </mj-surface>
+            <mj-card class="mjc-grid-card" Level="elevated" Elevation="sm" Padding="none" Gap="none">
+                <div mjCardBody class="mjc-card-body-fill">
+                    <div class="mjc-grid-fill">
+                        <mj-explorer-entity-data-grid mjcFkNavigate [Params]="Params" [ShowToolbar]="true" [ToolbarConfig]="GridToolbar" [NavigateOnDoubleClick]="true"
+                        (Navigate)="OnNavigate($event)" />
+                    </div>
+                </div>
+            </mj-card>
         </div>
     `,
 })
@@ -152,22 +177,31 @@ export class MJCContractTypesPageComponent extends MJCConfigPageBase {
 @Component({
     selector: 'mjc-template-types-page',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule, MJCFkNavigateDirective],
+    imports: [...CONFIG_PAGE_IMPORTS],
     template: `
         <div class="mjc-page mjc-page--grid">
-            <p class="mjc-page__intro">
-                What kind of standard-terms document a version belongs to. Two rows today, and only one
-                has a real template behind it: <strong>Master Agreement</strong> is the versioned,
-                numbered-provision document every Order Form incorporates.
-                <strong>Statement of Work</strong> exists so the type is available — the business has
-                standard SOW language but does not version it, so no template is registered against it.
-                That absence is a fact about the business, not a gap in the data.
-            </p>
-            <div class="mjc-grid-fill">
-                <mj-explorer-entity-data-grid mjcFkNavigate [Params]="Params" [ShowToolbar]="true" [ToolbarConfig]="GridToolbar" [NavigateOnDoubleClick]="true"
-                (Navigate)="OnNavigate($event)" />
-            </div>
+            <mj-surface class="mjc-grid-toolbar-surface" Level="base" Padding="sm" Radius="surface">
+                <div mjSurfaceBody class="mjc-grid-toolbar-body">
+                    <p class="mjc-page__intro">
+                        What kind of standard-terms document a version belongs to. Two rows today, and only one
+                        has a real template behind it: <strong>Master Agreement</strong> is the versioned,
+                        numbered-provision document every Order Form incorporates.
+                        <strong>Statement of Work</strong> exists so the type is available — the business has
+                        standard SOW language but does not version it, so no template is registered against it.
+                        That absence is a fact about the business, not a gap in the data.
+                    </p>
+                </div>
+            </mj-surface>
+            <mj-card class="mjc-grid-card" Level="elevated" Elevation="sm" Padding="none" Gap="none">
+                <div mjCardBody class="mjc-card-body-fill">
+                    <div class="mjc-grid-fill">
+                        <mj-explorer-entity-data-grid mjcFkNavigate [Params]="Params" [ShowToolbar]="true" [ToolbarConfig]="GridToolbar" [NavigateOnDoubleClick]="true"
+                        (Navigate)="OnNavigate($event)" />
+                    </div>
+                </div>
+            </mj-card>
         </div>
     `,
 })

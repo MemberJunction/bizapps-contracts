@@ -15,12 +15,20 @@
  *
  * @module @mj-biz-apps/contracts-ng
  */
-import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavigationService } from '@memberjunction/ng-shared';
 import type { CompositeKey } from '@memberjunction/core';
 import type { RunViewParams } from '@memberjunction/core';
 import { BaseFormsModule } from '@memberjunction/ng-base-forms';
+import {
+    MJBadgeComponent,
+    MJCardBodyDirective,
+    MJCardComponent,
+    MJCardHeaderDirective,
+    MJSurfaceBodyDirective,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 import { MJC_ENTITIES } from '../data/entity-names';
 import { ScopedRunView } from '../data/provider';
 import { MJCFkNavigateDirective } from '../directives/fk-navigate.directive';
@@ -35,45 +43,75 @@ interface ProvisionTally {
 @Component({
     selector: 'mjc-modifications-page',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule, MJCFkNavigateDirective],
+    imports: [
+        CommonModule,
+        BaseFormsModule,
+        MJCFkNavigateDirective,
+        MJSurfaceComponent,
+        MJSurfaceBodyDirective,
+        MJCardComponent,
+        MJCardHeaderDirective,
+        MJCardBodyDirective,
+        MJBadgeComponent,
+    ],
     template: `
         <div class="mjc-page mjc-page--grid">
-            <p class="mjc-page__intro">
-                Every deviation from standard terms that has been recorded, across all contracts. The
-                clauses at the top are the ones the business negotiates away most often — which is the
-                signal that a standard term needs revisiting rather than re-negotiating.
-            </p>
+            <mj-surface class="mjc-grid-toolbar-surface" Level="base" Padding="sm" Radius="surface">
+                <div mjSurfaceBody class="mjc-grid-toolbar-body">
+                    <p class="mjc-page__intro">
+                        Every deviation from standard terms that has been recorded, across all contracts. The
+                        clauses at the top are the ones the business negotiates away most often — which is the
+                        signal that a standard term needs revisiting rather than re-negotiating.
+                    </p>
+                </div>
+            </mj-surface>
 
             @if (TopProvisions.length) {
-                <div class="mjc-card">
-                    <h3 class="mjc-card__title">Most-modified provisions</h3>
-                    <div class="mjc-pills">
-                        @for (t of TopProvisions; track t.ProvisionID) {
-                            <button
-                                type="button"
-                                class="mjc-pill"
-                                [class.mjc-pill--active]="t.ProvisionID === ActiveProvisionID"
-                                [attr.aria-pressed]="t.ProvisionID === ActiveProvisionID"
-                                (click)="FilterByProvision(t.ProvisionID)">
-                                {{ t.Label }}
-                                <span class="mjc-pill__count">{{ t.Count }}</span>
-                            </button>
-                        }
+                <mj-card Level="elevated" Elevation="sm" Padding="md" Gap="sm">
+                    <div mjCardHeader class="mjc-card-header-bar">
+                        <h3 class="mjc-card__title">Most-modified provisions</h3>
+                        <mj-badge Tone="info" Variant="subtle" Size="xs" [Pill]="true">
+                            Top {{ TopProvisions.length }}
+                        </mj-badge>
                     </div>
-                </div>
+                    <div mjCardBody>
+                        <div class="mjc-pills">
+                            @for (t of TopProvisions; track t.ProvisionID) {
+                                <button
+                                    type="button"
+                                    class="mjc-pill"
+                                    [class.mjc-pill--active]="t.ProvisionID === ActiveProvisionID"
+                                    [attr.aria-pressed]="t.ProvisionID === ActiveProvisionID"
+                                    (click)="FilterByProvision(t.ProvisionID)">
+                                    {{ t.Label }}
+                                    <mj-badge
+                                        [Tone]="t.ProvisionID === ActiveProvisionID ? 'info' : 'neutral'"
+                                        Variant="subtle"
+                                        Size="xs"
+                                        [Pill]="true">
+                                        {{ t.Count }}
+                                    </mj-badge>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </mj-card>
             }
 
-            <div class="mjc-grid-fill">
-
-                <mj-explorer-entity-data-grid mjcFkNavigate
-                    [Params]="Params"
-                    [ShowToolbar]="true"
-                    [ToolbarConfig]="GridToolbar"
-                    [NavigateOnDoubleClick]="true"
-                    (Navigate)="OnNavigate($event)" />
-
-            </div>
+            <mj-card class="mjc-grid-card" Level="elevated" Elevation="sm" Padding="none" Gap="none">
+                <div mjCardBody class="mjc-card-body-fill">
+                    <div class="mjc-grid-fill">
+                        <mj-explorer-entity-data-grid mjcFkNavigate
+                            [Params]="Params"
+                            [ShowToolbar]="true"
+                            [ToolbarConfig]="GridToolbar"
+                            [NavigateOnDoubleClick]="true"
+                            (Navigate)="OnNavigate($event)" />
+                    </div>
+                </div>
+            </mj-card>
         </div>
     `,
 })
@@ -182,24 +220,29 @@ export class MJCModificationsPageComponent implements OnInit {
      */
     private async loadTally(): Promise<void> {
         try {
-            const result = await ScopedRunView().RunView({
+            const result = await ScopedRunView().RunView<{
+                ContractTemplateProvisionID: string;
+                ContractTemplateProvision: string | null;
+            }>({
                 EntityName: MJC_ENTITIES.ContractTemplateModification,
-                // The base view already joins the provision's name columns (D-23), so no second read.
+                // Narrow Fields skips ModificationText / Notes (nvarchar(max)) while keeping the
+                // base view's joined provision name column (D-23).
+                Fields: ['ContractTemplateProvisionID', 'ContractTemplateProvision'],
                 ResultType: 'simple',
             });
-            const rows = (result?.Results ?? []) as Array<Record<string, unknown>>;
+            const rows = result?.Results ?? [];
             const counts = new Map<string, ProvisionTally>();
             for (const row of rows) {
-                const id = String(row['ContractTemplateProvisionID'] ?? '');
+                const id = String(row.ContractTemplateProvisionID ?? '');
                 if (!id) continue;
                 const existing = counts.get(id);
                 if (existing) {
                     existing.Count += 1;
                     continue;
                 }
-                // The joined name column is the provision's name field; fall back to the number so a
+                // The joined name column is the provision's name field; fall back cleanly so a
                 // tally never shows a blank pill.
-                const label = String(row['ContractTemplateProvision'] ?? row['ProvisionNumber'] ?? 'provision');
+                const label = String(row.ContractTemplateProvision ?? 'provision');
                 counts.set(id, { ProvisionID: id, Label: label, Count: 1 });
             }
             this.TopProvisions = [...counts.values()].sort((a, b) => b.Count - a.Count).slice(0, 8);

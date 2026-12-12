@@ -23,11 +23,20 @@
  * what MJExplorer's class-registration manifest imports BY NAME. Without these exports the Explorer
  * bundle fails to compile with TS2305 'has no exported member'.
  * ========================================================================== */
-import '@mj-biz-apps/contracts-entities';
+import { LoadContractsEngine } from '@mj-biz-apps/contracts-entities';
 import './lib/generated/generated-forms.module';
 import { GeneratedFormsModule } from './lib/generated/generated-forms.module';
+import { mjBizAppsContractsContractFormComponent } from './lib/generated/Entities/mjBizAppsContractsContract/mjbizappscontractscontract.form.component';
+import { mjBizAppsContractsContractOrderFormComponent } from './lib/generated/Entities/mjBizAppsContractsContractOrder/mjbizappscontractscontractorder.form.component';
+import { mjBizAppsContractsContractTemplateFormComponent } from './lib/generated/Entities/mjBizAppsContractsContractTemplate/mjbizappscontractscontracttemplate.form.component';
+import { mjBizAppsContractsContractTemplateModificationFormComponent } from './lib/generated/Entities/mjBizAppsContractsContractTemplateModification/mjbizappscontractscontracttemplatemodification.form.component';
+import { mjBizAppsContractsContractTemplateProvisionFormComponent } from './lib/generated/Entities/mjBizAppsContractsContractTemplateProvision/mjbizappscontractscontracttemplateprovision.form.component';
+import { mjBizAppsContractsContractTemplateTypeFormComponent } from './lib/generated/Entities/mjBizAppsContractsContractTemplateType/mjbizappscontractscontracttemplatetype.form.component';
+import { mjBizAppsContractsContractTypeFormComponent } from './lib/generated/Entities/mjBizAppsContractsContractType/mjbizappscontractscontracttype.form.component';
+
 export { GeneratedFormsModule } from './lib/generated/generated-forms.module';
 export { mjBizAppsContractsContractFormComponent } from './lib/generated/Entities/mjBizAppsContractsContract/mjbizappscontractscontract.form.component';
+export { mjBizAppsContractsContractOrderFormComponent } from './lib/generated/Entities/mjBizAppsContractsContractOrder/mjbizappscontractscontractorder.form.component';
 export { mjBizAppsContractsContractTemplateFormComponent } from './lib/generated/Entities/mjBizAppsContractsContractTemplate/mjbizappscontractscontracttemplate.form.component';
 export { mjBizAppsContractsContractTemplateModificationFormComponent } from './lib/generated/Entities/mjBizAppsContractsContractTemplateModification/mjbizappscontractscontracttemplatemodification.form.component';
 export { mjBizAppsContractsContractTemplateProvisionFormComponent } from './lib/generated/Entities/mjBizAppsContractsContractTemplateProvision/mjbizappscontractscontracttemplateprovision.form.component';
@@ -56,6 +65,7 @@ export * from './lib/sections/section-nav.model';
 export * from './lib/data/entity-names';
 export * from './lib/data/grid-preset';
 export * from './lib/data/agent-context';
+export * from './lib/data/dashboard-primitives';
 
 /* ============================================================================
  * FORM PANELS — the app's UX, contributed onto the GENERATED forms (plan §6.4) rather than replacing
@@ -70,6 +80,10 @@ import {
 } from './lib/form-panels/contract.panels';
 import { MJCContractSupersedePanel } from './lib/form-panels/supersede.panel';
 import { MJCContractExecutedAgreementPanel } from './lib/form-panels/executed-agreement.panel';
+import {
+    ContractDocumentPreviewComponent,
+    MJCContractDocumentPreviewPanel,
+} from './lib/form-panels/contract-document-preview.panel';
 import { ContractFormPolicy } from './lib/form-panels/contract-form.policy';
 import {
     MJCContractAgreementPanel,
@@ -100,6 +114,20 @@ export {
 } from './lib/form-panels/contract.panels';
 export { MJCContractSupersedePanel } from './lib/form-panels/supersede.panel';
 export { MJCContractExecutedAgreementPanel } from './lib/form-panels/executed-agreement.panel';
+export {
+    CONTRACT_DOC_PREVIEW_EXPANDED_PREF_KEY,
+    BuildUnlinkedDocumentPreviewState,
+    ContractDocumentPreviewComponent,
+    LoadContractDocumentPreviewState,
+    MJCContractDocumentPreviewPanel,
+    ReadOwnProperty,
+    ResolveContractDocumentIconClass,
+    StripMarkdownToPlainText,
+    type ContractDocumentArtifactSummary,
+    type ContractDocumentArtifactVersionSummary,
+    type ContractDocumentPreviewState,
+    type ContractDocumentPreviewStatus,
+} from './lib/form-panels/contract-document-preview.panel';
 export { ContractFormPolicy } from './lib/form-panels/contract-form.policy';
 export {
     MJCContractOverviewPanel,
@@ -152,12 +180,93 @@ export {
     MJCTemplateTypesPageComponent,
 } from './lib/pages/configuration.page';
 
+/* ============================================================================
+ * PLUGGABLE DASHBOARD WIDGETS — registered under BaseDashboardPart for MJ P13 discovery.
+ * ========================================================================== */
+import {
+    ContractsRenewalPipelineWidgetComponent,
+    LoadContractsRenewalPipelineWidget,
+} from './lib/widgets/contracts-renewal-pipeline-widget.component';
+import {
+    ContractsPendingSignaturesWidgetComponent,
+    LoadContractsPendingSignaturesWidget,
+} from './lib/widgets/contracts-pending-signatures-widget.component';
+export {
+    CONTRACTS_RENEWAL_PIPELINE_WIDGET_CLASS,
+    CONTRACTS_RENEWAL_PIPELINE_WIDGET_METADATA,
+    CONTRACTS_WIDGET_SOURCE_APP,
+    DEFAULT_MAX_RENEWAL_ITEMS,
+    DEFAULT_RENEWAL_HORIZON_DAYS,
+    MAX_RENEWAL_HORIZON_DAYS,
+    MAX_RENEWAL_ITEMS_CAP,
+    MIN_RENEWAL_HORIZON_DAYS,
+    RENEWAL_PIPELINE_FIELDS,
+    RENEWAL_PIPELINE_ORDER,
+    RENEWAL_PIPELINE_QUERY_LIMIT,
+    BuildRenewalPipelineFilter,
+    BuildRenewalPipelineSummary,
+    ClampBoundedInteger,
+    ContractsRenewalPipelineWidgetComponent,
+    LoadContractsRenewalPipelineWidget,
+    ResolveRenewalPipelineStage,
+    type ContractsWidgetDiscoveryMetadata,
+    type ContractsWidgetHostContext,
+    type ContractsWidgetHostProps,
+    type ContractsWidgetInvokeActionRequest,
+    type ContractsWidgetInvokeActionResult,
+    type ContractsWidgetJsonObject,
+    type ContractsWidgetJsonValue,
+    type ContractsWidgetNotifyRequest,
+    type ContractsWidgetOpenRecordRequest,
+    type ContractsWidgetSettingsSchema,
+    type ContractsWidgetSizeClass,
+    type ContractsWidgetSurface,
+    type RenewalPipelineItem,
+    type RenewalPipelineStageId,
+    type RenewalPipelineStageViewModel,
+    type RenewalPipelineSummary,
+} from './lib/widgets/contracts-renewal-pipeline-widget.component';
+export {
+    CONTRACTS_PENDING_SIGNATURES_WIDGET_CLASS,
+    CONTRACTS_PENDING_SIGNATURES_WIDGET_METADATA,
+    DEFAULT_MAX_PENDING_SIGNATURES_ITEMS,
+    DEFAULT_PENDING_SIGNATURE_OVERDUE_DAYS,
+    MAX_PENDING_SIGNATURES_ITEMS_CAP,
+    MAX_PENDING_SIGNATURE_OVERDUE_DAYS,
+    MIN_PENDING_SIGNATURE_OVERDUE_DAYS,
+    PENDING_SIGNATURES_FIELDS,
+    PENDING_SIGNATURES_ORDER,
+    PENDING_SIGNATURES_QUERY_LIMIT,
+    BuildOverduePendingSignaturesFilter,
+    BuildPendingSignatureItem,
+    BuildPendingSignaturesFilter,
+    BuildPendingSignaturesSummary,
+    ContractsPendingSignaturesWidgetComponent,
+    LoadContractsPendingSignaturesWidget,
+    ResolvePendingSignatureStatus,
+    type ContractsPendingSignaturesWidgetDiscoveryMetadata,
+    type PendingSignatureItemViewModel,
+    type PendingSignatureRow,
+    type PendingSignaturesSummary,
+    type PendingSignatureStatusResolution,
+    type PendingSignaturesWidgetSurface,
+    type PendingSignatureUrgency,
+} from './lib/widgets/contracts-pending-signatures-widget.component';
+
 export function LoadMjBizappsContractsClient(): void {
     // Importing the modules above is what registers everything; the references below are
     // ANTI-TREE-SHAKE ANCHORS. Without a live use, a production build can drop an import whose class is
     // never referenced — and a dropped registration is a nav tab that mounts nothing, or a panel that
     // silently never appears, with no error either way. One anchor per registration, every time.
     void GeneratedFormsModule;
+    void mjBizAppsContractsContractFormComponent;
+    void mjBizAppsContractsContractOrderFormComponent;
+    void mjBizAppsContractsContractTemplateFormComponent;
+    void mjBizAppsContractsContractTemplateModificationFormComponent;
+    void mjBizAppsContractsContractTemplateProvisionFormComponent;
+    void mjBizAppsContractsContractTemplateTypeFormComponent;
+    void mjBizAppsContractsContractTypeFormComponent;
+    LoadContractsEngine();
 
     // Sections — each is a nav tab.
     void ContractsSectionResource;
@@ -179,7 +288,15 @@ export function LoadMjBizappsContractsClient(): void {
     void MJCContractLineagePanel;
     void MJCContractSupersedePanel;
     void MJCContractExecutedAgreementPanel;
+    void ContractDocumentPreviewComponent;
+    void MJCContractDocumentPreviewPanel;
     void MJCOrganizationAgreementsPanel;
     void MJCPersonAgreementsPanel;
     void MJCContractTypeDefaultsPanel;
+
+    // Pluggable Dashboard Widgets — retained so BaseDashboardPart ClassFactory discovery never drops them.
+    void ContractsRenewalPipelineWidgetComponent;
+    LoadContractsRenewalPipelineWidget();
+    void ContractsPendingSignaturesWidgetComponent;
+    LoadContractsPendingSignaturesWidget();
 }

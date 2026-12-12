@@ -10,7 +10,7 @@
  *
  * The mapping applied: neutral-50 → bg-surface-sunken, neutral-100 → border-subtle, neutral-300 →
  * border-strong, success/error/warning-50 → status-*-bg, success/error-700 → status-*-text, brand-50 →
- * status-info-bg, brand-100 → status-info-border, brand-700/900 → status-info-text. `#fff` on a brand
+ * status-info-bg, brand-100 → status-info-border, brand-700/900 → status-info-text. White on a brand
  * fill → `--mj-brand-on-primary`.
  *
  * THE MOCKUPS ARE THE SPEC, and this file exists to keep them so. An earlier version of this kit was
@@ -35,6 +35,12 @@
  */
 
 /* ── Page frame ─────────────────────────────────────────────────────────────── */
+
+/* Keep <mj-page-header> and <mj-page-body> inside <mjc-section-shell> participating directly
+   in the hosting <mj-page-layout> flex column declared on each BaseResourceComponent section. */
+mjc-section-shell {
+  display: contents;
+}
 
 .mjc-page {
   display: flex;
@@ -513,4 +519,210 @@ table.mjc-grid tbody tr:hover td { background: var(--mj-bg-surface-sunken); }
   border: 1px dashed var(--mj-border-strong);
   border-radius: var(--mj-radius-md);
   text-align: center;
+}
+
+/* ── MJ UI Primitives composition helpers ──────────────────────────────────── */
+
+.mjc-section-surface {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  border: 0;
+}
+
+.mjc-section-surface__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mjc-section-surface__body > mjc-contracts-dashboard-page,
+.mjc-section-surface__body > mjc-all-contracts-page,
+.mjc-section-surface__body > mjc-renewals-page,
+.mjc-section-surface__body > mjc-awaiting-documents-page,
+.mjc-section-surface__body > mjc-modifications-page,
+.mjc-section-surface__body > mjc-agreement-versions-page,
+.mjc-section-surface__body > mjc-all-provisions-page,
+.mjc-section-surface__body > mjc-contract-types-page,
+.mjc-section-surface__body > mjc-template-types-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mjc-section-active-badge {
+  margin-right: var(--mj-space-2);
+}
+
+/* ── Active left-nav contrast (WCAG 2 AA) ────────────────────────────────────
+   `--mj-brand-primary` on the 10% active tint yields 4.39:1 in light mode, just
+   under the 4.5:1 threshold for 13px normal text. `--mj-status-info-text` keeps
+   the semantic blue active indicator while exceeding 4.5:1 in light and dark themes. */
+mjc-section-shell .mj-left-nav .mj-left-nav__item.mj-left-nav__item--active,
+mjc-section-shell .mj-left-nav .mj-left-nav__item.mj-left-nav__item--active:hover,
+mjc-section-shell .mj-left-nav .mj-left-nav__item.mj-left-nav__item--active .mj-left-nav__label,
+mjc-section-shell .mj-left-nav .mj-left-nav__item.mj-left-nav__item--active .mj-left-nav__badge {
+  color: var(--mj-status-info-text);
+}
+
+.mjc-grid-toolbar-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mj-space-3);
+}
+
+.mjc-kpi-surface {
+  width: 100%;
+}
+
+.mjc-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--mj-space-3);
+}
+
+.mjc-renewal-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: var(--mj-space-2);
+}
+
+.mjc-count-error {
+  display: flex;
+  align-items: center;
+  gap: var(--mj-space-2);
+  flex-wrap: wrap;
+  padding: var(--mj-space-2) var(--mj-space-3);
+  border-radius: var(--mj-radius-sm);
+  background: var(--mj-status-error-bg);
+  color: var(--mj-status-error-text);
+  font-size: var(--mj-text-xs);
+}
+
+.mjc-dash-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mj-space-4);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.mjc-dashboard-grid-card,
+.mjc-grid-card {
+  flex: 1 1 auto;
+  min-height: 360px;
+}
+
+.mjc-grid-card .mjc-grid-fill,
+.mjc-dashboard-grid-card .mjc-grid-fill {
+  min-height: 320px;
+  height: 360px;
+}
+
+.mjc-card-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mj-space-3);
+  padding: var(--mj-space-3) var(--mj-space-4);
+  border-bottom: 1px solid var(--mj-border-subtle);
+}
+
+.mjc-card-header-title {
+  display: flex;
+  align-items: center;
+  gap: var(--mj-space-2);
+  min-width: 0;
+}
+
+.mjc-card__title {
+  margin: 0;
+  font-size: var(--mj-text-sm);
+  font-weight: var(--mj-font-semibold);
+  color: var(--mj-text-primary);
+}
+
+.mjc-card-body-fill {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mjc-obligation-card {
+  flex: 0 0 auto;
+}
+
+.mjc-obligation-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mj-space-2);
+  min-height: 0;
+}
+
+.mjc-obligation-list--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--mj-space-2);
+}
+
+.mjc-obligation-list--grid > mj-row {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mjc-obligation-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mj-space-0-5);
+  min-width: 0;
+}
+
+.mjc-obligation-title {
+  font-size: var(--mj-text-sm);
+  font-weight: var(--mj-font-semibold);
+  color: var(--mj-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mjc-obligation-sub {
+  font-size: var(--mj-text-xs);
+  color: var(--mj-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mjc-obligation-badges {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--mj-space-1);
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .mjc-obligation-list--grid > mj-row.mj-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .mjc-obligation-list--grid > mj-row [mjrowcontent] {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .mjc-obligation-list--grid > mj-row [mjrowtrailing],
+  .mjc-obligation-badges {
+    flex: 1 1 100%;
+    flex-shrink: 1;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
 }

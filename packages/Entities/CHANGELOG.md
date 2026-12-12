@@ -1,5 +1,27 @@
 # @mj-biz-apps/contracts-entities
 
+## 7.0.0
+
+### Major Changes
+
+- 38cd9d4: Release `v7.0.0` for the MemberJunction `6.3` release line (`>=6.3.0-edge.4 <6.4.0`) and BizApps `7.0.0` (`common`, `tasks`, `orders`), including consolidated MJ 6.3 edge migrations and metadata sync.
+
+### Minor Changes
+
+- ab0f578: Add nullable `Contract.DocumentArtifactID` (`UNIQUEIDENTIFIER NULL`, `FK -> [__mj].[Artifact]([ID])`) additive 4-part T-SQL migration, deterministic `split-bake v1` PostgreSQL counterpart, regenerated entity/GraphQL/form classes, lowercase PostgreSQL schema-casing fixes in server/action PlatformSQL, optional `@memberjunction/ng-artifacts` `ContractDocumentPreviewComponent` / `MJCContractDocumentPreviewPanel` Angular preview panel, `<mj-page-layout>` + `UserInfoEngine.Instance` OpenApp v3 section hygiene, multi-domain MJ Docs seed script, and dual-DBMS integration & unit test suites.
+- c94a5f0: Distill MJ 6.3 (`v7.0.x`) unreleased `next` edge-only migrations (`V202611261520__v1.2.x__Contract_DocumentArtifactID` and `V202612081400__v6.3.x__RecordAccess_Slice7_Contracts`) into a single consolidated edge migration (`V202612170000__v7.0.x__MJ_6_3_Consolidated_Edge`) and add a band-aware timestamp watermark to `changes.yml`.
+- 1341cd6: Fix SQL Server `Msg 10609` in `V202612081400__v6.3.x__RecordAccess_Slice7_Contracts.sql` by filtering `IDX_Contract_CreatingEntity_RecordUUID` on the non-computed `[CreatingEntityID] IS NOT NULL` column instead of the computed `[CreatingRecordUUID]` column (with matching PostgreSQL migration parity and updated split-bake provenance SHA-256).
+- 6e4b14f: Onboard Contracts (3 scoped business entities) to the MJ Core Cross-Entity Record Access & Hierarchy RLS Framework (Slice 7A): declarative `MJ: Entity Access Policies`, dual-DB SQL Server & PostgreSQL projection triggers and atomic backfill-before-flip migrations, and `Native / Native` RLS filters leaving zero entities in `'LegacyRowFilter'`.
+- d62e335: Add the `Termination Agreement` file category, which marks the signed early-termination agreement among a contract's attached files. The row ships as metadata (`metadata/file-categories/`), and its name is exported as `TERMINATION_AGREEMENT_FILE_CATEGORY` from `@mj-biz-apps/contracts-entities` so another app can file a document under it. The contract form's Executed agreement panel shows files in that category and, on a contract with a Terminated Date, lets a linked file be marked or unmarked as the termination agreement.
+
+### Patch Changes
+
+- 0ffcdb9: Add `ContractsEngineBase` (`BaseEngine` / `BaseSingleton` + `@RegisterForStartup()`) for bounded Contracts taxonomy and template caching with multi-provider/impersonation safety, `CanRead` gating, and bounded per-template provisions caching; collapse unbatched `RunView` waterfalls into `RunViews` batches across Angular panels and server entity classes; and document the 5-Rule BizApps Performance & Caching Standard in `CLAUDE.md`, `AGENTS.md`, and `docs/claude/04-performance.md`.
+- d391b78: The contract form's Executed agreement section has an "Upload executed agreement" button. It opens the attachments panel with the Executed Agreement category preselected, so an uploaded file is marked in the same step. The Overview now says to upload and mark the agreement, and says "mark" alone when files are attached but none is marked.
+- 6440740: Move `@mj-biz-apps/contracts-actions` from `packages.shared` to `packages.server` in `mj-app.json`. Because it imports `@memberjunction/actions` (server-only), listing it under `shared` caused MJExplorer's browser build to pull in server-only dependencies.
+- b52ac04: `next` now builds against MJ 6.3: every `@memberjunction/*` range, the overrides and `mj-app.json`'s `mjVersionRange` start at `6.3.0-edge.1`, the newest 6.3 build, as every BizApps Open App now does. Release lines keep their own MJ caps.
+- e13d135: Document the MJ Docs (`MJ: Artifacts`) vs. `MJ: Comments` vs. Quick Notes architectural rubric, `Contract.DocumentArtifactID` additive schema and PostgreSQL parity guardrails, and optional `@memberjunction/ng-artifacts` preview contract in package READMEs and repository architecture documentation.
+
 ## 1.1.0
 
 ### Minor Changes

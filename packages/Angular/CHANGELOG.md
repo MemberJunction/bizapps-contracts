@@ -1,5 +1,40 @@
 # @mj-biz-apps/contracts-ng
 
+## 7.0.0
+
+### Major Changes
+
+- 38cd9d4: Release `v7.0.0` for the MemberJunction `6.3` release line (`>=6.3.0-edge.4 <6.4.0`) and BizApps `7.0.0` (`common`, `tasks`, `orders`), including consolidated MJ 6.3 edge migrations and metadata sync.
+
+### Minor Changes
+
+- ab0f578: Add nullable `Contract.DocumentArtifactID` (`UNIQUEIDENTIFIER NULL`, `FK -> [__mj].[Artifact]([ID])`) additive 4-part T-SQL migration, deterministic `split-bake v1` PostgreSQL counterpart, regenerated entity/GraphQL/form classes, lowercase PostgreSQL schema-casing fixes in server/action PlatformSQL, optional `@memberjunction/ng-artifacts` `ContractDocumentPreviewComponent` / `MJCContractDocumentPreviewPanel` Angular preview panel, `<mj-page-layout>` + `UserInfoEngine.Instance` OpenApp v3 section hygiene, multi-domain MJ Docs seed script, and dual-DBMS integration & unit test suites.
+- 06607a1: Set `Contracts` application to `DefaultForNewUser: false` and `DefaultSequence: 530`, and declaratively disable the generated `__mj_BizAppsContracts` schema application via `metadata/applications/.schema-app-disabled.json`.
+- f2644d0: Register compiled Contracts dashboard part widgets (`ContractsRenewalPipelineWidget`, `ContractsPendingSignaturesWidget`) as `MJ: Components` child records in `metadata/applications/.contracts-application.json` for central Part Gallery discovery.
+- 4dfd16f: Adopt `@memberjunction/ui-primitives-core/angular` (`<mj-surface>`, `<mj-card>`, `<mj-stat-tile>`, `<mj-badge>`, `<mj-row>`) across Contracts Explorer section shells and overview/renewal dashboards, declare `@memberjunction/ui-primitives-core` and `@memberjunction/ng-dashboard-viewer` (`^6.3.0-edge.1`) peer dependencies, and add strongly-typed view-model helpers and unit tests.
+- 6421e19: Add the `ContractsRenewalPipelineWidget` compiled Angular dashboard widget registered under `BaseDashboardPart` with `WidgetDiscoveryMetadata` (`home`, `dashboard`, `desktop-widget`) and `WidgetHostProps` support, composed strictly from `@memberjunction/ui-primitives-core/angular` primitives on a bare, frameless, padding-none `<mj-surface>` and backed by single-request batched `RunViews` (`ResultType: 'simple'`) queries.
+- 8e69705: Add the `ContractsPendingSignaturesWidget` compiled Angular dashboard widget registered under `BaseDashboardPart` with `WidgetDiscoveryMetadata` (`home`, `dashboard`, `mobile`, `tray`) and `WidgetHostProps` support, composed strictly from `@memberjunction/ui-primitives-core/angular` primitives on a bare, frameless, padding-none `<mj-surface>` and backed by batched `RunViews` (`ResultType: 'simple'` and `'count_only'`) queries.
+- 2793c35: Migrate the read-only Contract, Contract Type, Organization, and Person overview/summary/header form panels (`MJCContractHeroPanel`, `MJCContractOverviewPanel`, `MJCContractLineagePanel`, `MJCContractTypeDefaultsPanel`, `MJCOrganizationAgreementsPanel`, and `MJCPersonAgreementsPanel`) to `@memberjunction/ui-primitives-core/angular` primitives inside bare, frameless, padding-none `<mj-surface>` wrappers while preserving `BaseFormPanel` and `BaseFormComponent` registrations, label/field order, and interactive panel exclusions.
+- d62e335: Add the `Termination Agreement` file category, which marks the signed early-termination agreement among a contract's attached files. The row ships as metadata (`metadata/file-categories/`), and its name is exported as `TERMINATION_AGREEMENT_FILE_CATEGORY` from `@mj-biz-apps/contracts-entities` so another app can file a document under it. The contract form's Executed agreement panel shows files in that category and, on a contract with a Terminated Date, lets a linked file be marked or unmarked as the termination agreement.
+
+### Patch Changes
+
+- 0ffcdb9: Add `ContractsEngineBase` (`BaseEngine` / `BaseSingleton` + `@RegisterForStartup()`) for bounded Contracts taxonomy and template caching with multi-provider/impersonation safety, `CanRead` gating, and bounded per-template provisions caching; collapse unbatched `RunView` waterfalls into `RunViews` batches across Angular panels and server entity classes; and document the 5-Rule BizApps Performance & Caching Standard in `CLAUDE.md`, `AGENTS.md`, and `docs/claude/04-performance.md`.
+- d391b78: The contract form's Executed agreement section has an "Upload executed agreement" button. It opens the attachments panel with the Executed Agreement category preselected, so an uploaded file is marked in the same step. The Overview now says to upload and mark the agreement, and says "mark" alone when files are attached but none is marked.
+- e13d135: Document the MJ Docs (`MJ: Artifacts`) vs. `MJ: Comments` vs. Quick Notes architectural rubric, `Contract.DocumentArtifactID` additive schema and PostgreSQL parity guardrails, and optional `@memberjunction/ng-artifacts` preview contract in package READMEs and repository architecture documentation.
+- Updated dependencies [ab0f578]
+- Updated dependencies [0ffcdb9]
+- Updated dependencies [c94a5f0]
+- Updated dependencies [d391b78]
+- Updated dependencies [1341cd6]
+- Updated dependencies [6440740]
+- Updated dependencies [b52ac04]
+- Updated dependencies [38cd9d4]
+- Updated dependencies [e13d135]
+- Updated dependencies [6e4b14f]
+- Updated dependencies [d62e335]
+  - @mj-biz-apps/contracts-entities@7.0.0
+
 ## 1.1.0
 
 ### Patch Changes

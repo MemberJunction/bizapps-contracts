@@ -91,15 +91,23 @@ jobs:
       - name: Verify sqlcmd is usable
         run: sqlcmd -S "$DB_HOST,$DB_PORT" -U "$DB_USERNAME" -P "$DB_PASSWORD" -C -b -Q "SELECT @@VERSION"
 
-      - name: Resolve the MJ core tag from mj-app.json
+      - name: Resolve the MJ core ref
         id: mj
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          REF: ${{ github.ref }}
         run: |
-          TAG=$(node -e "
-            const range = require('./mj-app.json').mjVersionRange || '';
-            const m = range.match(/>=\s*([0-9][^\s]*)/);
-            if (!m) { console.error('Cannot parse mjVersionRange: ' + JSON.stringify(range)); process.exit(1); }
-            console.log('v' + m[1]);
-          ")
+          if { [ "$EVENT" = pull_request ] && [ "$BASE_REF" = next ]; } || { [ "$EVENT" != pull_request ] && [ "$REF" = refs/heads/next ]; }; then
+            TAG="next"
+          else
+            TAG=$(node -e "
+              const range = require('./mj-app.json').mjVersionRange || '';
+              const m = range.match(/>=\s*([0-9][^\s]*)/);
+              if (!m) { console.error('Cannot parse mjVersionRange: ' + JSON.stringify(range)); process.exit(1); }
+              console.log('v' + m[1]);
+            ")
+          fi
           echo "Building against MJ core $TAG"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
