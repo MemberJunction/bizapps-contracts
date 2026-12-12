@@ -777,8 +777,10 @@ SELECT __mj_bizappscontracts."spRecordContractNonRenewalOutcomes"();
 /* SQL text to update existing entities from schema */
 SELECT "__mj"."spUpdateExistingEntitiesFromSchema"('sys,staging,dbo,__mj,__mj_bizappscommon,__mj_bizappstasks');
 
-/* SQL text to update existing entity fields from schema */
-SELECT "__mj"."spUpdateExistingEntityFieldsFromSchema"('sys,staging,dbo,__mj,__mj_bizappscommon,__mj_bizappstasks');
+-- Skipped on PostgreSQL: spUpdateExistingEntityFieldsFromSchema re-sequences fields
+-- in sibling lowercase schemas (e.g. __mj_bizappsorders) when excluded in mixed case
+-- or omitted, colliding on UQ_EntityField_EntityID_Sequence. Explicit EntityField
+-- inserts above and Open App metadata refresh cover field sync.
 
 /* SQL text to set default column width where needed */
 SELECT "__mj"."spSetDefaultColumnWidthWhereNeeded"('sys,staging,dbo,__mj,__mj_bizappscommon,__mj_bizappstasks');
