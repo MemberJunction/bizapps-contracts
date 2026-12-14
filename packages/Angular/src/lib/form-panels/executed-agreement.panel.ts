@@ -140,15 +140,16 @@ function isTerminationAgreementCategory(categoryName: string | null | undefined)
                             <div class="mjc-hint">No files are linked to this contract.</div>
                         }
                     } @else {
-                        <table class="mjc-grid">
+                        <div class="mjc-table-scroll">
+                        <table class="mjc-grid mjc-exec-table">
                             <thead>
                                 <tr><th>File</th><th>Category</th><th></th></tr>
                             </thead>
                             <tbody>
                                 @for (f of files; track f.FileID) {
                                     <tr>
-                                        <td>{{ f.Name }}</td>
-                                        <td>
+                                        <td class="mjc-exec-file-cell">{{ f.Name }}</td>
+                                        <td class="mjc-exec-cat-cell">
                                             @if (IsExecutedAgreement(f)) {
                                                 <span class="mjc-chip mjc-chip--ok">
                                                     <i class="fa-solid fa-file-circle-check" aria-hidden="true"></i> Executed agreement
@@ -163,8 +164,9 @@ function isTerminationAgreementCategory(categoryName: string | null | undefined)
                                                 <span class="mjc-muted">—</span>
                                             }
                                         </td>
-                                        <td>
+                                        <td class="mjc-exec-actions-cell">
                                             @if (CanMark) {
+                                                <div class="mjc-exec-actions">
                                                 @if (IsExecutedAgreement(f)) {
                                                     <button mjButton variant="flat" size="sm" type="button" [disabled]="Busy"
                                                             (click)="Unmark(f)"
@@ -193,12 +195,14 @@ function isTerminationAgreementCategory(categoryName: string | null | undefined)
                                                         </button>
                                                     }
                                                 }
+                                                </div>
                                             }
                                         </td>
                                     </tr>
                                 }
                             </tbody>
                         </table>
+                        </div>
                     }
 
                     <!-- The Re-papering rule: read-only while editing or unsaved, with the same two chips. -->
@@ -256,8 +260,45 @@ function isTerminationAgreementCategory(categoryName: string | null | undefined)
         }
     `,
     styles: [`
-        .mjc-exec-head { display: flex; align-items: center; justify-content: space-between; gap: var(--mj-space-2); }
+        .mjc-exec-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--mj-space-2); }
         .mjc-exec-head > .mj-forms-field-label { margin-right: auto; }
+        .mjc-exec-file-cell { overflow-wrap: anywhere; }
+        .mjc-exec-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mj-space-2); }
+        @media (max-width: 640px) {
+            table.mjc-exec-table thead {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                padding: 0;
+                margin: -1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                white-space: nowrap;
+                border: 0;
+            }
+            table.mjc-exec-table,
+            table.mjc-exec-table tbody,
+            table.mjc-exec-table tr,
+            table.mjc-exec-table td {
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            table.mjc-exec-table tr {
+                padding: var(--mj-space-3) 0;
+                border-bottom: 1px solid var(--mj-border-subtle);
+            }
+            table.mjc-exec-table tr:last-child {
+                border-bottom: 0;
+            }
+            table.mjc-exec-table td {
+                padding: var(--mj-space-1) 0;
+                border-bottom: 0;
+            }
+            .mjc-exec-file-cell {
+                font-weight: 600;
+            }
+        }
     `],
 })
 export class MJCContractExecutedAgreementPanel extends BaseFormPanel<ContractEntity> {
