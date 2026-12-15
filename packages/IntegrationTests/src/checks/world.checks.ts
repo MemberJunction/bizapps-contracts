@@ -33,18 +33,18 @@ export const ContractsWorldChecks: NamedCheck[] = [
                 ['Notes', 'State', 'ContractNumber'],
             );
             const byNote = new Map(states.map((s) => [s.Notes, s.State]));
-            AssertEqualState(byNote, WORLD_NOTE.activeMsa, 'Active');
-            AssertEqualState(byNote, WORLD_NOTE.noticePassed, 'Active');
-            AssertEqualState(byNote, WORLD_NOTE.executedFuture, 'Executed');
-            AssertEqualState(byNote, WORLD_NOTE.awaitingDoc, 'Active');
-            AssertEqualState(byNote, WORLD_NOTE.paymentLink, 'Active');
-            AssertEqualState(byNote, WORLD_NOTE.expired, 'Expired');
-            AssertEqualState(byNote, WORLD_NOTE.draft, 'Draft');
-            AssertEqualState(byNote, WORLD_NOTE.changeOrder, 'Active');
-            AssertEqualState(byNote, WORLD_NOTE.terminated, 'Terminated');
-            AssertEqualState(byNote, WORLD_NOTE.cancelWindow, 'Active');
-            AssertEqualState(byNote, WORLD_NOTE.supersededPred, 'Superseded');
-            AssertEqualState(byNote, WORLD_NOTE.supersededSucc, 'Active');
+            assertEqualState(byNote, WORLD_NOTE.activeMsa, 'Active');
+            assertEqualState(byNote, WORLD_NOTE.noticePassed, 'Active');
+            assertEqualState(byNote, WORLD_NOTE.executedFuture, 'Executed');
+            assertEqualState(byNote, WORLD_NOTE.awaitingDoc, 'Active');
+            assertEqualState(byNote, WORLD_NOTE.paymentLink, 'Active');
+            assertEqualState(byNote, WORLD_NOTE.expired, 'Expired');
+            assertEqualState(byNote, WORLD_NOTE.draft, 'Draft');
+            assertEqualState(byNote, WORLD_NOTE.changeOrder, 'Active');
+            assertEqualState(byNote, WORLD_NOTE.terminated, 'Terminated');
+            assertEqualState(byNote, WORLD_NOTE.cancelWindow, 'Active');
+            assertEqualState(byNote, WORLD_NOTE.supersededPred, 'Superseded');
+            assertEqualState(byNote, WORLD_NOTE.supersededSucc, 'Active');
 
             const seen = new Set(states.map((s) => s.State));
             for (const required of ['Active', 'Executed', 'Draft', 'Expired', 'Terminated', 'Superseded'] as const) {
@@ -57,7 +57,7 @@ export const ContractsWorldChecks: NamedCheck[] = [
     },
 ];
 
-function AssertEqualState(byNote: Map<string, string>, notes: string, expected: string): void {
+function assertEqualState(byNote: Map<string, string>, notes: string, expected: string): void {
     Assert(byNote.get(notes) === expected, `${notes} derived State = ${byNote.get(notes) ?? 'missing'}, expected ${expected}`);
 }
 
