@@ -16,9 +16,6 @@
     "organizations",
     "contracts",
     "modifications",
-    "ml-training-pipelines",
-    "ml-models",
-    "record-processes",
-    "ml-model-scoring-bindings"
+    "record-processes"
   ]
 }
