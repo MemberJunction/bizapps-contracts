@@ -82,7 +82,7 @@ export function BuildCurrentTemplateFilter(contractTemplateTypeID?: string | nul
 export const CurrentTemplateOrderBy = `IntroducedDate DESC, __mj_CreatedAt DESC`;
 
 /** What the defaulting rule needs to know about the contract in front of it. */
-export interface TemplateDefaultState {
+export interface TemplateDefaultState {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     /** `BaseEntity.IsSaved` — false only for a contract that has never been written. */
     isSaved: boolean;
     /** The value in the field right now. */

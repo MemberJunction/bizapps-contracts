@@ -141,7 +141,7 @@ export class MJCSectionShellComponent {
      */
     @Output() PageSelected = new EventEmitter<string>();
 
-    protected get ActivePageLabel(): string | null {
+    protected get ActivePageLabel(): string | null {  // case-violation-ok-legacy-back-compat: Legacy protected member (>14d) — renaming breaks existing subclasses
         if (!this.ActivePageId) return null;
         for (const section of this.NavSections) {
             const match = section.items.find((item) => item.id === this.ActivePageId);

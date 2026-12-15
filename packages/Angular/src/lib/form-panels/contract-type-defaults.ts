@@ -7,7 +7,7 @@
 
 export type DefaultAutoRenewChoice = 'none' | 'yes' | 'no';
 
-export interface DefaultAutoRenewOption {
+export interface DefaultAutoRenewOption {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     value: DefaultAutoRenewChoice;
     label: string;
 }

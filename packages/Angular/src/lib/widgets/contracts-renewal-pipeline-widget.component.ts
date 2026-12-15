@@ -114,7 +114,7 @@ export interface RenewalPipelineSummary {
 }
 
 /** Extended discovery metadata exposing both MJ P13 and catalog fields. */
-export interface ContractsWidgetDiscoveryMetadata extends WidgetDiscoveryMetadata {
+export interface ContractsWidgetDiscoveryMetadata extends WidgetDiscoveryMetadata {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     readonly id: string;
     readonly title: string;
     readonly description: string;
@@ -757,25 +757,25 @@ export class ContractsRenewalPipelineWidgetComponent
     private loadSequence = 0;
     private loadedRows: ContractWatchRow[] = [];
 
-    @Input() public componentRole: 'widget' = 'widget';
-    @Input() public surface: ContractsWidgetSurface = 'dashboard';
-    @Input() public placementId = '';
-    @Input() public sizeClass: ContractsWidgetSizeClass = 'md';
-    @Input() public hostContext: ContractsWidgetHostContext = {};
-    @Input() public userSettings: Readonly<ContractsWidgetJsonObject> = {};
-    @Input() public settingsSchema?: ContractsWidgetSettingsSchema =
+    @Input() public componentRole: 'widget' = 'widget';  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
+    @Input() public surface: ContractsWidgetSurface = 'dashboard';  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
+    @Input() public placementId = '';  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
+    @Input() public sizeClass: ContractsWidgetSizeClass = 'md';  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
+    @Input() public hostContext: ContractsWidgetHostContext = {};  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
+    @Input() public userSettings: Readonly<ContractsWidgetJsonObject> = {};  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
+    @Input() public settingsSchema?: ContractsWidgetSettingsSchema =  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
         RENEWAL_PIPELINE_SETTINGS_SCHEMA;
 
-    @Input() public onOpenRecord: (request: ContractsWidgetOpenRecordRequest) => void | Promise<void> =
+    @Input() public onOpenRecord: (request: ContractsWidgetOpenRecordRequest) => void | Promise<void> =  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
         () => undefined;
-    @Input() public onInvokeAction: (
+    @Input() public onInvokeAction: (  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
         request: ContractsWidgetInvokeActionRequest,
     ) => Promise<ContractsWidgetInvokeActionResult> = async () => ({
         success: false,
         message: 'No action host handler attached.',
     });
-    @Input() public onNotify: (request: ContractsWidgetNotifyRequest) => void = () => undefined;
-    @Input() public onSaveUserSettings: (
+    @Input() public onNotify: (request: ContractsWidgetNotifyRequest) => void = () => undefined;  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
+    @Input() public onSaveUserSettings: (  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
         settings: ContractsWidgetJsonObject,
     ) => Promise<void> | void = () => undefined;
 

@@ -407,7 +407,7 @@ function termEndsText(days: number | null | undefined): string {
 })
 export class MJCContractOverviewPanel extends BaseFormPanel<ContractEntity> {
     private readonly cdr = inject(ChangeDetectorRef);
-    public dateLabel = dateLabel;
+    public dateLabel = dateLabel;  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     public ToPrimitiveTone(tone: 'success' | 'warning' | 'muted'): PrimitiveTone {
         return tone === 'muted' ? 'neutral' : tone;
     }

@@ -13,7 +13,7 @@ export interface GridPillIdentity {
     readonly Id: string;
 }
 
-export interface GridPresetState {
+export interface GridPresetState {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     readonly activePillId: string | null;
     readonly pendingPresetId: string | null;
     /** True when the preset matched an available pill (or cleared the pill) and should trigger a rebuild. */

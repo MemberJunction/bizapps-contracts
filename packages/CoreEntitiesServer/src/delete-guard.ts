@@ -140,6 +140,6 @@ export async function GuardedDelete(
 }
 
 /** `'1 contract'` / `'3 contracts'` — so a message never reads "1 contracts". */
-export function plural(count: number, singular: string, pluralForm?: string): string {
+export function plural(count: number, singular: string, pluralForm?: string): string {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     return `${count} ${count === 1 ? singular : (pluralForm ?? `${singular}s`)}`;
 }
