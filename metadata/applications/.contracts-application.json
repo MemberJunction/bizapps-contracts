@@ -144,6 +144,116 @@
           "primaryKey": {
             "ID": "0719B78E-D0D1-4AF9-9B92-2B3B821DDDAE"
           }
+        },
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "ContractsPortfolioSummary",
+            "Namespace": "Contracts/Widgets",
+            "Version": "1.0.0",
+            "Title": "Portfolio Summary",
+            "Description": "At-a-glance contract counts by lifecycle state alongside obligation health indicators.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "ContractsPortfolioSummaryWidget",
+            "Icon": "fa-solid fa-chart-pie",
+            "Category": "Contracts",
+            "SupportedSurfaces": "home,dashboard,mobile,tray",
+            "Specification": {
+              "name": "ContractsPortfolioSummary",
+              "namespace": "Contracts/Widgets",
+              "version": "1.0.0",
+              "title": "Portfolio Summary",
+              "description": "At-a-glance contract counts by lifecycle state alongside obligation health indicators.",
+              "type": "widget",
+              "driverClass": "ContractsPortfolioSummaryWidget",
+              "defaultColSpan": 6,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "mobile",
+                "tray"
+              ]
+            }
+          },
+          "primaryKey": {
+            "ID": "1D5822E2-820B-4F3C-B627-A3B2A3EB1A00"
+          }
+        },
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "ContractsExpiringSoon",
+            "Namespace": "Contracts/Widgets",
+            "Version": "1.0.0",
+            "Title": "Expiring Soon",
+            "Description": "Live contracts reaching term end soon, separated by manual versus auto-renewal and cancellation windows.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "ContractsExpiringSoonWidget",
+            "Icon": "fa-solid fa-hourglass-half",
+            "Category": "Contracts",
+            "SupportedSurfaces": "home,dashboard,mobile,desktop-widget",
+            "Specification": {
+              "name": "ContractsExpiringSoon",
+              "namespace": "Contracts/Widgets",
+              "version": "1.0.0",
+              "title": "Expiring Soon",
+              "description": "Live contracts reaching term end soon, separated by manual versus auto-renewal and cancellation windows.",
+              "type": "widget",
+              "driverClass": "ContractsExpiringSoonWidget",
+              "defaultColSpan": 6,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "mobile",
+                "desktop-widget"
+              ]
+            }
+          },
+          "primaryKey": {
+            "ID": "1A54A70F-0D16-4773-A3CA-77474E86513B"
+          }
+        },
+        {
+          "fields": {
+            "ApplicationID": "@parent:ID",
+            "Name": "ContractsRecentModifications",
+            "Namespace": "Contracts/Widgets",
+            "Version": "1.0.0",
+            "Title": "Recent Modifications",
+            "Description": "Latest negotiated deviations from standard contract provisions, highlighting the most frequently modified clauses.",
+            "Type": "Widget",
+            "Status": "Published",
+            "ApprovalStatus": "Approved",
+            "ExecutionMode": "Compiled",
+            "DriverClass": "ContractsRecentModificationsWidget",
+            "Icon": "fa-solid fa-pen-to-square",
+            "Category": "Contracts",
+            "SupportedSurfaces": "home,dashboard,desktop-widget",
+            "Specification": {
+              "name": "ContractsRecentModifications",
+              "namespace": "Contracts/Widgets",
+              "version": "1.0.0",
+              "title": "Recent Modifications",
+              "description": "Latest negotiated deviations from standard contract provisions, highlighting the most frequently modified clauses.",
+              "type": "widget",
+              "driverClass": "ContractsRecentModificationsWidget",
+              "defaultColSpan": 6,
+              "supportedSurfaces": [
+                "home",
+                "dashboard",
+                "desktop-widget"
+              ]
+            }
+          },
+          "primaryKey": {
+            "ID": "220B8D73-BA2A-4BEC-A64D-554D85420892"
+          }
         }
       ]
     },
