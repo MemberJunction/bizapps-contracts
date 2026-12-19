@@ -177,7 +177,7 @@ importers:
   packages/Angular:
     dependencies:
       '@mj-biz-apps/contracts-entities':
-        specifier: ^7.0.0
+        specifier: ^7.1.0
         version: link:../Entities
     devDependencies:
       '@angular/animations':
@@ -262,7 +262,7 @@ importers:
   packages/CoreEntitiesServer:
     dependencies:
       '@mj-biz-apps/contracts-entities':
-        specifier: ^7.0.0
+        specifier: ^7.1.0
         version: link:../Entities
     devDependencies:
       '@memberjunction/core':
@@ -312,10 +312,10 @@ importers:
   packages/IntegrationTests:
     dependencies:
       '@mj-biz-apps/contracts-core-entities-server':
-        specifier: ^7.0.0
+        specifier: ^7.1.0
         version: link:../CoreEntitiesServer
       '@mj-biz-apps/contracts-entities':
-        specifier: ^7.0.0
+        specifier: ^7.1.0
         version: link:../Entities
     devDependencies:
       '@mj-biz-apps/common-entities':
@@ -340,13 +340,13 @@ importers:
   packages/Server:
     dependencies:
       '@mj-biz-apps/contracts-actions':
-        specifier: ^7.0.0
+        specifier: ^7.1.0
         version: link:../Actions
       '@mj-biz-apps/contracts-core-entities-server':
-        specifier: ^7.0.0
+        specifier: ^7.1.0
         version: link:../CoreEntitiesServer
       '@mj-biz-apps/contracts-entities':
-        specifier: ^7.0.0
+        specifier: ^7.1.0
         version: link:../Entities
       class-validator:
         specifier: ^0.14.3
