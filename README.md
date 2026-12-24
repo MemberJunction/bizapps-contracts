@@ -129,6 +129,7 @@ See [`docs/README_SCREENSHOTS_PLAYBOOK.md`](docs/README_SCREENSHOTS_PLAYBOOK.md)
 
 ## Documentation Index
 
+- **[Built-In Views Guide](docs/BUILT_IN_VIEWS.md)** — Flagship Layer 2 contract console, lifecycle Kanban, term Gantt, renewal notice calendar, and portfolio matrix views with stable deep links and governance controls.
 - **[Public More Cheese (ICF) Showcase Guide](docs/SHOWCASE_GUIDE.md)** — Complete functional walkthrough, redline register, AI copilot prompts, and live test matrix.
 - **[README Screenshots Playbook](docs/README_SCREENSHOTS_PLAYBOOK.md)** — Shot manifest, Playwright capture parameters, and visual QA standards.
 - **[Agent Development Guide](CLAUDE.md)** — Engineering conventions, migration rules, and skill index.

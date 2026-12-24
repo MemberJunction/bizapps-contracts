@@ -1,0 +1,137 @@
+[
+  {
+    "fields": {
+      "Name": "Contract Obligations & Renewal Watch — Record Dashboard",
+      "Description": "Entity-bound record dashboard for MJ_BizApps_Contracts: Contracts combining side-by-side Negotiated Provision Deviations chart, Amendments & Renewal Matrix pivot heatmap, Redline Clause Register, and Linked Commercial Orders.",
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "CategoryID": null,
+      "Type": "Config",
+      "Scope": "Global",
+      "ApplicationID": null,
+      "DriverClass": null,
+      "EnvironmentID": "@lookup:MJ: Environments.Name=Default",
+      "ApprovalStatus": "Approved",
+      "UIConfigDetails": {
+        "BoundEntityName": "MJ_BizApps_Contracts: Contracts",
+        "layout": null,
+        "layoutMode": "card-grid",
+        "settings": {
+          "theme": "light",
+          "showHeaders": true,
+          "enablePopout": false,
+          "enableMaximize": true,
+          "enableDragDrop": true,
+          "enableResize": true
+        },
+        "Properties": [
+          {
+            "Name": "ID",
+            "Type": "uuid",
+            "Description": "Primary key of the bound Contract.",
+            "IsRequired": true
+          }
+        ],
+        "cardGrid": {
+          "columns": 12,
+          "gapPx": 16,
+          "containerWidth": "full",
+          "globalLayout": {
+            "placements": [
+              {
+                "placementId": "contract-360-provision-deviations",
+                "title": "Negotiated Provision Deviations",
+                "icon": "fa-solid fa-chart-bar",
+                "widgetRef": {
+                  "partTypeName": "View"
+                },
+                "config": {
+                  "type": "View",
+                  "viewId": "26714282-3AE9-43AE-AABF-6FFC0A0AC4BD",
+                  "entityName": "MJ_BizApps_Contracts: Contract Template Modifications",
+                  "inputMappings": [
+                    {
+                      "Input": "ContractID",
+                      "Property": "ID"
+                    }
+                  ]
+                },
+                "colSpan": 6,
+                "rowSpan": 2,
+                "heightPx": 320,
+                "order": 1
+              },
+              {
+                "placementId": "contract-360-renewal-matrix",
+                "title": "Amendments & Renewal Matrix",
+                "icon": "fa-solid fa-table-cells",
+                "widgetRef": {
+                  "partTypeName": "View"
+                },
+                "config": {
+                  "type": "View",
+                  "viewId": "D8B230BD-6633-4440-98A2-3B927FFEB510",
+                  "entityName": "MJ_BizApps_Contracts: Contracts",
+                  "extraFilter": "ID = @ID OR ParentContractID = @ID"
+                },
+                "colSpan": 6,
+                "rowSpan": 2,
+                "heightPx": 320,
+                "order": 2
+              },
+              {
+                "placementId": "contract-360-redline-register",
+                "title": "Redline Clause Register",
+                "icon": "fa-solid fa-file-signature",
+                "widgetRef": {
+                  "partTypeName": "View"
+                },
+                "config": {
+                  "type": "View",
+                  "viewId": "9388170B-439D-4F90-A2FB-242B95B4FA85",
+                  "entityName": "MJ_BizApps_Contracts: Contract Template Modifications",
+                  "inputMappings": [
+                    {
+                      "Input": "ContractID",
+                      "Property": "ID"
+                    }
+                  ]
+                },
+                "colSpan": 6,
+                "rowSpan": 2,
+                "heightPx": 300,
+                "order": 3
+              },
+              {
+                "placementId": "contract-360-linked-orders",
+                "title": "Linked Commercial Orders",
+                "icon": "fa-solid fa-receipt",
+                "widgetRef": {
+                  "partTypeName": "View"
+                },
+                "config": {
+                  "type": "View",
+                  "viewId": "C39461A4-559C-477B-BD29-53305B52EFB1",
+                  "entityName": "MJ_BizApps_Contracts: Contract Orders",
+                  "inputMappings": [
+                    {
+                      "Input": "ContractID",
+                      "Property": "ID"
+                    }
+                  ]
+                },
+                "colSpan": 6,
+                "rowSpan": 2,
+                "heightPx": 300,
+                "order": 4
+              }
+            ]
+          },
+          "roleLayouts": []
+        }
+      }
+    },
+    "primaryKey": {
+      "ID": "3423295C-F08F-4742-A524-B3DF56F69B40"
+    }
+  }
+]
