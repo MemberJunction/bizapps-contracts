@@ -1,0 +1,394 @@
+[
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
+      "Name": "Contracts — Lifecycle & Redline Console",
+      "Description": "Operational contract register with lifecycle and renewal risk badges, countdown metrics, and inline Master-Detail access to Contract Overview, Renewal Terms, Key Dates, Agreement Lineage, Negotiated Modifications, and Linked Orders.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": []
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"DaysToEnd\",\"direction\":\"asc\"},{\"field\":\"ContractNumber\",\"direction\":\"asc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Grid",
+      "GridState": {
+        "sortSettings": [
+          { "field": "DaysToEnd", "dir": "asc" },
+          { "field": "ContractNumber", "dir": "asc" }
+        ],
+        "columnSettings": [
+          { "Name": "ContractNumber", "DisplayName": "Contract #", "orderIndex": 0, "width": 135, "pinned": "left" },
+          { "Name": "CustomerOrganization", "DisplayName": "Customer", "orderIndex": 1, "width": 210, "pinned": "left" },
+          { "Name": "ContractType", "DisplayName": "Type", "orderIndex": 2, "width": 135 },
+          { "Name": "State", "DisplayName": "State", "orderIndex": 3, "width": 110 },
+          { "Name": "EffectiveDate", "DisplayName": "Effective", "orderIndex": 4, "width": 120, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "EndDate", "DisplayName": "End Date", "orderIndex": 5, "width": 120, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "DaysToEnd", "DisplayName": "Days Left", "orderIndex": 6, "width": 100, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "RenewalNoticeDeadline", "DisplayName": "Notice Deadline", "orderIndex": 7, "width": 135, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "DaysUntilNoticeDeadline", "DisplayName": "Notice (d)", "orderIndex": 8, "width": 100, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "AutoRenew", "DisplayName": "Auto-Renew", "orderIndex": 9, "width": 105, "format": { "type": "boolean", "booleanDisplay": "icon" } },
+          { "Name": "AnnualIncreasePercent", "DisplayName": "Uplift (%)", "orderIndex": 10, "width": 100, "format": { "type": "number", "decimals": 1, "align": "right" } },
+          { "Name": "HasModifications", "DisplayName": "Modified", "orderIndex": 11, "width": 95, "format": { "type": "boolean", "booleanDisplay": "icon" } },
+          { "Name": "IsAwaitingDocument", "DisplayName": "Awaiting Paper", "orderIndex": 12, "width": 120, "format": { "type": "boolean", "booleanDisplay": "icon" } },
+          { "Name": "PredictedRenewalRiskBand", "DisplayName": "Renewal Risk", "orderIndex": 13, "width": 115 },
+          { "Name": "Company", "DisplayName": "Company", "orderIndex": 14, "width": 150 }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Grid",
+            "config": {
+              "density": "comfortable",
+              "showColumnFilters": false,
+              "showTotalsFooter": true,
+              "columnSummaries": {
+                "ContractNumber": "count",
+                "AnnualIncreasePercent": "avg"
+              },
+              "conditionalFormatRules": [
+                { "id": "ctr-active", "field": "State", "style": "badge", "op": "eq", "value": "Active", "tone": "success" },
+                { "id": "ctr-executed", "field": "State", "style": "badge", "op": "eq", "value": "Executed", "tone": "info" },
+                { "id": "ctr-draft", "field": "State", "style": "badge", "op": "eq", "value": "Draft", "tone": "neutral" },
+                { "id": "ctr-expired", "field": "State", "style": "badge", "op": "eq", "value": "Expired", "tone": "warning" },
+                { "id": "ctr-terminated", "field": "State", "style": "badge", "op": "eq", "value": "Terminated", "tone": "error" },
+                { "id": "ctr-superseded", "field": "State", "style": "badge", "op": "eq", "value": "Superseded", "tone": "neutral" },
+                { "id": "ctr-risk-critical", "field": "PredictedRenewalRiskBand", "style": "badge", "op": "eq", "value": "Critical", "tone": "error" },
+                { "id": "ctr-risk-high", "field": "PredictedRenewalRiskBand", "style": "badge", "op": "eq", "value": "High", "tone": "warning" },
+                { "id": "ctr-risk-low", "field": "PredictedRenewalRiskBand", "style": "badge", "op": "eq", "value": "Low", "tone": "success" },
+                { "id": "ctr-notice-soon", "field": "DaysUntilNoticeDeadline", "style": "badge", "op": "lte", "value": 30, "tone": "warning" }
+              ],
+              "masterDetail": {
+                "enabled": true,
+                "layout": "tabbed",
+                "maxDepth": 2,
+                "allowMultipleExpanded": true,
+                "panels": [
+                  {
+                    "id": "ctr-overview-panel",
+                    "type": "form-contribution",
+                    "title": "Overview",
+                    "contributionKey": "overview",
+                    "registrationKey": "contracts:overview",
+                    "source": "class",
+                    "showChrome": false
+                  },
+                  {
+                    "id": "ctr-renewal-panel",
+                    "type": "form-contribution",
+                    "title": "Renewal Terms",
+                    "contributionKey": "renewal",
+                    "registrationKey": "contracts:renewal-terms",
+                    "source": "class",
+                    "showChrome": false
+                  },
+                  {
+                    "id": "ctr-dates-panel",
+                    "type": "form-contribution",
+                    "title": "Key Dates",
+                    "contributionKey": "dates",
+                    "registrationKey": "contracts:dates",
+                    "source": "class",
+                    "showChrome": false
+                  },
+                  {
+                    "id": "ctr-lineage-panel",
+                    "type": "form-contribution",
+                    "title": "Agreement Lineage",
+                    "contributionKey": "lineage",
+                    "registrationKey": "contracts:lineage",
+                    "source": "class",
+                    "showChrome": false
+                  },
+                  {
+                    "id": "ctr-modifications",
+                    "type": "related-view",
+                    "title": "Negotiated Modifications",
+                    "relatedEntityName": "MJ_BizApps_Contracts: Contract Template Modifications",
+                    "foreignKeyField": "ContractID",
+                    "viewType": "Grid",
+                    "maxRows": 50
+                  },
+                  {
+                    "id": "ctr-orders",
+                    "type": "related-view",
+                    "title": "Linked Orders",
+                    "relatedEntityName": "MJ_BizApps_Contracts: Contract Orders",
+                    "foreignKeyField": "ContractID",
+                    "viewType": "Grid",
+                    "maxRows": 50
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "AE7495CB-65AA-4DC9-8541-C837EF72EB86"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
+      "Name": "Contracts — Lifecycle Status Board",
+      "Description": "Kanban lifecycle board organizing agreements by derived State (Draft, Executed, Active, Expired, Superseded, Terminated) with Contract Type swimlanes, end dates, and renewal risk bands.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": []
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"DaysToEnd\",\"direction\":\"asc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Kanban",
+      "GridState": {
+        "sortSettings": [
+          { "field": "DaysToEnd", "dir": "asc" }
+        ],
+        "columnSettings": [
+          { "Name": "ContractNumber", "DisplayName": "Contract #", "orderIndex": 0, "width": 135, "pinned": "left" },
+          { "Name": "CustomerOrganization", "DisplayName": "Customer", "orderIndex": 1, "width": 210 },
+          { "Name": "ContractType", "DisplayName": "Type", "orderIndex": 2, "width": 135 },
+          { "Name": "State", "DisplayName": "State", "orderIndex": 3, "width": 110 },
+          { "Name": "EndDate", "DisplayName": "End Date", "orderIndex": 4, "width": 120, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "DaysToEnd", "DisplayName": "Days Left", "orderIndex": 5, "width": 100, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "PredictedRenewalRiskBand", "DisplayName": "Renewal Risk", "orderIndex": 6, "width": 115 },
+          { "Name": "Company", "DisplayName": "Company", "orderIndex": 7, "width": 150 }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Kanban",
+            "config": {
+              "groupByField": "State",
+              "swimlaneField": "ContractType",
+              "titleField": "ContractNumber",
+              "subtitleField": "CustomerOrganization",
+              "badgeField": "Company",
+              "dueDateField": "EndDate",
+              "priorityField": "PredictedRenewalRiskBand",
+              "sortByField": "DaysToEnd",
+              "sortDirection": "asc",
+              "columnOrder": ["Draft", "Executed", "Active", "Expired", "Superseded", "Terminated"],
+              "collapsedColumns": ["Superseded", "Terminated"],
+              "allowCardDrag": false,
+              "compactMode": false
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "9992F5B4-C597-4D51-8438-B14CC1B5502C"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
+      "Name": "Contracts — Term & Renewal Timeline",
+      "Description": "Quarter-zoomed Gantt timeline of contract terms from EffectiveDate to EndDate with parent/child Change Order hierarchy, Contract Type swimlanes, and a live today marker.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": [
+          { "field": "EffectiveDate", "operator": "isnotnull" }
+        ]
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"EndDate\",\"direction\":\"asc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Gantt",
+      "GridState": {
+        "sortSettings": [
+          { "field": "EndDate", "dir": "asc" }
+        ],
+        "columnSettings": [
+          { "Name": "ContractNumber", "DisplayName": "Contract #", "orderIndex": 0, "width": 135, "pinned": "left" },
+          { "Name": "CustomerOrganization", "DisplayName": "Customer", "orderIndex": 1, "width": 200 },
+          { "Name": "ContractType", "DisplayName": "Type", "orderIndex": 2, "width": 135 },
+          { "Name": "State", "DisplayName": "State", "orderIndex": 3, "width": 110 },
+          { "Name": "EffectiveDate", "DisplayName": "Effective", "orderIndex": 4, "width": 120, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "EndDate", "DisplayName": "End Date", "orderIndex": 5, "width": 120, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "DaysToEnd", "DisplayName": "Days Left", "orderIndex": 6, "width": 100, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "ParentContract", "DisplayName": "Parent Contract", "orderIndex": 7, "width": 145 }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "timeline",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Gantt",
+            "config": {
+              "startDateField": "EffectiveDate",
+              "endDateField": "EndDate",
+              "titleField": "ContractNumber",
+              "parentField": "ParentContractID",
+              "swimlaneField": "ContractType",
+              "statusField": "State",
+              "colorByField": "State",
+              "zoomLevel": "quarter",
+              "showTodayMarker": true,
+              "allowDragReschedule": false,
+              "allowDragResize": false,
+              "allowLinkEditing": false,
+              "leftColumns": ["ContractNumber", "CustomerOrganization", "State", "DaysToEnd"]
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "9FB891A4-1C95-4704-8ACE-197DFDE2C054"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
+      "Name": "Contracts — Renewal Notice Calendar",
+      "Description": "Monthly compliance calendar mapping upcoming renewal notice deadlines and expiration dates color-coded by renewal risk band so Legal and Finance never miss a notice cutoff.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": [
+          { "field": "RenewalNoticeDeadline", "operator": "isnotnull" }
+        ]
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"RenewalNoticeDeadline\",\"direction\":\"asc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Calendar",
+      "GridState": {
+        "sortSettings": [
+          { "field": "RenewalNoticeDeadline", "dir": "asc" }
+        ],
+        "columnSettings": [
+          { "Name": "RenewalNoticeDeadline", "DisplayName": "Notice Deadline", "orderIndex": 0, "width": 140, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "DaysUntilNoticeDeadline", "DisplayName": "Days to Notice", "orderIndex": 1, "width": 115, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "ContractNumber", "DisplayName": "Contract #", "orderIndex": 2, "width": 135 },
+          { "Name": "CustomerOrganization", "DisplayName": "Customer", "orderIndex": 3, "width": 210 },
+          { "Name": "State", "DisplayName": "State", "orderIndex": 4, "width": 110 },
+          { "Name": "EndDate", "DisplayName": "End Date", "orderIndex": 5, "width": 120, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "AutoRenew", "DisplayName": "Auto-Renew", "orderIndex": 6, "width": 105, "format": { "type": "boolean", "booleanDisplay": "icon" } },
+          { "Name": "PredictedRenewalRiskBand", "DisplayName": "Renewal Risk", "orderIndex": 7, "width": 115 }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "timeline",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Calendar",
+            "config": {
+              "startFieldName": "RenewalNoticeDeadline",
+              "endFieldName": "EndDate",
+              "mode": "month",
+              "colorByField": "PredictedRenewalRiskBand",
+              "titleField": "ContractNumber",
+              "showMiniMonth": true,
+              "allowDragReschedule": false,
+              "enableQuickCreate": false,
+              "maxEventsPerDayCell": 4
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "1E36E1EB-05BE-444B-9F47-13CB8D185D23"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
+      "Name": "Contracts — Portfolio Matrix by Type & State",
+      "Description": "Contract Type → Renewal Risk Band × Lifecycle State Pivot heatmap summarizing agreement counts, average annual uplift %, average term length, and modified contract counts.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": []
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"ContractType\",\"direction\":\"asc\"},{\"field\":\"State\",\"direction\":\"asc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Pivot",
+      "GridState": {
+        "sortSettings": [
+          { "field": "ContractType", "dir": "asc" },
+          { "field": "State", "dir": "asc" }
+        ],
+        "columnSettings": [
+          { "Name": "ContractNumber", "DisplayName": "Contract #", "orderIndex": 0, "width": 135 },
+          { "Name": "CustomerOrganization", "DisplayName": "Customer", "orderIndex": 1, "width": 200 },
+          { "Name": "ContractType", "DisplayName": "Type", "orderIndex": 2, "width": 135 },
+          { "Name": "State", "DisplayName": "State", "orderIndex": 3, "width": 110 },
+          { "Name": "PredictedRenewalRiskBand", "DisplayName": "Renewal Risk", "orderIndex": 4, "width": 115 },
+          { "Name": "AnnualIncreasePercent", "DisplayName": "Uplift (%)", "orderIndex": 5, "width": 100, "format": { "type": "number", "decimals": 1, "align": "right" } },
+          { "Name": "TermLengthDays", "DisplayName": "Term (Days)", "orderIndex": 6, "width": 110, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "HasModifications", "DisplayName": "Modified", "orderIndex": 7, "width": 95, "format": { "type": "boolean", "booleanDisplay": "icon" } }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Pivot",
+            "config": {
+              "rowFields": ["ContractType", "PredictedRenewalRiskBand"],
+              "columnFields": ["State"],
+              "values": [
+                { "field": "ID", "op": "count", "label": "Contracts", "format": "integer" },
+                { "field": "AnnualIncreasePercent", "op": "avg", "label": "Avg Uplift (%)", "format": "number", "decimals": 1 },
+                { "field": "TermLengthDays", "op": "avg", "label": "Avg Term (Days)", "format": "integer" },
+                { "field": "HasModificationsFlag", "op": "sum", "label": "Modified", "format": "integer" }
+              ],
+              "showGrandTotals": true,
+              "showSubtotals": true,
+              "cellVisualization": "heatmap",
+              "colorScale": "warm-heat",
+              "iconSet": "dots"
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "A1D58D91-2348-45A3-A3E2-DAAD069B88E1"
+    }
+  }
+]
