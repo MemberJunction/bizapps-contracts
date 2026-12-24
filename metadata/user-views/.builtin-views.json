@@ -4,7 +4,7 @@
       "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
       "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
       "Name": "Contracts — Lifecycle & Redline Console",
-      "Description": "Operational contract register with lifecycle and renewal risk badges, countdown metrics, and inline Master-Detail access to Contract Overview, Renewal Terms, Key Dates, Agreement Lineage, Negotiated Modifications, and Linked Orders.",
+      "Description": "Operational contract register with lifecycle and renewal risk badges, countdown metrics, and inline Master-Detail access to the side-by-side Contract Obligations & Renewal Watch Record Dashboard, Contract Overview, Renewal Terms, Key Dates, Agreement Lineage, Negotiated Modifications, and Linked Orders.",
       "CategoryID": null,
       "IsShared": true,
       "IsDefault": false,
@@ -72,6 +72,17 @@
                 "maxDepth": 2,
                 "allowMultipleExpanded": true,
                 "panels": [
+                  {
+                    "id": "contract-360-dashboard",
+                    "type": "dashboard",
+                    "kind": "dashboard",
+                    "title": "Obligations & Renewal 360",
+                    "icon": "fa-solid fa-gauge-high",
+                    "dashboardId": "3423295C-F08F-4742-A524-B3DF56F69B40",
+                    "dashboardName": "Contract Obligations & Renewal Watch — Record Dashboard",
+                    "boundEntityName": "MJ_BizApps_Contracts: Contracts",
+                    "showOpenFullButton": true
+                  },
                   {
                     "id": "ctr-overview-panel",
                     "type": "form-contribution",
