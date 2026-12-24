@@ -1,5 +1,12 @@
 # @mj-biz-apps/contracts-core-entities-server
 
+## 7.1.0
+
+### Patch Changes
+
+- Updated dependencies [203ce79]
+  - @mj-biz-apps/contracts-entities@7.1.0
+
 ## 7.0.0
 
 ### Major Changes

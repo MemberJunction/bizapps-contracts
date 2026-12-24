@@ -141,7 +141,7 @@ mjc-section-shell {
    overflowing the card — which is what a fixed five-column grid did. */
 .mjc-hero__stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
   gap: var(--mj-space-3);
 }
 
@@ -187,6 +187,8 @@ mjc-section-shell {
   border: 1px solid var(--mj-border-default);
   background: var(--mj-bg-surface);
   color: var(--mj-text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 .mjc-btn:disabled { opacity: .5; cursor: default; }
@@ -199,7 +201,7 @@ mjc-section-shell {
 
 .mjc-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: var(--mj-space-3) var(--mj-space-4);
 }
 .mjc-field > label {
@@ -250,6 +252,13 @@ mjc-section-shell {
 /* ── Tables ────────────────────────────────────────────────────────────────
    The mockup renders modifications, documents and lineage as TABLES, not stacked cards. With three
    or more rows a table is scannable and a stack is a wall. */
+
+.mjc-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
 table.mjc-grid { width: 100%; border-collapse: collapse; }
 table.mjc-grid th {
@@ -366,7 +375,7 @@ table.mjc-grid tbody tr:hover td { background: var(--mj-bg-surface-sunken); }
 
 .mjc-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
   gap: var(--mj-space-3);
 }
 .mjc-kpi {
@@ -418,6 +427,7 @@ table.mjc-grid tbody tr:hover td { background: var(--mj-bg-surface-sunken); }
 .mjc-dash-card__h {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--mj-space-2);
   align-items: baseline;
   padding: var(--mj-space-3) var(--mj-space-4);
@@ -433,7 +443,7 @@ table.mjc-grid tbody tr:hover td { background: var(--mj-bg-surface-sunken); }
 .mjc-barlist { display: flex; flex-direction: column; gap: var(--mj-space-2); padding: var(--mj-space-3) var(--mj-space-4); }
 .mjc-barrow {
   display: grid;
-  grid-template-columns: 7.5rem 1fr auto;
+  grid-template-columns: minmax(0, 7.5rem) 1fr auto;
   gap: var(--mj-space-2);
   align-items: center;
   font-size: var(--mj-text-sm);
@@ -579,13 +589,13 @@ mjc-section-shell .mj-left-nav .mj-left-nav__item.mj-left-nav__item--active .mj-
 
 .mjc-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: var(--mj-space-3);
 }
 
 .mjc-renewal-metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
   gap: var(--mj-space-2);
 }
 
@@ -625,6 +635,7 @@ mjc-section-shell .mj-left-nav .mj-left-nav__item.mj-left-nav__item--active .mj-
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--mj-space-3);
   padding: var(--mj-space-3) var(--mj-space-4);
   border-bottom: 1px solid var(--mj-border-subtle);
@@ -633,6 +644,7 @@ mjc-section-shell .mj-left-nav .mj-left-nav__item.mj-left-nav__item--active .mj-
 .mjc-card-header-title {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--mj-space-2);
   min-width: 0;
 }
@@ -707,6 +719,16 @@ mjc-section-shell .mj-left-nav .mj-left-nav__item.mj-left-nav__item--active .mj-
 }
 
 @media (max-width: 640px) {
+  .mjc-page {
+    padding: var(--mj-space-3);
+    gap: var(--mj-space-3);
+  }
+
+  .mjc-card-header-bar {
+    padding: var(--mj-space-3);
+    gap: var(--mj-space-2);
+  }
+
   .mjc-obligation-list--grid > mj-row.mj-row {
     flex-wrap: wrap;
     align-items: flex-start;
@@ -715,6 +737,12 @@ mjc-section-shell .mj-left-nav .mj-left-nav__item.mj-left-nav__item--active .mj-
   .mjc-obligation-list--grid > mj-row [mjrowcontent] {
     flex: 1 1 100%;
     min-width: 0;
+  }
+
+  .mjc-obligation-title,
+  .mjc-obligation-sub {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .mjc-obligation-list--grid > mj-row [mjrowtrailing],

@@ -373,6 +373,11 @@ function chipClassFor(state: ContractState): string {
             .mjc-hero__identity { align-items: flex-start; }
             .mjc-hero__summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
+        @media (max-width: 640px) {
+            .mjc-hero.mj-card { padding: var(--mj-space-4); gap: var(--mj-space-3); }
+            .mjc-hero__identity { gap: var(--mj-space-3); }
+            .mjc-hero__avatar { width: 44px; height: 44px; font-size: 1.05rem; }
+        }
     `],
 })
 export class MJCContractHeroPanel extends BaseFormPanel<ContractEntity> {

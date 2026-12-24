@@ -1,0 +1,272 @@
+[
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contract Template Modifications",
+      "Name": "Contract 360 — Negotiated Provision Deviations",
+      "Description": "Horizontal bar chart quantifying negotiated modifications by standard agreement provision for a bound Contract.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": []
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"ContractTemplateProvision\",\"direction\":\"asc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Chart",
+      "GridState": {
+        "sortSettings": [
+          { "field": "ContractTemplateProvision", "dir": "asc" }
+        ],
+        "columnSettings": [
+          { "Name": "ContractTemplateProvision", "DisplayName": "Provision", "orderIndex": 0, "width": 200 },
+          { "Name": "ModificationText", "DisplayName": "Negotiated Wording", "orderIndex": 1, "width": 280 },
+          { "Name": "Notes", "DisplayName": "Notes", "orderIndex": 2, "width": 200 },
+          { "Name": "__mj_CreatedAt", "DisplayName": "Recorded At", "orderIndex": 3, "width": 140, "format": { "type": "datetime", "dateFormat": "medium" } }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "enabledViewTypeIds": [
+          "@lookup:MJ: View Types.Name=Chart",
+          "@lookup:MJ: View Types.Name=Grid"
+        ],
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Chart",
+            "config": {
+              "chartType": "bar",
+              "orientation": "horizontal",
+              "categoryField": "ContractTemplateProvision",
+              "valueField": "ID",
+              "op": "count",
+              "sortBy": "value_desc",
+              "valueFormat": "integer",
+              "legendPosition": "none",
+              "showDataLabels": true
+            }
+          }
+        ]
+      },
+      "Properties": [
+        {
+          "Name": "ContractID",
+          "Type": "uuid",
+          "Description": "Primary key of the bound MJ_BizApps_Contracts: Contracts record.",
+          "IsRequired": false,
+          "Target": {
+            "Field": "ContractID",
+            "Operator": "="
+          }
+        }
+      ],
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "26714282-3AE9-43AE-AABF-6FFC0A0AC4BD"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
+      "Name": "Contract 360 — Amendments & Renewal Matrix",
+      "Description": "Pivot heatmap summarizing the bound contract and any child Change Orders or amendments by Contract Type, Renewal Risk Band, and State with countdown and uplift metrics.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": []
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"DaysToEnd\",\"direction\":\"asc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Pivot",
+      "GridState": {
+        "sortSettings": [
+          { "field": "DaysToEnd", "dir": "asc" }
+        ],
+        "columnSettings": [
+          { "Name": "ContractNumber", "DisplayName": "Contract #", "orderIndex": 0, "width": 135 },
+          { "Name": "ContractType", "DisplayName": "Type", "orderIndex": 1, "width": 130 },
+          { "Name": "State", "DisplayName": "State", "orderIndex": 2, "width": 105 },
+          { "Name": "EffectiveDate", "DisplayName": "Effective", "orderIndex": 3, "width": 115, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "EndDate", "DisplayName": "End Date", "orderIndex": 4, "width": 115, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "DaysToEnd", "DisplayName": "Days Left", "orderIndex": 5, "width": 95, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "RenewalNoticeDeadline", "DisplayName": "Notice Deadline", "orderIndex": 6, "width": 130, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "AnnualIncreasePercent", "DisplayName": "Uplift (%)", "orderIndex": 7, "width": 95, "format": { "type": "number", "decimals": 1, "align": "right" } },
+          { "Name": "PredictedRenewalRiskBand", "DisplayName": "Renewal Risk", "orderIndex": 8, "width": 115 }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "enabledViewTypeIds": [
+          "@lookup:MJ: View Types.Name=Pivot",
+          "@lookup:MJ: View Types.Name=Grid"
+        ],
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Pivot",
+            "config": {
+              "rowFields": ["ContractType", "PredictedRenewalRiskBand"],
+              "columnFields": ["State"],
+              "values": [
+                { "field": "ID", "op": "count", "label": "Agreements", "format": "integer" },
+                { "field": "DaysToEnd", "op": "avg", "label": "Avg Days Left", "format": "integer" },
+                { "field": "AnnualIncreasePercent", "op": "avg", "label": "Avg Uplift (%)", "format": "number", "decimals": 1 }
+              ],
+              "showGrandTotals": true,
+              "showSubtotals": false,
+              "cellVisualization": "heatmap",
+              "colorScale": "warm-heat"
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "D8B230BD-6633-4440-98A2-3B927FFEB510"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contract Template Modifications",
+      "Name": "Contract 360 — Redline Clause Register",
+      "Description": "Compact clause-by-clause register of negotiated template deviations and legal review notes for a bound Contract.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": []
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"ContractTemplateProvision\",\"direction\":\"asc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Grid",
+      "GridState": {
+        "sortSettings": [
+          { "field": "ContractTemplateProvision", "dir": "asc" }
+        ],
+        "columnSettings": [
+          { "Name": "ContractTemplateProvision", "DisplayName": "Provision", "orderIndex": 0, "width": 195 },
+          { "Name": "ModificationText", "DisplayName": "Negotiated Deviation", "orderIndex": 1, "width": 270 },
+          { "Name": "Notes", "DisplayName": "Notes", "orderIndex": 2, "width": 200 },
+          { "Name": "__mj_CreatedAt", "DisplayName": "Recorded At", "orderIndex": 3, "width": 135, "format": { "type": "datetime", "dateFormat": "medium" } }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "enabledViewTypeIds": [
+          "@lookup:MJ: View Types.Name=Grid"
+        ],
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Grid",
+            "config": {
+              "density": "compact",
+              "showColumnFilters": false,
+              "showTotalsFooter": true,
+              "columnSummaries": {
+                "ContractTemplateProvision": "count"
+              }
+            }
+          }
+        ]
+      },
+      "Properties": [
+        {
+          "Name": "ContractID",
+          "Type": "uuid",
+          "Description": "Primary key of the bound MJ_BizApps_Contracts: Contracts record.",
+          "IsRequired": false,
+          "Target": {
+            "Field": "ContractID",
+            "Operator": "="
+          }
+        }
+      ],
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "9388170B-439D-4F90-A2FB-242B95B4FA85"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contract Orders",
+      "Name": "Contract 360 — Linked Commercial Orders",
+      "Description": "Downstream BizApps Orders billing orders linked to a bound Contract for quote-to-cash traceability.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": []
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"__mj_CreatedAt\",\"direction\":\"desc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Grid",
+      "GridState": {
+        "sortSettings": [
+          { "field": "__mj_CreatedAt", "dir": "desc" }
+        ],
+        "columnSettings": [
+          { "Name": "Order", "DisplayName": "Commercial Order", "orderIndex": 0, "width": 220 },
+          { "Name": "Contract", "DisplayName": "Contract", "orderIndex": 1, "width": 160 },
+          { "Name": "__mj_CreatedAt", "DisplayName": "Linked At", "orderIndex": 2, "width": 145, "format": { "type": "datetime", "dateFormat": "medium" } }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "enabledViewTypeIds": [
+          "@lookup:MJ: View Types.Name=Grid"
+        ],
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Grid",
+            "config": {
+              "density": "compact",
+              "showColumnFilters": false,
+              "showTotalsFooter": true,
+              "columnSummaries": {
+                "Order": "count"
+              }
+            }
+          }
+        ]
+      },
+      "Properties": [
+        {
+          "Name": "ContractID",
+          "Type": "uuid",
+          "Description": "Primary key of the bound MJ_BizApps_Contracts: Contracts record.",
+          "IsRequired": false,
+          "Target": {
+            "Field": "ContractID",
+            "Operator": "="
+          }
+        }
+      ],
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "C39461A4-559C-477B-BD29-53305B52EFB1"
+    }
+  }
+]

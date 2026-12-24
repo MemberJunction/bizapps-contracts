@@ -642,7 +642,7 @@ export function BuildRenewalPipelineSummary(params: {
 
             .crpw-stage-grid {
                 display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
                 gap: var(--mj-space-2);
                 min-width: 0;
             }
@@ -706,6 +706,38 @@ export function BuildRenewalPipelineSummary(params: {
             .crpw-state-text {
                 font-size: var(--mj-text-xs);
                 color: var(--mj-text-secondary);
+            }
+
+            @media (max-width: 640px) {
+                .crpw-contract-row {
+                    flex-wrap: wrap;
+                    align-items: flex-start;
+                    row-gap: var(--mj-space-2);
+                }
+
+                .crpw-contract-content {
+                    flex: 1 1 100%;
+                    min-width: 0;
+                }
+
+                .crpw-contract-customer,
+                .crpw-contract-meta {
+                    white-space: normal;
+                    overflow-wrap: anywhere;
+                }
+
+                .crpw-contract-badges {
+                    flex: 1 1 100%;
+                    flex-shrink: 1;
+                    max-width: 100%;
+                    justify-content: flex-start;
+                }
+            }
+
+            @media (max-width: 380px) {
+                .crpw-compact .crpw-stage-grid {
+                    grid-template-columns: 1fr;
+                }
             }
         `,
     ],
