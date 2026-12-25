@@ -163,7 +163,7 @@ export const ASSIGN_CONTRACT_NUMBER_SQL: PlatformSQL = {
  *
  * Callers check both IDs against `UUID_SHAPE` first; `column` comes from a fixed internal list.
  */
-export function lineageProbeSQL(
+export function lineageProbeSQL(  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     column: 'ParentContractID' | 'SupersededByContractID',
     startID: string,
     selfID: string,
@@ -217,7 +217,7 @@ export function lineageProbeSQL(
  *
  * Callers check both IDs against `UUID_SHAPE` first.
  */
-export function modificationsAgainstTemplateSQL(contractID: string, templateID: string): PlatformSQL {
+export function modificationsAgainstTemplateSQL(contractID: string, templateID: string): PlatformSQL {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     return {
         default: `WITH subtree AS (
                  SELECT [ID], 1 AS Depth

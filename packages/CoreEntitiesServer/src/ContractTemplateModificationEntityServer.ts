@@ -35,7 +35,7 @@ const UUID_SHAPE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}
  *
  * Callers check both IDs against `UUID_SHAPE` first.
  */
-export function provisionTemplateCheckSQL(contractID: string, provisionID: string): PlatformSQL {
+export function provisionTemplateCheckSQL(contractID: string, provisionID: string): PlatformSQL {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     return {
         default: `WITH ancestry AS (
                  SELECT [ID], [ParentContractID], [ContractTemplateID], 1 AS Depth
