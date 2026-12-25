@@ -1,9 +1,5 @@
 name: Repo checks
 
-# Guards specific to this repo. They live here, not in build.yml or changes.yml, because those and
-# the other release workflows are copied byte-for-byte from the reference repo (bizapps-issues) and
-# must stay identical across the open apps. The dependency-model check ran inside this repo's
-# build.yml before the release-pipeline port.
 on:
   pull_request:
     branches: [next, main, 'lts/**']
@@ -12,47 +8,36 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  repo-guards:
-    name: 'repo: guards'
+  repo-checks:
+    uses: MemberJunction/mj-ci/.github/workflows/reusable-repo-checks.yml@29ed3f1325207d093b78e07543eaa086c2297a4b # v1.0.4
+    with:
+      node_version: '24'
+      pnpm_version: '10.33.0'
+      enable_release_seed: false
+
+  contracts-guards:
+    name: 'repo: contracts guards'
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
-
-      # A host installs one copy of MemberJunction and of each Open App: @memberjunction/* and other
-      # apps' @mj-biz-apps/* packages are caret peers, never `dependencies`, or the host gets a second
-      # copy and a split class-factory registry. Self-test first, so a pass means the check can fail.
-      - name: Dependency model (MJ and sibling apps are caret peers)
-        run: |
-          node ./.github/scripts/check-dependency-model.mjs --self-test
-          node ./.github/scripts/check-dependency-model.mjs
-
-      # The release-line model relies on `mj migrate` refusing an out-of-order migration. Through
-      # `mj app install` / `upgrade` that check is always on, but the CLI path passes
-      # mj.config.cjs `outOfOrder` straight to Skyway, and `true` switches it off. Keep it unset.
-      - name: mj.config.cjs does not turn on out-of-order migrations
-        run: |
-          if grep -nE '^\s*[^/]*outOfOrder\s*:\s*true' mj.config.cjs; then
-            echo "::error file=mj.config.cjs::outOfOrder: true lets 'mj migrate' apply a migration older than one the database already ran. Release lines depend on that refusal; remove the setting."
-            exit 1
-          fi
-          echo "outOfOrder is not enabled"
-
-      # Enforce deterministic PostgreSQL parity on every newly added T-SQL migration:
-      #   1. Matching migrations-pg/<stem>.pg.sql counterpart must exist (error, not warning).
-      #   2. Line 1 of every newly added migrations-pg/*.pg.sql must carry the split-bake v1
-      #      provenance header (`-- @mj-pg-provenance: split-bake v1 ...`) with matching source SHA-256.
+          node-version: '24'
       - name: PostgreSQL migration parity and split-bake provenance
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git fetch --no-tags origin "${{ github.base_ref }}"
+          git fetch --no-tags origin "$BASE_REF"
           BASE_SHA=$(git merge-base FETCH_HEAD HEAD)
           PG_COUNTERPART_LEVEL=error ./.github/scripts/check-pg-counterpart.sh "$BASE_SHA" HEAD
           ADDED_PG=$(git diff --name-only --diff-filter=A "$BASE_SHA" HEAD -- 'migrations-pg/*.pg.sql' || true)
