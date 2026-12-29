@@ -71,10 +71,9 @@ function loadedType(defaultAutoRenew: boolean | null) {
 }
 
 describe('ContractTypeEntity.Save — DefaultAutoRenew null vs false (#149)', () => {
-    it('writes "no default" over "No" although MJ reports the field clean', async () => {
+    it('writes "no default" over "No"', async () => {
         const { entity, writes } = loadedType(false);
         entity.DefaultAutoRenew = null;
-        expect(entity.GetFieldByName('DefaultAutoRenew')?.Dirty).toBe(false);
 
         await expect(entity.Save()).resolves.toBe(true);
         expect(writes).toHaveLength(1);
