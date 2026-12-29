@@ -1,5 +1,51 @@
 # @mj-biz-apps/contracts-integration-tests
 
+## 7.0.0
+
+### Patch Changes
+
+- Updated dependencies [912a42d]
+- Updated dependencies [ab0f578]
+- Updated dependencies [0ffcdb9]
+- Updated dependencies [c94a5f0]
+- Updated dependencies [d391b78]
+- Updated dependencies [1341cd6]
+- Updated dependencies [6440740]
+- Updated dependencies [b52ac04]
+- Updated dependencies [38cd9d4]
+- Updated dependencies [e13d135]
+- Updated dependencies [6a57258]
+- Updated dependencies [6e4b14f]
+- Updated dependencies [d62e335]
+  - @mj-biz-apps/contracts-core-entities-server@7.0.0
+  - @mj-biz-apps/contracts-entities@7.0.0
+
+## 1.1.0
+
+### Patch Changes
+
+- Updated dependencies [46a9b9b]
+  - @mj-biz-apps/contracts-entities@1.1.0
+  - @mj-biz-apps/contracts-core-entities-server@1.1.0
+
+## 1.0.0
+
+### Patch Changes
+
+- Updated dependencies [71dd812]
+- Updated dependencies [47f4e84]
+  - @mj-biz-apps/contracts-core-entities-server@1.0.0
+  - @mj-biz-apps/contracts-entities@1.0.0
+
+## 0.13.0
+
+### Patch Changes
+
+- Updated dependencies [47c1140]
+- Updated dependencies [ea8e85a]
+  - @mj-biz-apps/contracts-entities@0.13.0
+  - @mj-biz-apps/contracts-core-entities-server@0.13.0
+
 ## 0.12.3
 
 ### Patch Changes

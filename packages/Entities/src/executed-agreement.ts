@@ -21,6 +21,14 @@
  */
 export const EXECUTED_AGREEMENT_FILE_CATEGORY = 'Executed Agreement';
 
+/**
+ * The `MJ: File Categories` Name that marks the signed early-termination agreement among a contract's
+ * linked files. Must equal the Name in `metadata/file-categories/.file-categories.json`, which is how
+ * the row ships: MJ metadata rows are authored as metadata, never inserted by a migration. Shared so
+ * that any flow that terminates a contract files the document under the same name the form reads.
+ */
+export const TERMINATION_AGREEMENT_FILE_CATEGORY = 'Termination Agreement';
+
 /** The view's predicate, in TypeScript: `fc.Name = 'Executed Agreement'` under a case-insensitive collation. */
 export function IsExecutedAgreementCategory(categoryName: string | null | undefined): boolean {
     return (categoryName ?? '').trim().toLowerCase() === EXECUTED_AGREEMENT_FILE_CATEGORY.toLowerCase();

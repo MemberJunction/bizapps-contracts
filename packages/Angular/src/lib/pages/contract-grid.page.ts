@@ -21,18 +21,29 @@
  *
  * @module @mj-biz-apps/contracts-ng
  */
-import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BaseResourceComponent, NavigationService } from '@memberjunction/ng-shared';
 import { CompositeKey } from '@memberjunction/core';
 import type { RunViewParams } from '@memberjunction/core';
 import { BaseFormsModule } from '@memberjunction/ng-base-forms';
+import type { PrimitiveTone } from '@memberjunction/ui-primitives-core/core';
+import {
+    MJBadgeComponent,
+    MJCardBodyDirective,
+    MJCardComponent,
+    MJStatTileComponent,
+    MJSurfaceBodyDirective,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 import { MJC_ENTITIES } from '../data/entity-names';
 import { ScopedRunView } from '../data/provider';
 import { BuildOpenTaskFilters } from '../data/task-filters';
 import { NOTICE_WINDOW_OPEN, NOTICE_WINDOW_PASSED } from '../data/business-day';
 import { ApplyGridPreset, FlushPendingGridPreset } from '../data/grid-preset';
 import { BuildGridAgentContext } from '../data/agent-context';
+import { RunContractCounts, type ContractCountQuery } from '../data/contract-counts';
+import { BuildRenewalSummaryTiles, type RenewalSummaryTileViewModel } from '../data/dashboard-primitives';
 import { MJCFkNavigateDirective } from '../directives/fk-navigate.directive';
 
 /** One filter pill: a label, the SQL it contributes, and a live count. */
@@ -45,6 +56,8 @@ export interface MJCFilterPill {
     Count?: number;
     /** One line explaining what the pill means, for its title attribute. */
     Hint?: string;
+    /** Optional semantic tone for the count `<mj-badge>`. */
+    BadgeTone?: PrimitiveTone;
 }
 
 /**
@@ -58,12 +71,15 @@ export abstract class MJCContractGridPageBase implements OnInit {
     protected readonly cdr = inject(ChangeDetectorRef);
     protected readonly navigation = inject(NavigationService);
 
-    /** Set by the hosting section so agent context and client tools attach to the cached resource (#154). */
+    /** Set by the hosting section so agent context and client tools attach to the cached resource (issue 154). */
     public HostResource: BaseResourceComponent | null = null;
 
 
     /** Pills for this page, in display order. The first is the default. */
     public Pills: MJCFilterPill[] = [];
+
+    /** Optional compact `<mj-stat-tile>` strip shown on renewal-focused pages. */
+    public RenewalMetricTiles: RenewalSummaryTileViewModel[] = [];
 
     /** Which pill is active. Null means "no pill" — the unfiltered list. */
     public ActivePillId: string | null = null;
@@ -146,7 +162,7 @@ export abstract class MJCContractGridPageBase implements OnInit {
 
     protected abstract get pills(): MJCFilterPill[];
 
-    /** Stable identifier for this grid surface in agent context (#154). */
+    /** Stable identifier for this grid surface in agent context (issue 154). */
     protected get agentPageKey(): string {
         return 'contracts-grid';
     }
@@ -176,8 +192,14 @@ export abstract class MJCContractGridPageBase implements OnInit {
      * the user asked for — flushing afterwards would run the default filter and replace it a tick
      * later, which is a visible flash and a wasted read.
      */
+    /** Whether this page surfaces a compact `<mj-stat-tile>` summary strip above the grid. */
+    protected get showRenewalMetrics(): boolean {
+        return false;
+    }
+
     public ngOnInit(): void {
         this.Pills = this.pills;
+        this.RenewalMetricTiles = this.showRenewalMetrics ? BuildRenewalSummaryTiles(this.Pills) : [];
         this.ActivePillId = this.Pills[0]?.Id ?? null;
         this.registerAgentClientTools();
         if (!this.applyPendingPreset()) this.rebuild();
@@ -273,32 +295,26 @@ export abstract class MJCContractGridPageBase implements OnInit {
     /**
      * Count each pill, so the rail and the pills agree about how much work there is.
      *
-     * One `RunView` per pill with `MaxRows: 1` — the count comes from `TotalRowCount`, so nothing is
-     * transferred. Failures are swallowed to a null count rather than surfaced: a missing badge is a
-     * cosmetic loss, and a page that refuses to render because a count query failed is not.
+     * Batched via RunContractCounts with ResultType: 'count_only'. Failures are swallowed to an
+     * undefined count rather than surfaced: a missing badge is a cosmetic loss, and a page that
+     * refuses to render because a count query failed is not.
      */
-    protected async refreshCounts(): Promise<void> {
-        const rv = ScopedRunView();
-        await Promise.all(
-            this.Pills.map(async (pill) => {
-                const clauses = [this.pageFilter, pill.Filter].filter(Boolean).map((c) => `(${c})`);
-                try {
-                    const result = await rv.RunView({
-                        EntityName: MJC_ENTITIES.Contract,
-                        ExtraFilter: clauses.join(' AND '),
-                        MaxRows: 1,
-                    });
-                    pill.Count = result?.TotalRowCount ?? undefined;
-                } catch {
-                    pill.Count = undefined;
-                }
-            }),
-        );
+    protected async refreshCounts(pillsToCount: readonly MJCFilterPill[] = this.Pills): Promise<void> {
+        const queries: ContractCountQuery[] = pillsToCount.map((pill) => ({
+            Key: pill.Id,
+            ExtraFilter: [this.pageFilter, pill.Filter].filter(Boolean).map((c) => `(${c})`).join(' AND '),
+            Label: pill.Label,
+        }));
+        const { Counts } = await RunContractCounts(ScopedRunView(), queries);
+        for (const pill of pillsToCount) {
+            pill.Count = Counts[pill.Id] ?? undefined;
+        }
+        this.RenewalMetricTiles = this.showRenewalMetrics ? BuildRenewalSummaryTiles(this.Pills) : [];
         this.publishAgentContext();
         this.cdr.detectChanges();
     }
 
-    /** Re-publish agent context and client tools when this page is shown or reattached (#154). */
+    /** Re-publish agent context and client tools when this page is shown or reattached (issue 154). */
     public PublishAgentState(): void {
         this.registerAgentClientTools();
         this.publishAgentContext();
@@ -390,34 +406,84 @@ export abstract class MJCContractGridPageBase implements OnInit {
  * The three pages
  * ──────────────────────────────────────────────────────────────────────────── */
 
+const GRID_IMPORTS = [
+    CommonModule,
+    BaseFormsModule,
+    MJCFkNavigateDirective,
+    MJSurfaceComponent,
+    MJSurfaceBodyDirective,
+    MJCardComponent,
+    MJCardBodyDirective,
+    MJStatTileComponent,
+    MJBadgeComponent,
+] as const;
+
 /** Markup shared by all three. Hoisted so a column or a pill row is styled in one place. */
 const GRID_TEMPLATE = `
     <div class="mjc-page mjc-page--grid">
-        <p class="mjc-page__intro">{{ Intro }}</p>
+        <mj-surface class="mjc-grid-toolbar-surface" Level="base" Padding="sm" Radius="surface">
+            <div mjSurfaceBody class="mjc-grid-toolbar-body">
+                <p class="mjc-page__intro">{{ Intro }}</p>
 
-        <div class="mjc-pills">
-            @for (pill of Pills; track pill.Id) {
-                <button
-                    type="button"
-                    class="mjc-pill"
-                    [class.mjc-pill--active]="pill.Id === ActivePillId"
-                    [attr.aria-pressed]="pill.Id === ActivePillId"
-                    [title]="pill.Hint ?? ''"
-                    (click)="SelectPill(pill.Id)">
-                    {{ pill.Label }}
-                    @if (pill.Count) { <span class="mjc-pill__count">{{ pill.Count }}</span> }
-                </button>
-            }
-        </div>
+                <div class="mjc-pills">
+                    @for (pill of Pills; track pill.Id) {
+                        <button
+                            type="button"
+                            class="mjc-pill"
+                            [class.mjc-pill--active]="pill.Id === ActivePillId"
+                            [attr.aria-pressed]="pill.Id === ActivePillId"
+                            [title]="pill.Hint ?? ''"
+                            (click)="SelectPill(pill.Id)">
+                            {{ pill.Label }}
+                            @if (pill.Count) {
+                                <mj-badge
+                                    [Tone]="pill.Id === ActivePillId ? 'info' : (pill.BadgeTone ?? 'neutral')"
+                                    Variant="subtle"
+                                    Size="xs"
+                                    [Pill]="true">
+                                    {{ pill.Count }}
+                                </mj-badge>
+                            }
+                        </button>
+                    }
+                </div>
+            </div>
+        </mj-surface>
 
-        <div class="mjc-grid-fill">
-            <mj-explorer-entity-data-grid mjcFkNavigate
-                [Params]="Params"
-                [ShowToolbar]="true"
-                [ToolbarConfig]="GridToolbar"
-                [NavigateOnDoubleClick]="true"
-                (Navigate)="OnNavigate($event)" />
-        </div>
+        @if (RenewalMetricTiles.length) {
+            <mj-surface class="mjc-kpi-surface" Level="sunken" Padding="xs" Radius="surface" aria-label="Renewal status summary">
+                <div mjSurfaceBody class="mjc-renewal-metrics-grid">
+                    @for (metric of RenewalMetricTiles; track metric.Id) {
+                        <mj-stat-tile
+                            [Label]="metric.Label"
+                            [Value]="metric.Value"
+                            [IconName]="metric.IconName"
+                            [IconTone]="metric.Tone"
+                            [Tone]="metric.Tone"
+                            [Interactive]="true"
+                            [Selected]="metric.Id === ActivePillId"
+                            [AriaLabel]="metric.Hint"
+                            Size="xs"
+                            Level="elevated"
+                            Elevation="sm"
+                            (AfterActivate)="SelectPill(metric.Id)" />
+                    }
+                </div>
+            </mj-surface>
+        }
+
+        <mj-card class="mjc-grid-card" Level="elevated" Elevation="sm" Padding="none" Gap="none">
+            <div mjCardBody class="mjc-card-body-fill">
+                <div class="mjc-grid-fill">
+                    <mj-explorer-entity-data-grid mjcFkNavigate
+                        [Params]="Params"
+                        [ShowToolbar]="true"
+                        [ToolbarConfig]="GridToolbar"
+                        [NavigateOnDoubleClick]="true"
+                        (Navigate)="OnNavigate($event)" />
+                </div>
+            </div>
+        </mj-card>
     </div>
 `;
 
@@ -425,8 +491,9 @@ const GRID_TEMPLATE = `
 @Component({
     selector: 'mjc-all-contracts-page',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule, MJCFkNavigateDirective],
+    imports: [...GRID_IMPORTS],
     template: GRID_TEMPLATE,
 })
 export class MJCAllContractsPageComponent extends MJCContractGridPageBase {
@@ -454,18 +521,19 @@ export class MJCAllContractsPageComponent extends MJCContractGridPageBase {
         const filters = await BuildOpenTaskFilters();
         if (!filters) return;
 
+        const openTaskPill: MJCFilterPill = {
+            Id: 'has-open-task',
+            Label: 'Has open task',
+            Filter: filters.HasOpenTask,
+            Hint: 'Finance has an open Contract Processing task on this contract',
+        };
         this.Pills = [
             ...this.Pills,
-            {
-                Id: 'has-open-task',
-                Label: 'Has open task',
-                Filter: filters.HasOpenTask,
-                Hint: 'Finance has an open Contract Processing task on this contract',
-            },
+            openTaskPill,
         ];
         // A tile may have navigated here before this pill existed.
         this.applyPendingPreset();
-        void this.refreshCounts();
+        void this.refreshCounts([openTaskPill]);
     }
 
     /**
@@ -547,14 +615,19 @@ export class MJCAllContractsPageComponent extends MJCContractGridPageBase {
 @Component({
     selector: 'mjc-renewals-page',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule, MJCFkNavigateDirective],
+    imports: [...GRID_IMPORTS],
     template: GRID_TEMPLATE,
 })
 export class MJCRenewalsPageComponent extends MJCContractGridPageBase {
     public Intro =
         'What finance must act on. Sorted by the renewal-notice deadline — the day our chance to act ends, ' +
         'which is earlier than the day the contract does.';
+
+    protected override get showRenewalMetrics(): boolean {
+        return true;
+    }
 
     protected override get agentPageKey(): string {
         return 'contracts-renewals';
@@ -578,11 +651,12 @@ export class MJCRenewalsPageComponent extends MJCContractGridPageBase {
                 Label: 'Ends in 120 days',
                 Filter: 'DaysToEnd IS NOT NULL AND DaysToEnd BETWEEN 0 AND 120',
                 Hint: 'The quarter-ahead view',
+                BadgeTone: 'info',
             },
             {
                 Id: 'notice-open',
                 Label: 'Notice window open',
-                // THE VIEW'S OWN DAY-COUNT, like `next120` above it (bc-aidp-next-golive#168).
+                // THE VIEW'S OWN DAY-COUNT, like `next120` above it (bc-aidp-next-golive issue 168).
                 // This compared the deadline against `CAST(GETUTCDATE() AS date)` — the server's UTC
                 // day, already tomorrow for the whole American evening — so from 6 PM Central the pill
                 // dropped a contract whose record still said there was notice time left.
@@ -591,15 +665,29 @@ export class MJCRenewalsPageComponent extends MJCContractGridPageBase {
                 // fails the comparison, which is the `IS NOT NULL` this used to spell out.
                 Filter: NOTICE_WINDOW_OPEN,
                 Hint: 'We can still give notice in time',
+                BadgeTone: 'warning',
             },
             {
                 Id: 'notice-missed',
                 Label: 'Notice window passed',
                 Filter: NOTICE_WINDOW_PASSED,
                 Hint: 'The deadline to give notice has gone by — surfaced rather than hidden',
+                BadgeTone: 'error',
             },
-            { Id: 'auto', Label: 'Auto-renewing', Filter: 'AutoRenew = 1', Hint: 'Renews unless someone acts' },
-            { Id: 'cancellation', Label: 'In cancellation window', Filter: 'IsInCancellationWindow = 1', Hint: "Inside the customer's notice period" },
+            {
+                Id: 'auto',
+                Label: 'Auto-renewing',
+                Filter: 'AutoRenew = 1',
+                Hint: 'Renews unless someone acts',
+                BadgeTone: 'success',
+            },
+            {
+                Id: 'cancellation',
+                Label: 'In cancellation window',
+                Filter: 'IsInCancellationWindow = 1',
+                Hint: "Inside the customer's notice period",
+                BadgeTone: 'info',
+            },
         ];
     }
 }
@@ -614,8 +702,9 @@ export class MJCRenewalsPageComponent extends MJCContractGridPageBase {
 @Component({
     selector: 'mjc-awaiting-documents-page',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    imports: [CommonModule, BaseFormsModule, MJCFkNavigateDirective],
+    imports: [...GRID_IMPORTS],
     template: GRID_TEMPLATE,
 })
 export class MJCAwaitingDocumentsPageComponent extends MJCContractGridPageBase {

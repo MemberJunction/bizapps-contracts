@@ -1,5 +1,72 @@
 # @mj-biz-apps/contracts-server
 
+## 7.0.0
+
+### Major Changes
+
+- 38cd9d4: Release `v7.0.0` for the MemberJunction `6.3` release line (`>=6.3.0-edge.4 <6.4.0`) and BizApps `7.0.0` (`common`, `tasks`, `orders`), including consolidated MJ 6.3 edge migrations and metadata sync.
+
+### Minor Changes
+
+- ab0f578: Add nullable `Contract.DocumentArtifactID` (`UNIQUEIDENTIFIER NULL`, `FK -> [__mj].[Artifact]([ID])`) additive 4-part T-SQL migration, deterministic `split-bake v1` PostgreSQL counterpart, regenerated entity/GraphQL/form classes, lowercase PostgreSQL schema-casing fixes in server/action PlatformSQL, optional `@memberjunction/ng-artifacts` `ContractDocumentPreviewComponent` / `MJCContractDocumentPreviewPanel` Angular preview panel, `<mj-page-layout>` + `UserInfoEngine.Instance` OpenApp v3 section hygiene, multi-domain MJ Docs seed script, and dual-DBMS integration & unit test suites.
+
+### Patch Changes
+
+- a2e4d92: Expose persisted computed `CreatingRecordUUID` read-only GraphQL field on `mjBizAppsContractsContract_` matching the `EntityField` metadata added in PR #243.
+- Updated dependencies [912a42d]
+- Updated dependencies [ab0f578]
+- Updated dependencies [0ffcdb9]
+- Updated dependencies [c94a5f0]
+- Updated dependencies [d391b78]
+- Updated dependencies [1341cd6]
+- Updated dependencies [6440740]
+- Updated dependencies [b52ac04]
+- Updated dependencies [38cd9d4]
+- Updated dependencies [e13d135]
+- Updated dependencies [6a57258]
+- Updated dependencies [6e4b14f]
+- Updated dependencies [d62e335]
+  - @mj-biz-apps/contracts-core-entities-server@7.0.0
+  - @mj-biz-apps/contracts-entities@7.0.0
+  - @mj-biz-apps/contracts-actions@7.0.0
+
+## 1.1.0
+
+### Patch Changes
+
+- Updated dependencies [46a9b9b]
+  - @mj-biz-apps/contracts-entities@1.1.0
+  - @mj-biz-apps/contracts-actions@1.1.0
+  - @mj-biz-apps/contracts-core-entities-server@1.1.0
+
+## 1.0.0
+
+### Major Changes
+
+- 71dd812: Contracts leaves 0.x with its first release-line release: the `lts/6.2` line publishes 1.0.0. Dependents must accept 1.x (for example `>=0.13.0 <2.0.0`); a `^0.13.0` range does not match 1.0.0.
+
+### Patch Changes
+
+- Updated dependencies [71dd812]
+- Updated dependencies [47f4e84]
+  - @mj-biz-apps/contracts-actions@1.0.0
+  - @mj-biz-apps/contracts-core-entities-server@1.0.0
+  - @mj-biz-apps/contracts-entities@1.0.0
+
+## 0.13.0
+
+### Minor Changes
+
+- ea8e85a: Copy a contract's renewal terms to the Orders subscriptions it governs (issue #77). New `ContractOrder` table links a contract to the orders it governs, and `Contract.CarryDiscountOnRenewal` records whether a first-term discount continues at renewal. Saving a contract whose annual increase or carry-discount flag changed, or linking an order to a contract, writes `RenewalIncreasePercent` (only when the contract states an increase) and `CarryDiscountOnRenewal` to every subscription the linked orders created. A daily `Contracts.SweepRenewalTerms` scheduled job re-applies every linked contract's terms, so subscriptions created after the link receive them. The renewal terms panel gains a "Discount continues at renewal" field. A contract with linked orders can't be deleted until the links are removed. The app now requires bizapps-orders 5.28.0 or later, installed before Contracts.
+
+### Patch Changes
+
+- Updated dependencies [47c1140]
+- Updated dependencies [ea8e85a]
+  - @mj-biz-apps/contracts-entities@0.13.0
+  - @mj-biz-apps/contracts-core-entities-server@0.13.0
+  - @mj-biz-apps/contracts-actions@0.13.0
+
 ## 0.12.3
 
 ### Patch Changes

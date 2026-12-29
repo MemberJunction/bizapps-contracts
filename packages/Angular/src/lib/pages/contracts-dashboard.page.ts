@@ -35,7 +35,7 @@
  *
  * @module @mj-biz-apps/contracts-ng
  */
-import { ChangeDetectorRef, Component, EventEmitter, Output, ViewEncapsulation, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Output, ViewEncapsulation, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CompositeKey, RunQuery, type RunViewParams } from '@memberjunction/core';
 import { BaseDashboard, BaseResourceComponent, NavigationService } from '@memberjunction/ng-shared';
@@ -47,12 +47,34 @@ import {
     MJPageHeaderInteriorComponent,
     type FilterFieldConfig,
 } from '@memberjunction/ng-ui-components';
-import { StatRowComponent, StatTileComponent, type StatTileTone } from '@mj-biz-apps/common-ng';
+import type { PrimitiveTone } from '@memberjunction/ui-primitives-core/core';
+import {
+    MJBadgeComponent,
+    MJCardBodyDirective,
+    MJCardComponent,
+    MJCardHeaderDirective,
+    MJIconComponent,
+    MJRowComponent,
+    MJRowContentDirective,
+    MJRowLeadingDirective,
+    MJRowTrailingDirective,
+    MJStatTileComponent,
+    MJSurfaceBodyDirective,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 import { MJC_ENTITIES, MJC_FOREIGN_ENTITIES, MJC_QUERIES, MJC_QUERY_CATEGORY } from '../data/entity-names';
 import { ScopedRunView } from '../data/provider';
 import { BuildOpenTaskFilters } from '../data/task-filters';
 import { NOTICE_WINDOW_PASSED, NoticeWindowWithin } from '../data/business-day';
 import { BuildDashboardAgentContext } from '../data/agent-context';
+import { RunContractCounts, type ContractCountQuery } from '../data/contract-counts';
+import {
+    BuildContractObligationRows,
+    CONTRACT_WATCH_FIELDS,
+    type ContractObligationRowViewModel,
+    type ContractPrimitiveIcon,
+    type ContractWatchRow,
+} from '../data/dashboard-primitives';
 
 /**
  * Where a tile click goes. `Preset` names a filter pill on the destination page, because a tile that
@@ -67,11 +89,11 @@ export interface MJCDashboardNavigation {
 interface DashboardTile {
     Id: string;
     Label: string;
-    Icon: string;
+    Icon: ContractPrimitiveIcon;
     /** `null` means "could not be read" and renders an em dash. Never coerce a failure to 0. */
     Count: number | null;
     Detail: string | null;
-    Tone: StatTileTone;
+    Tone: PrimitiveTone;
     /** `null` for a tile with nowhere to land — see the note on `special-terms`. */
     GoTo: MJCDashboardNavigation | null;
 }
@@ -106,19 +128,34 @@ const GRID_COLUMNS: GridColumnConfig[] = [
 /** Rows in force or about to be. Executed-with-a-future-date sorts to the top: it is the newest news. */
 const GRID_SCOPE = `State IN ('Active','Executed')`;
 const GRID_ORDER = 'EffectiveDate DESC, ContractNumber DESC';
+const WATCH_SCOPE =
+    `State IN ('Active','Executed') AND ` +
+    `(DaysUntilNoticeDeadline IS NOT NULL OR IsAwaitingDocument = 1 OR HasModifications = 1 OR DaysToEnd BETWEEN 0 AND 120)`;
+const WATCH_ORDER = 'CASE WHEN RenewalNoticeDeadline IS NULL THEN 1 ELSE 0 END, RenewalNoticeDeadline ASC, EndDate ASC';
 
 @Component({
     selector: 'mjc-contracts-dashboard-page',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
     imports: [
         CommonModule,
         EntityViewerModule,
-        StatTileComponent,
-        StatRowComponent,
         MJPageHeaderInteriorComponent,
         MJFilterPopoverComponent,
         MJFilterPanelComponent,
+        MJSurfaceComponent,
+        MJSurfaceBodyDirective,
+        MJStatTileComponent,
+        MJCardComponent,
+        MJCardHeaderDirective,
+        MJCardBodyDirective,
+        MJBadgeComponent,
+        MJRowComponent,
+        MJRowLeadingDirective,
+        MJRowContentDirective,
+        MJRowTrailingDirective,
+        MJIconComponent,
     ],
     template: `
         <div class="mjc-page mjc-page--grid">
@@ -139,28 +176,113 @@ const GRID_ORDER = 'EffectiveDate DESC, ContractNumber DESC';
                 </div>
             </mj-page-header-interior>
 
-            <bizapps-stat-row [Error]="CountError">
-                @for (tile of Tiles; track tile.Id) {
-                    <bizapps-stat-tile
-                        [Label]="tile.Label"
-                        [Icon]="tile.Icon"
-                        [Value]="tile.Count"
-                        [Detail]="tile.Detail"
-                        [Tone]="tile.Tone"
-                        [Clickable]="!!tile.GoTo"
-                        (Clicked)="Open(tile)" />
+            <mj-surface class="mjc-kpi-surface" Level="sunken" Padding="sm" Radius="surface" aria-label="Contracts portfolio KPIs">
+                <div mjSurfaceBody class="mjc-kpi-grid">
+                    @for (tile of Tiles; track tile.Id) {
+                        <mj-stat-tile
+                            [Label]="tile.Label"
+                            [Value]="tile.Count"
+                            [IconName]="tile.Icon"
+                            [IconTone]="tile.Tone"
+                            [Tone]="tile.Tone"
+                            [BadgeText]="tile.Detail"
+                            [BadgeTone]="tile.Tone === 'neutral' ? 'info' : tile.Tone"
+                            BadgeVariant="subtle"
+                            [Interactive]="!!tile.GoTo"
+                            Size="sm"
+                            Level="elevated"
+                            Elevation="sm"
+                            (AfterActivate)="Open(tile)" />
+                    }
+                </div>
+                @if (CountError) {
+                    <div class="mjc-count-error" role="status">
+                        <mj-badge Tone="error" Variant="subtle" Size="sm" Icon="alert-triangle" [Pill]="true">
+                            Incomplete counts
+                        </mj-badge>
+                        <span>{{ CountError }}</span>
+                    </div>
                 }
-            </bizapps-stat-row>
+            </mj-surface>
 
-            <h3 class="mjc-card__title">Active and executed contracts</h3>
+            <div class="mjc-dash-stack">
+                <mj-card class="mjc-obligation-card" Level="elevated" Elevation="sm" Padding="md" Gap="sm">
+                    <div mjCardHeader class="mjc-card-header-bar">
+                        <div class="mjc-card-header-title">
+                            <h3 class="mjc-card__title">Renewal &amp; obligation watch</h3>
+                            <mj-badge Tone="info" Variant="subtle" Size="xs" [Pill]="true">
+                                {{ ObligationRows.length }}
+                            </mj-badge>
+                        </div>
+                        <button type="button" class="mjc-btn mjc-btn--flat mjc-btn--sm" (click)="OpenWorklist('renewals')">
+                            View renewals
+                        </button>
+                    </div>
+                    <div mjCardBody class="mjc-obligation-list mjc-obligation-list--grid" role="listbox" aria-label="Upcoming contract renewals and obligations">
+                        @if (WatchError) {
+                            <div class="mjc-count-error" role="status">
+                                <mj-badge Tone="error" Variant="subtle" Size="xs" Icon="alert-triangle" [Pill]="true">
+                                    Unavailable
+                                </mj-badge>
+                                <span>{{ WatchError }}</span>
+                            </div>
+                        } @else if (IsWatchLoading && ObligationRows.length === 0) {
+                            <div class="mjc-empty">
+                                <mj-icon Name="activity" Size="sm" Tone="info" [Decorative]="true" />
+                                <span>Loading renewal deadlines and obligations…</span>
+                            </div>
+                        } @else if (ObligationRows.length === 0) {
+                            <div class="mjc-empty">
+                                <mj-icon Name="check" Size="sm" Tone="success" [Decorative]="true" />
+                                <span>No urgent renewal deadlines or pending obligations for this scope.</span>
+                            </div>
+                        } @else {
+                            @for (item of ObligationRows; track item.ID) {
+                                <mj-row
+                                    Density="sm"
+                                    [Interactive]="true"
+                                    ItemRole="option"
+                                    [Tone]="item.RowTone"
+                                    (AfterSelect)="OpenContractById(item.ID)">
+                                    <span mjRowLeading class="mjc-mono">{{ item.ContractNumber }}</span>
+                                    <div mjRowContent class="mjc-obligation-content">
+                                        <span class="mjc-obligation-title">{{ item.CustomerOrganization }}</span>
+                                        <span class="mjc-obligation-sub">{{ item.SummaryLine }}</span>
+                                    </div>
+                                    <div mjRowTrailing class="mjc-obligation-badges">
+                                        <mj-badge [Tone]="item.RenewalStatusTone" Variant="subtle" Size="xs" [Pill]="true">
+                                            {{ item.RenewalStatusLabel }}
+                                        </mj-badge>
+                                        @if (item.ObligationBadgeLabel) {
+                                            <mj-badge [Tone]="item.ObligationBadgeTone" Variant="outline" Size="xs" [Pill]="true">
+                                                {{ item.ObligationBadgeLabel }}
+                                            </mj-badge>
+                                        }
+                                    </div>
+                                </mj-row>
+                            }
+                        }
+                    </div>
+                </mj-card>
 
-            <div class="mjc-grid-fill">
-                <mj-entity-data-grid
-                    [Params]="GridParams"
-                    [Columns]="GridColumns"
-                    [ShowToolbar]="false"
-                    [NavigateOnDoubleClick]="false"
-                    (AfterRowClick)="OnRowClick($event)" />
+                <mj-card class="mjc-dashboard-grid-card" Level="elevated" Elevation="sm" Padding="none" Gap="none">
+                    <div mjCardHeader class="mjc-card-header-bar">
+                        <h3 class="mjc-card__title">Active and executed contracts</h3>
+                        <mj-badge Tone="neutral" Variant="subtle" Size="xs" [Pill]="true">
+                            {{ SelectedCompanyIDs.length ? SelectedCompanyIDs.length + ' selected' : 'All companies' }}
+                        </mj-badge>
+                    </div>
+                    <div mjCardBody class="mjc-card-body-fill">
+                        <div class="mjc-grid-fill">
+                            <mj-entity-data-grid
+                                [Params]="GridParams"
+                                [Columns]="GridColumns"
+                                [ShowToolbar]="false"
+                                [NavigateOnDoubleClick]="false"
+                                (AfterRowClick)="OnRowClick($event)" />
+                        </div>
+                    </div>
+                </mj-card>
             </div>
         </div>
     `,
@@ -169,7 +291,7 @@ export class MJCContractsDashboardPageComponent extends BaseDashboard {
     private readonly cdr = inject(ChangeDetectorRef);
     private readonly navigation = inject(NavigationService);
 
-    /** Set by the hosting section so agent context and client tools attach to the cached resource (#154). */
+    /** Set by the hosting section so agent context and client tools attach to the cached resource (issue 154). */
     public HostResource: BaseResourceComponent | null = null;
     private availableCompanies: Array<{ ID: string; Name: string }> = [];
 
@@ -186,6 +308,11 @@ export class MJCContractsDashboardPageComponent extends BaseDashboard {
     /** One sentence under the tile row when a count could not be read. Null when everything read. */
     public CountError: string | null = null;
 
+    /** Upcoming renewal deadlines and pending obligations rendered via `<mj-row>`. */
+    public ObligationRows: ContractObligationRowViewModel[] = [];
+    public IsWatchLoading = false;
+    public WatchError: string | null = null;
+
     /** Companies to restrict to. Empty means All — session-only, deliberately not persisted. */
     public SelectedCompanyIDs: string[] = [];
     public FilterFields: FilterFieldConfig[] = [];
@@ -195,28 +322,28 @@ export class MJCContractsDashboardPageComponent extends BaseDashboard {
         {
             Id: 'to-process',
             Label: 'To process',
-            Icon: 'fa-solid fa-inbox',
+            Icon: 'activity',
             Count: null,
             Detail: null,
-            Tone: 'none',
+            Tone: 'neutral',
             GoTo: { PageId: 'list', Preset: 'has-open-task' },
         },
         {
             Id: 'awaiting-document',
             Label: 'Awaiting executed document',
-            Icon: 'fa-solid fa-file-circle-question',
+            Icon: 'alert-triangle',
             Count: null,
             Detail: null,
-            Tone: 'none',
+            Tone: 'neutral',
             GoTo: { PageId: 'awaiting' },
         },
         {
             Id: 'notice-deadlines',
             Label: 'Notice deadlines — next 60 days',
-            Icon: 'fa-solid fa-hourglass-half',
+            Icon: 'chart-line',
             Count: null,
             Detail: null,
-            Tone: 'none',
+            Tone: 'neutral',
             GoTo: { PageId: 'renewals', Preset: 'notice-open' },
         },
         {
@@ -238,10 +365,10 @@ export class MJCContractsDashboardPageComponent extends BaseDashboard {
              */
             Id: 'special-terms',
             Label: 'Clients with special terms',
-            Icon: 'fa-solid fa-pen-ruler',
+            Icon: 'info',
             Count: null,
             Detail: null,
-            Tone: 'none',
+            Tone: 'neutral',
             GoTo: { PageId: 'list', Preset: 'special-terms' },
         },
     ];
@@ -260,7 +387,7 @@ export class MJCContractsDashboardPageComponent extends BaseDashboard {
      * and signals load-complete whatever happens here.
      */
     protected async loadData(): Promise<void> {
-        await Promise.all([this.loadCompanies(), this.refreshCounts()]);
+        await Promise.all([this.loadCompanies(), this.refreshCounts(), this.loadObligationWatch()]);
         this.rebuildGrid();
         this.publishAgentContext();
         // See the file header: the base class does not do this, and without it the page renders its
@@ -268,7 +395,7 @@ export class MJCContractsDashboardPageComponent extends BaseDashboard {
         this.cdr.detectChanges();
     }
 
-    /** Re-publish agent context and client tools when this page is shown or reattached (#154). */
+    /** Re-publish agent context and client tools when this page is shown or reattached (issue 154). */
     public PublishAgentState(): void {
         this.registerAgentClientTools();
         this.publishAgentContext();
@@ -372,7 +499,7 @@ export class MJCContractsDashboardPageComponent extends BaseDashboard {
 
     public OnFilterChanged(values: Record<string, unknown>): void {
         this.FilterValues = values;
-        const raw = Array.isArray(values['company']) ? (values['company'] as unknown[]) : [];
+        const raw = Array.isArray(values['company']) ? values['company'] : [];
         // Validated as UUIDs before they can reach SQL text — these are interpolated into an
         // ExtraFilter, and "it came from our own dropdown" is not a guarantee, it is an assumption.
         this.SelectedCompanyIDs = raw.map(String).filter(isUUID);
@@ -391,6 +518,16 @@ export class MJCContractsDashboardPageComponent extends BaseDashboard {
         if (tile.GoTo) this.NavigateToPage.emit(tile.GoTo);
     }
 
+    public OpenWorklist(pageId: string, preset?: string): void {
+        this.NavigateToPage.emit(preset ? { PageId: pageId, Preset: preset } : { PageId: pageId });
+    }
+
+    public OpenContractById(contractId: string): void {
+        if (contractId) {
+            this.navigation.OpenEntityRecord(MJC_ENTITIES.Contract, CompositeKey.FromID(contractId));
+        }
+    }
+
     /**
      * Single click opens the contract, which is what the issue asks for.
      *
@@ -401,7 +538,7 @@ export class MJCContractsDashboardPageComponent extends BaseDashboard {
      */
     public OnRowClick(event: AfterRowClickEventArgs): void {
         const id = (event?.row?.['ID'] ?? event?.rowKey) as string | undefined;
-        if (id) this.navigation.OpenEntityRecord(MJC_ENTITIES.Contract, CompositeKey.FromID(id));
+        if (id) this.OpenContractById(id);
     }
 
     /* ── reads ────────────────────────────────────────────────────────────── */
@@ -460,32 +597,14 @@ export class MJCContractsDashboardPageComponent extends BaseDashboard {
     /**
      * Count everything concurrently, then compose one error sentence for whatever failed.
      *
-     * Each tile owns its own try/catch so one unreadable count cannot blank the other three, and a
-     * failure sets `null` rather than `0`. `MaxRows: 1` with `TotalRowCount` means no rows cross the
-     * wire for a count.
+     * Batches all contract count queries across the first three tiles into a single RunContractCounts
+     * call with ResultType: 'count_only', running concurrently with the special-terms stored query.
      */
     private async refreshCounts(): Promise<void> {
-        const rv = ScopedRunView(this.ProviderToUse);
         const failures: string[] = [];
 
-        const count = async (label: string, filter: string): Promise<number | null> => {
-            try {
-                const r = await rv.RunView({
-                    EntityName: MJC_ENTITIES.Contract,
-                    ExtraFilter: this.scoped(filter),
-                    MaxRows: 1,
-                });
-                return r?.TotalRowCount ?? 0;
-            } catch {
-                failures.push(label);
-                return null;
-            }
-        };
-
         await Promise.all([
-            this.countToProcess(count, failures),
-            this.countAwaiting(count),
-            this.countNoticeDeadlines(count),
+            this.countContractBatches(failures),
             this.countSpecialTerms(failures),
         ]);
 
@@ -494,67 +613,85 @@ export class MJCContractsDashboardPageComponent extends BaseDashboard {
             : null;
     }
 
-    /**
-     * Draft contracts with an open Contract Processing task.
-     *
-     * The filter comes from `task-filters.ts` and is the SAME fragment the All Contracts "Has open
-     * task" pill uses, which is what keeps this tile from promising work the list then fails to show.
-     * A `null` fragment means bizapps-tasks is not installed (or its type row is missing) — the tile
-     * reports unknown rather than claiming zero, because zero would be a lie about a queue.
-     */
-    private async countToProcess(
-        count: (label: string, filter: string) => Promise<number | null>,
-        failures: string[],
-    ): Promise<void> {
-        const tile = this.tile('to-process');
+    private async countContractBatches(failures: string[]): Promise<void> {
+        const toProcessTile = this.tile('to-process');
+        const awaitingTile = this.tile('awaiting-document');
+        const noticeTile = this.tile('notice-deadlines');
+
         const filters = await BuildOpenTaskFilters(this.ProviderToUse);
-        if (!filters) {
-            tile.Count = null;
-            tile.Detail = null;
+        const queries: ContractCountQuery[] = [];
+
+        if (filters) {
+            queries.push(
+                { Key: 'to-process:open', Label: 'To process', ExtraFilter: this.scoped(`State = 'Draft' AND ${filters.HasOpenTask}`) },
+                { Key: 'to-process:overdue', Label: 'Overdue tasks', ExtraFilter: this.scoped(`State = 'Draft' AND ${filters.HasOverdueTask}`) },
+            );
+        } else {
+            toProcessTile.Count = null;
+            toProcessTile.Detail = null;
             failures.push('Open tasks');
-            return;
         }
 
-        const [open, overdue] = await Promise.all([
-            count('To process', `State = 'Draft' AND ${filters.HasOpenTask}`),
-            count('Overdue tasks', `State = 'Draft' AND ${filters.HasOverdueTask}`),
-        ]);
-        tile.Count = open;
-        tile.Detail = overdue ? `${overdue} overdue` : null;
-        tile.Tone = overdue ? 'warn' : 'none';
-    }
-
-    private async countAwaiting(
-        count: (label: string, filter: string) => Promise<number | null>,
-    ): Promise<void> {
-        const tile = this.tile('awaiting-document');
-        const [awaiting, inForce] = await Promise.all([
-            count('Awaiting documents', `IsAwaitingDocument = 1 AND State IN ('Draft','Executed','Active')`),
-            count('In force without paper', `IsAwaitingDocument = 1 AND State = 'Active'`),
-        ]);
-        tile.Count = awaiting;
-        tile.Detail = inForce ? `${inForce} already in force` : null;
-        // Error, not warn: operating under an agreement whose signed copy we cannot produce is the
-        // combination that hurts in a dispute.
-        tile.Tone = inForce ? 'error' : 'none';
-    }
-
-    private async countNoticeDeadlines(
-        count: (label: string, filter: string) => Promise<number | null>,
-    ): Promise<void> {
-        const tile = this.tile('notice-deadlines');
         const live = `State IN ('Active','Executed')`;
-        // Both counts on the view's own `DaysUntilNoticeDeadline` (bc-aidp-next-golive#168), which is
-        // derived from `bt.Today`. On `CAST(GETUTCDATE() AS date)` this tile moved a deadline out of
-        // "upcoming" and into "missed" an evening before the record itself agreed — and the tile links
-        // straight to the pill that was answering the other way.
-        const [upcoming, missed] = await Promise.all([
-            count('Notice deadlines', `${live} AND ${NoticeWindowWithin(60)}`),
-            count('Missed deadlines', `State = 'Active' AND ${NOTICE_WINDOW_PASSED}`),
-        ]);
-        tile.Count = upcoming;
-        tile.Detail = missed ? `${missed} missed` : null;
-        tile.Tone = missed ? 'warn' : 'none';
+        queries.push(
+            { Key: 'awaiting:total', Label: 'Awaiting documents', ExtraFilter: this.scoped(`IsAwaitingDocument = 1 AND State IN ('Draft','Executed','Active')`) },
+            { Key: 'awaiting:inForce', Label: 'In force without paper', ExtraFilter: this.scoped(`IsAwaitingDocument = 1 AND State = 'Active'`) },
+            { Key: 'notice:upcoming', Label: 'Notice deadlines', ExtraFilter: this.scoped(`${live} AND ${NoticeWindowWithin(60)}`) },
+            { Key: 'notice:missed', Label: 'Missed deadlines', ExtraFilter: this.scoped(`State = 'Active' AND ${NOTICE_WINDOW_PASSED}`) },
+        );
+
+        const { Counts, FailedLabels } = await RunContractCounts(ScopedRunView(this.ProviderToUse), queries);
+        failures.push(...FailedLabels);
+
+        if (filters) {
+            const open = Counts['to-process:open'];
+            const overdue = Counts['to-process:overdue'];
+            toProcessTile.Count = open;
+            toProcessTile.Detail = overdue ? `${overdue} overdue` : null;
+            toProcessTile.Tone = overdue ? 'warning' : 'neutral';
+        }
+
+        const awaiting = Counts['awaiting:total'];
+        const inForce = Counts['awaiting:inForce'];
+        awaitingTile.Count = awaiting;
+        awaitingTile.Detail = inForce ? `${inForce} already in force` : null;
+        awaitingTile.Tone = inForce ? 'error' : 'neutral';
+
+        const upcoming = Counts['notice:upcoming'];
+        const missed = Counts['notice:missed'];
+        noticeTile.Count = upcoming;
+        noticeTile.Detail = missed ? `${missed} missed` : null;
+        noticeTile.Tone = missed ? 'warning' : 'neutral';
+    }
+
+    /**
+     * Loads the top 6 live contracts with upcoming renewal notice deadlines or pending obligations
+     * using `ResultType: 'simple'` and a narrow column projection (skipping `nvarchar(max)` blobs).
+     */
+    private async loadObligationWatch(): Promise<void> {
+        this.IsWatchLoading = true;
+        this.WatchError = null;
+        try {
+            const result = await ScopedRunView(this.ProviderToUse).RunView<ContractWatchRow>({
+                EntityName: MJC_ENTITIES.Contract,
+                ExtraFilter: this.scoped(WATCH_SCOPE),
+                OrderBy: WATCH_ORDER,
+                MaxRows: 6,
+                Fields: [...CONTRACT_WATCH_FIELDS],
+                ResultType: 'simple',
+            });
+            if (!result?.Success) {
+                this.ObligationRows = [];
+                this.WatchError = result?.ErrorMessage || 'Could not load renewal & obligation watch items.';
+                return;
+            }
+            this.ObligationRows = BuildContractObligationRows(result.Results ?? []);
+        } catch {
+            this.ObligationRows = [];
+            this.WatchError = 'Could not load renewal & obligation watch items.';
+        } finally {
+            this.IsWatchLoading = false;
+        }
     }
 
     /**

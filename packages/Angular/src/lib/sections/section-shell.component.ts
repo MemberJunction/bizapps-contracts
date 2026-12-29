@@ -39,7 +39,7 @@
  *
  * @module @mj-biz-apps/contracts-ng
  */
-import { Component, EventEmitter, Input, Output, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
     MJLeftNavComponent,
@@ -47,49 +47,65 @@ import {
     MJPageBodyComponent,
     MJPageBodyInteriorComponent,
     MJPageHeaderComponent,
-    MJPageLayoutComponent,
     type MJLeftNavItem,
     type MJLeftNavSection,
 } from '@memberjunction/ng-ui-components';
+import {
+    MJBadgeComponent,
+    MJSurfaceBodyDirective,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
 
 @Component({
     selector: 'mjc-section-shell',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
     styleUrls: ['../styles/contracts-kit.css'],
     imports: [
         CommonModule,
-        MJPageLayoutComponent,
         MJPageHeaderComponent,
         MJPageBodyComponent,
         MJLeftNavComponent,
         MJLeftNavContentComponent,
         MJPageBodyInteriorComponent,
+        MJBadgeComponent,
+        MJSurfaceComponent,
+        MJSurfaceBodyDirective,
     ],
     template: `
-        <mj-page-layout>
-            <mj-page-header [Title]="Title" [Icon]="Icon" [Subtitle]="Subtitle">
-                <div meta><ng-content select="[meta]"></ng-content></div>
-                <div actions><ng-content select="[actions]"></ng-content></div>
-                <!-- No toolbar slot — see trap 1 in the file header. -->
-            </mj-page-header>
+        <mj-page-header [Title]="Title" [Icon]="Icon" [Subtitle]="Subtitle">
+            <div meta>
+                @if (ActivePageLabel) {
+                    <mj-badge class="mjc-section-active-badge" Tone="info" Variant="subtle" Size="sm" [Pill]="true">
+                        {{ ActivePageLabel }}
+                    </mj-badge>
+                }
+                <ng-content select="[meta]"></ng-content>
+            </div>
+            <div actions><ng-content select="[actions]"></ng-content></div>
+            <!-- No toolbar slot — see trap 1 in the file header. -->
+        </mj-page-header>
 
-            <mj-page-body [Flex]="true" [Padding]="false" Direction="row">
-                <mj-left-nav
-                    [Sections]="NavSections"
-                    [ActiveId]="ActivePageId"
-                    [Width]="RailWidth"
-                    [MobileTitle]="Title"
-                    (ItemClicked)="onItemClicked($event)" />
+        <mj-page-body [Flex]="true" [Padding]="false" Direction="row">
+            <mj-left-nav
+                [Sections]="NavSections"
+                [ActiveId]="ActivePageId"
+                [Width]="RailWidth"
+                [MobileTitle]="Title"
+                (ItemClicked)="onItemClicked($event)" />
 
-                <mj-left-nav-content [Loading]="Loading" [Error]="Error">
-                    <!-- Required for scrolling — see trap 2. Padding off; each page supplies its own. -->
-                    <mj-page-body-interior [Padding]="false">
-                        <ng-content></ng-content>
-                    </mj-page-body-interior>
-                </mj-left-nav-content>
-            </mj-page-body>
-        </mj-page-layout>
+            <mj-left-nav-content [Loading]="Loading" [Error]="Error">
+                <!-- Required for scrolling — see trap 2. Padding off; each page supplies its own. -->
+                <mj-page-body-interior [Padding]="false">
+                    <mj-surface class="mjc-section-surface" Level="base" Padding="none" Radius="none">
+                        <div mjSurfaceBody class="mjc-section-surface__body">
+                            <ng-content></ng-content>
+                        </div>
+                    </mj-surface>
+                </mj-page-body-interior>
+            </mj-left-nav-content>
+        </mj-page-body>
     `,
 })
 export class MJCSectionShellComponent {
@@ -124,6 +140,15 @@ export class MJCSectionShellComponent {
      * shell that routed would stop being reusable outside the one app that taught it how.
      */
     @Output() PageSelected = new EventEmitter<string>();
+
+    protected get ActivePageLabel(): string | null {
+        if (!this.ActivePageId) return null;
+        for (const section of this.NavSections) {
+            const match = section.items.find((item) => item.id === this.ActivePageId);
+            if (match?.label) return match.label;
+        }
+        return null;
+    }
 
     protected onItemClicked(item: MJLeftNavItem): void {
         if (item.disabled) return;

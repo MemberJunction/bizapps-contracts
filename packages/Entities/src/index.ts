@@ -40,6 +40,7 @@ export * from './required-field-prose';
 /* The two lookup entities, which exist ONLY to validate their value-list columns — a rule MJ does not
  * yet provide (MJ#3969). Deleted wholesale when it lands; see value-list-validation.ts. */
 export * from './ContractTypeEntity';
+export * from './ContractsEngineBase';
 export * from './contract-type-cache';
 export * from './value-list-validation';
 
@@ -74,6 +75,10 @@ export * from './executed-agreement';
 /* The renewal-risk band derived from the predicted probability (issue #125). Pure; the server
  * subclass applies it on save. */
 export * from './renewal-risk-band';
+
+/* The Overview's wording while the executed agreement is missing: upload and mark, or mark only when
+ * files are already linked (golive #490). */
+export * from './executed-agreement-prompt';
 
 /* NOTE on `src/generated/remote_operations.ts`: CodeGen writes it, and it is deliberately NOT
  * re-exported. v2 ships zero remote operations (plan §6.3), so every symbol in that file is an
