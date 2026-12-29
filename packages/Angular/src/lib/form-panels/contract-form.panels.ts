@@ -35,18 +35,15 @@ import {
     MJSurfaceComponent,
 } from '@memberjunction/ui-primitives-core/angular';
 import {
-    BuildCurrentTemplateFilter,
     ContractEntity,
     ContractsEngineBase,
     ExecutedAgreementPrompt,
-    CurrentTemplateOrderBy,
     DealIDClause,
     DealOptionLabel,
     DealSearchClause,
-    MayWriteDefaultTemplate,
+    DecideTemplateDefault,
     ReadContractTypeByID,
-    ShouldDefaultTemplate,
-    ShouldWithdrawDefaultTemplate,
+    ReadCurrentTemplateID,
     type ContractState,
     type DealOption,
 } from '@mj-biz-apps/contracts-entities';
@@ -685,54 +682,51 @@ export class MJCContractAgreementPanel extends BaseFormPanel<ContractEntity> imp
     }
 
     /**
+     * Incremented by every `defaultTemplate()` call, so a call can tell it has been superseded (#153).
+     * Two type changes in quick succession start two calls; whichever read finishes last must not
+     * decide for a type the contract no longer has.
+     */
+    private defaultSeq = 0;
+
+    /**
      * Put the current standard-terms version in the field, if we are allowed to.
      *
-     * THE CHEAP HALF OF THE RULE RUNS FIRST. `RecordWantsDefaultTemplate` needs no database, and it
-     * is false for every saved contract — so opening an existing agreement costs no extra query at
-     * all, and the full rule is still evaluated in one place, on `ShouldDefaultTemplate`, before
-     * anything is written.
+     * The rule is `DecideTemplateDefault`. It runs the cheap half first (`MayWriteDefaultTemplate`
+     * needs no database and is false for every saved contract), so opening an existing agreement
+     * costs no query. A call that a later type change, or a move to another record, has superseded
+     * writes nothing.
      */
     private async defaultTemplate(): Promise<void> {
         const record = this.Record;
         if (!record) return;
 
-        const state = {
-            isSaved: record.IsSaved,
-            currentTemplateID: record.ContractTemplateID,
-            lastDefaultedID: this.lastDefaultedID,
-        };
-        if (!MayWriteDefaultTemplate(state)) return;
+        const seq = ++this.defaultSeq;
+        const isCurrent = () => seq === this.defaultSeq && this.Record === record;
+        const typeID = record.ContractTypeID;
 
-        const typeConfig = await this.readTypeTemplateConfig(record.ContractTypeID);
-        // A type we could not READ decides nothing in either direction — see readTypeTemplateConfig.
-        if (typeConfig === null) return;
-        const { templateRequired, contractTemplateTypeID } = typeConfig;
+        // The type's template type is learned by the first read and scopes the second (#114).
+        let contractTemplateTypeID: string | null = null;
+        const decision = await DecideTemplateDefault(
+            { isSaved: record.IsSaved, currentTemplateID: record.ContractTemplateID, lastDefaultedID: this.lastDefaultedID },
+            async () => {
+                // A type we could not READ decides nothing in either direction — see readTypeTemplateConfig.
+                const typeConfig = await this.readTypeTemplateConfig(typeID);
+                if (typeConfig === null) return null;
+                contractTemplateTypeID = typeConfig.contractTemplateTypeID;
+                return typeConfig.templateRequired;
+            },
+            () => this.currentTemplateID(contractTemplateTypeID),
+            isCurrent,
+        );
+        if (!isCurrent() || decision.Action === 'none') return;
 
-        // A DEFAULT LEAVES WITH THE TYPE THAT SUPPLIED IT. Checked BEFORE the default, because the
-        // two are mutually exclusive and this is the branch the first cut of this panel missed: it
-        // stopped at `!ShouldDefaultTemplate` and left an Order Form's template sitting on a Change
-        // Order, which saved without complaint.
-        if (ShouldWithdrawDefaultTemplate({ ...state, templateRequired })) {
+        if (decision.Action === 'withdraw') {
             record.ContractTemplateID = null;
             this.lastDefaultedID = null;
-            this.cdr.detectChanges();
-            return;
+        } else {
+            record.ContractTemplateID = decision.TemplateID;
+            this.lastDefaultedID = decision.TemplateID;
         }
-
-        if (!ShouldDefaultTemplate({ ...state, templateRequired })) return;
-
-        const templateID = await this.currentTemplateID(contractTemplateTypeID);
-        if (!templateID) {
-            if (this.lastDefaultedID) {
-                record.ContractTemplateID = null;
-                this.lastDefaultedID = null;
-                this.cdr.detectChanges();
-            }
-            return;
-        }
-
-        record.ContractTemplateID = templateID;
-        this.lastDefaultedID = templateID;
         // The FK editor reads its value off the record every pass and resolves the name it shows
         // asynchronously, so the label catches up on its own once this pass has run.
         this.cdr.detectChanges();
@@ -785,11 +779,12 @@ export class MJCContractAgreementPanel extends BaseFormPanel<ContractEntity> imp
     }
 
     /**
-     * The newest Published, usable template matching the type's `ContractTemplateTypeID` (issue 114).
+     * The newest Published, usable template matching the type's `ContractTemplateTypeID` (#114),
+     * skipping templates whose type is retired (#138).
      *
      * Reads from {@link ContractsEngineBase} once loaded so repeated type changes on a new contract
-     * issue zero `RunView` round-trips; falls back to a scoped `RunView` when the engine has not
-     * cached templates (for example in permission-constrained sessions).
+     * issue zero `RunView` round-trips; falls back to {@link ReadCurrentTemplateID} when the engine
+     * has not cached templates (for example in permission-constrained sessions).
      *
      * A FAILED OR EMPTY READ IS SILENT, and deliberately so. This is a convenience: the field stays
      * empty, the picker still works, and the server still refuses a save with no template when the
@@ -807,20 +802,8 @@ export class MJCContractAgreementPanel extends BaseFormPanel<ContractEntity> imp
             /* fall through to direct RunView */
         }
 
-        const rv = ScopedRunView(provider);
-        try {
-            const r = await rv.RunView<{ ID: string }>({
-                EntityName: MJC_ENTITIES.ContractTemplate,
-                Fields: ['ID'],
-                ExtraFilter: BuildCurrentTemplateFilter(contractTemplateTypeID),
-                OrderBy: CurrentTemplateOrderBy,
-                MaxRows: 1,
-                ResultType: 'simple',
-            });
-            return r?.Success ? (r.Results?.[0]?.ID ?? null) : null;
-        } catch {
-            return null;
-        }
+        const read = await ReadCurrentTemplateID(ScopedRunView(provider), undefined, contractTemplateTypeID);
+        return read.TemplateID;
     }
 }
 
@@ -937,7 +920,7 @@ export class MJCContractNotesPanel extends BaseFormPanel<ContractEntity> {
         <mj-collapsible-panel SectionKey="origin" SectionName="Provenance" Icon="fa-solid fa-diagram-project"
             [Form]="FormComponent" [FormContext]="FormContext">
             <div class="mjc-fields-grid">
-                @if (EditMode && ShowLookup) {
+                @if (LookupShown) {
                     <div class="mjc-fg mjc-fg--span">
                         <!-- Mirrors mj-form-field's own markup (mj-forms-field / -label / -control) so this
                              reads as an ordinary form line. It cannot BE an mj-form-field: that binds ONE
@@ -1069,6 +1052,13 @@ export class MJCContractProvenanceFieldsPanel extends BaseFormPanel<ContractEnti
      * item 23).
      */
     private loadedFor: string | null = null;
+    /**
+     * Whether the picker has been synced since the form last entered edit mode (#148).
+     *
+     * Cancel reverts the record in place, keeping its ID, so `loadedFor` alone kept the cancelled
+     * pick and dropped the lock. Re-syncing on each entry into edit mode reads the reverted pair.
+     */
+    private syncedThisEdit = false;
     private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
     /**
@@ -1093,17 +1083,31 @@ export class MJCContractProvenanceFieldsPanel extends BaseFormPanel<ContractEnti
      * provenance would never read them, `syncFromRecord()` would never run, and `Locked` would never
      * become true — the guard silently absent on exactly the records it exists to protect.
      *
-     * Keyed on the record so navigating the form to another contract re-syncs and reloads.
+     * Keyed on the record so navigating the form to another contract re-syncs and reloads, and
+     * re-run on each entry into edit mode so a cancelled edit's pick and unlock do not survive (#148).
      */
     public get ShowLookup(): boolean {
         if (!this.DealLookupAvailable) return false;
         const key = this.Record?.ID ?? 'new';
-        if (this.loadedFor !== key) {
+        if (this.loadedFor !== key || !this.syncedThisEdit) {
             this.loadedFor = key;
+            this.syncedThisEdit = true;
             this.syncFromRecord();
             void this.load('');
         }
         return true;
+    }
+
+    /**
+     * The template's gate: edit mode and a lookup to show. Read on every pass, in and out of edit
+     * mode, so leaving edit mode (Save or Cancel) is seen and the next entry re-syncs (#148).
+     */
+    public get LookupShown(): boolean {
+        if (!this.EditMode) {
+            this.syncedThisEdit = false;
+            return false;
+        }
+        return this.ShowLookup;
     }
 
     /** The candidate deals. Loaded by {@link ShowLookup}; this is a plain read. */

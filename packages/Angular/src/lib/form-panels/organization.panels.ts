@@ -22,6 +22,7 @@ import {
     MJSurfaceComponent,
 } from '@memberjunction/ui-primitives-core/angular';
 import { MJC_ENTITIES, MJC_FOREIGN_ENTITIES } from '../data/entity-names';
+import { MJCFkNavigateDirective } from '../directives/fk-navigate.directive';
 
 const SECTION_KEY = 'agreements';
 
@@ -51,6 +52,7 @@ function readPrimaryKeyId(record: BaseEntity | null | undefined): string | null 
     imports: [
         CommonModule,
         BaseFormsModule,
+        MJCFkNavigateDirective,
         MJSurfaceComponent,
         MJCardComponent,
         MJRowComponent,
@@ -85,12 +87,14 @@ function readPrimaryKeyId(record: BaseEntity | null | undefined): string | null 
             [DefaultExpanded]="false">
             <mj-surface class="mjc-related-surface" Level="bare" [Frameless]="true" Padding="none">
                 @if (Record.IsSaved) {
-                    <mj-explorer-entity-data-grid
+                    <!-- mjcFkNavigate: the grid wrapper drops ForeignKeyClick (plans/WORKAROUNDS.md W-1, #136). -->
+                    <mj-explorer-entity-data-grid mjcFkNavigate
                         [Params]="Params"
                         [NewRecordValues]="NewValues"
                         [AllowLoad]="FormComponent.IsSectionExpanded(SectionKey)"
                         [ShowToolbar]="true"
                         (Navigate)="FormComponent.OnFormNavigate($event)"
+                        (FkNavigate)="FormComponent.OnFormNavigate($event)"
                         (AfterDataLoad)="OnDataLoad($event)">
                     </mj-explorer-entity-data-grid>
                 } @else {

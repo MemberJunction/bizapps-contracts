@@ -153,7 +153,7 @@ function chipClassFor(state: ContractState): string {
                             }
                             @if (IsAwaitingDocument) {
                                 <mj-badge Tone="warning" Variant="subtle" Size="sm" [Pill]="true"
-                                          title="Executed agreement not attached">
+                                          title="No linked file is marked as the executed agreement. Attach the signed PDF, then mark it in the Executed agreement section.">
                                     <i mjBadgeIcon class="fa-solid fa-file-circle-question" aria-hidden="true"></i>
                                     Awaiting document
                                 </mj-badge>

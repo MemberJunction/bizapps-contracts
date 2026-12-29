@@ -72,6 +72,10 @@ export * from './renewal-defaults';
  * the view, the migration seed and the form panel that marks a file. */
 export * from './executed-agreement';
 
+/* The renewal-risk band derived from the predicted probability (issue #125). Pure; the server
+ * subclass applies it on save. */
+export * from './renewal-risk-band';
+
 /* The Overview's wording while the executed agreement is missing: upload and mark, or mark only when
  * files are already linked (golive #490). */
 export * from './executed-agreement-prompt';
