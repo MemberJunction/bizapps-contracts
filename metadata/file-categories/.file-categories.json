@@ -1,0 +1,12 @@
+[
+  {
+    "fields": {
+      "Name": "Termination Agreement",
+      "ParentID": null,
+      "Description": "The signed agreement that ends a contract before its term, as opposed to the executed agreement itself, an exhibit or a draft."
+    },
+    "primaryKey": {
+      "ID": "91FF9BEE-9059-4C60-9350-F892085EDF42"
+    }
+  }
+]

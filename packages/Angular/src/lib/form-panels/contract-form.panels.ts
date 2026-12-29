@@ -17,7 +17,7 @@ import { ChangeDetectorRef, Component, ViewEncapsulation, inject, type OnInit } 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CompositeKey } from '@memberjunction/core';
-import { RegisterClassEx } from '@memberjunction/global';
+import { EscapeSQLString, RegisterClassEx } from '@memberjunction/global';
 import { BaseFormPanel, BaseFormsModule } from '@memberjunction/ng-base-forms';
 import { MJAlertComponent, MJButtonDirective, MJComboboxComponent } from '@memberjunction/ng-ui-components';
 import type { AfterDataLoadEventArgs } from '@memberjunction/ng-entity-viewer';
@@ -38,6 +38,7 @@ import {
     BuildCurrentTemplateFilter,
     ContractEntity,
     ContractsEngineBase,
+    ExecutedAgreementPrompt,
     CurrentTemplateOrderBy,
     DealIDClause,
     DealOptionLabel,
@@ -97,7 +98,7 @@ const FIELD_STYLES = `
         gap: var(--mj-space-4) var(--mj-space-5);
         padding: var(--mj-space-4) var(--mj-space-5);
     }
-    @media (max-width: 720px) { .mjc-fields-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .mjc-fields-grid { grid-template-columns: 1fr; padding: var(--mj-space-3); } }
     .mjc-fg { min-width: 0; }
     .mjc-fg--span { grid-column: 1 / -1; }
     .mjc-fg .mj-forms-field {
@@ -355,7 +356,7 @@ function termEndsText(days: number | null | undefined): string {
         }
         .mjc-ov-status-text { font-size: var(--mj-text-sm); font-weight: 600; }
         .mjc-ov-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mj-space-3); }
-        @media (max-width: 900px) { .mjc-ov-strip { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 900px) { .mjc-ov-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         .mjc-ov-kpi.mj-stat-tile {
             background: var(--mj-bg-page); border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-md); padding: var(--mj-space-3) var(--mj-space-4);
@@ -380,7 +381,7 @@ function termEndsText(days: number | null | undefined): string {
             font-weight: 700; margin-bottom: var(--mj-space-3); color: var(--mj-text-primary);
         }
         .mjc-ov-card__head i { color: var(--mj-brand-primary); width: 1.1rem; text-align: center; }
-        .mjc-ov-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--mj-space-3); }
+        .mjc-ov-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mj-space-3); }
         .mjc-ov-fact.mj-row {
             min-height: 0; padding: 0; border: 0; background: transparent; align-items: flex-start;
         }
@@ -389,20 +390,69 @@ function termEndsText(days: number | null | undefined): string {
             font-size: var(--mj-text-xs); text-transform: uppercase; letter-spacing: .04em;
             color: var(--mj-text-muted); font-weight: 700;
         }
-        .mjc-ov-facts .v { font-weight: 650; margin-top: 2px; color: var(--mj-text-primary); }
+        .mjc-ov-facts .v { font-weight: 650; margin-top: 2px; color: var(--mj-text-primary); overflow-wrap: anywhere; }
         .mjc-ov-link {
             border: 0; padding: 0; background: transparent; color: var(--mj-text-link);
             cursor: pointer; font: inherit; font-weight: 650; text-align: left;
+            max-width: 100%; overflow-wrap: anywhere;
         }
         .mjc-ov-link:hover { text-decoration: underline; }
         .mjc-ov-next { margin: 0; font-size: 1.05rem; font-weight: 650; }
         .mjc-ov-empty { color: var(--mj-text-muted); margin: 0; }
+        @media (max-width: 640px) {
+            .mjc-ov.mj-surface { padding: var(--mj-space-3); }
+            .mjc-ov-facts { grid-template-columns: 1fr; }
+        }
     `],
 })
 export class MJCContractOverviewPanel extends BaseFormPanel<ContractEntity> {
+    private readonly cdr = inject(ChangeDetectorRef);
     public dateLabel = dateLabel;
     public ToPrimitiveTone(tone: 'success' | 'warning' | 'muted'): PrimitiveTone {
         return tone === 'muted' ? 'neutral' : tone;
+    }
+
+    /**
+     * How many files are linked to this contract, read only while it is awaiting its executed agreement:
+     * with files linked the missing step is the mark, not the upload (golive #490). Null until read, or
+     * when the read fails, which gets the wording that names both steps.
+     */
+    private linkedFileCount: number | null = null;
+    /** WHICH record the count was read for: the form reuses this instance across contracts. */
+    private countedFor: string | null = null;
+
+    /** The executed-agreement health line and next step, or null when the agreement is not missing. */
+    public get ExecutedAgreement(): ReturnType<typeof ExecutedAgreementPrompt> {
+        const awaiting = this.Record?.IsAwaitingDocument === true;
+        const id = this.Record?.ID;
+        if (awaiting && id && this.countedFor !== id) {
+            this.countedFor = id;
+            this.linkedFileCount = null;
+            void this.countLinkedFiles(id);
+        }
+        return ExecutedAgreementPrompt(awaiting, this.linkedFileCount);
+    }
+
+    /** A mark or an upload elsewhere on the form re-reads the record; count again with it. */
+    public override OnRecordRefreshed(): void {
+        this.countedFor = null;
+    }
+
+    private async countLinkedFiles(recordID: string): Promise<void> {
+        try {
+            const r = await ScopedRunView(this.FormComponent?.ProviderToUse).RunView({
+                EntityName: MJC_FOREIGN_ENTITIES.FileEntityRecordLink,
+                ExtraFilter: `EntityID = '${EscapeSQLString(this.Record.EntityInfo.ID)}' AND RecordID = '${EscapeSQLString(recordID)}'`,
+                ResultType: 'count_only',
+            });
+            if (this.countedFor !== recordID) return; // the form moved to another contract meanwhile
+            this.linkedFileCount = r?.Success ? (r.TotalRowCount ?? 0) : null;
+        } catch {
+            // The upload-and-mark wording names both steps, so a failed count still says something true.
+            if (this.countedFor === recordID) this.linkedFileCount = null;
+        } finally {
+            this.cdr.markForCheck();
+        }
     }
     public get State(): ContractState { return (this.Record?.State as ContractState) || 'Draft'; }
     public get TypeName(): string { return this.Record?.ContractType ?? ''; }
@@ -468,8 +518,9 @@ export class MJCContractOverviewPanel extends BaseFormPanel<ContractEntity> {
     public get Health(): string[] {
         const out: string[] = [];
         if (!this.Record) return out;
-        if (this.Record.IsAwaitingDocument) {
-            out.push('Executed agreement not attached.');
+        const executed = this.ExecutedAgreement;
+        if (executed) {
+            out.push(executed.Health);
         }
         if (this.Record.IsInCancellationWindow) {
             out.push('Cancellation window is open.');
@@ -495,7 +546,8 @@ export class MJCContractOverviewPanel extends BaseFormPanel<ContractEntity> {
         return out;
     }
     public get NextMove(): string | null {
-        if (this.Record?.IsAwaitingDocument) return 'Attach the executed agreement.';
+        const executed = this.ExecutedAgreement;
+        if (executed) return executed.NextMove;
         if (this.Record?.IsInCancellationWindow) return 'Cancellation window is open. Confirm whether the customer is renewing.';
         const notice = noticeDays(this.Record);
         if (notice != null && notice <= 30) {

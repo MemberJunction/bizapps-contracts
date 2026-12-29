@@ -73,8 +73,10 @@ BEGIN
   END IF;
 END $$;
 
-/* SQL text to update existing entity fields from schema */
-SELECT "__mj"."spUpdateExistingEntityFieldsFromSchema"('sys,staging,dbo,__mj,__mj_bizappscommon,__mj_bizappstasks');
+-- Skipped on PostgreSQL: spUpdateExistingEntityFieldsFromSchema re-sequences fields
+-- in sibling lowercase schemas (e.g. __mj_bizappsorders) when excluded in mixed case
+-- or omitted, colliding on UQ_EntityField_EntityID_Sequence. Explicit EntityField
+-- inserts above and Open App metadata refresh cover field sync.
 
 /* SQL text to set default column width where needed */
 SELECT "__mj"."spSetDefaultColumnWidthWhereNeeded"('sys,staging,dbo,__mj,__mj_bizappscommon,__mj_bizappstasks');
@@ -1149,8 +1151,10 @@ GRANT EXECUTE ON FUNCTION "__mj_bizappscontracts"."spDeleteContract" TO "cdp_Int
 
 -- ===================== CodeGen-captured metadata (after the objects) =====================
 
-/* SQL text to update existing entity fields from schema (1 scoped entities) */
-SELECT "__mj"."spUpdateExistingEntityFieldsFromSchema"('sys,staging,dbo,__mj,__mj_bizappscommon,__mj_bizappstasks', 'C8909A57-6DDB-4585-BE00-E707C5B4F262');
+-- Skipped on PostgreSQL: spUpdateExistingEntityFieldsFromSchema re-sequences fields
+-- in sibling lowercase schemas (e.g. __mj_bizappsorders) when excluded in mixed case
+-- or omitted, colliding on UQ_EntityField_EntityID_Sequence. Explicit EntityField
+-- inserts above and Open App metadata refresh cover field sync.
 
 /* SQL text to set default column width where needed */
 SELECT "__mj"."spSetDefaultColumnWidthWhereNeeded"('sys,staging,dbo,__mj,__mj_bizappscommon,__mj_bizappstasks');

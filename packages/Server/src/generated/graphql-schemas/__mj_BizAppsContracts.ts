@@ -1368,6 +1368,10 @@ export class mjBizAppsContractsContract_ {
     @Field(() => Int, {nullable: true}) 
     HasAnnualIncrease?: number;
         
+    @Field({nullable: true, description: "Persisted computed UUID extracted from CreatingRecordID (raw UUID or ID|<uuid>) for indexed native RLS polymorphic inheritance."}) 
+    @MaxLength(36)
+    CreatingRecordUUID?: string;
+        
     @Field(() => [String], { nullable: true, description: `Field-level security: when non-null, the fields on this entity the calling user may read. Any other field arriving as null was withheld by the server rather than genuinely empty. Null for callers with no field restrictions.` })
     ReadableFields___?: string[];
         

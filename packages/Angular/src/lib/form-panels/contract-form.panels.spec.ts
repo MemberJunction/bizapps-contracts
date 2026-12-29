@@ -6,6 +6,7 @@
 import '@angular/compiler';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { ChangeDetectorRef, Injector, runInInjectionContext } from '@angular/core';
 import { describe, expect, it, vi } from 'vitest';
 import { MJGlobal } from '@memberjunction/global';
 import { BaseFormComponent, BaseFormPanel } from '@memberjunction/ng-base-forms';
@@ -63,12 +64,23 @@ function makeContractStub(overrides: Partial<ContractEntity> = {}): ContractEnti
     return stub;
 }
 
+class StubChangeDetectorRef extends ChangeDetectorRef {
+    public readonly markForCheck = vi.fn();
+    public readonly detectChanges = vi.fn();
+    public readonly detach = vi.fn();
+    public readonly reattach = vi.fn();
+    public readonly checkNoChanges = vi.fn();
+}
+
 function createOverviewPanel(record: ContractEntity): {
     panel: MJCContractOverviewPanel;
     navigateSpy: ReturnType<typeof vi.fn>;
 } {
     const navigateSpy = vi.fn();
-    const panel = new MJCContractOverviewPanel();
+    const injector = Injector.create({
+        providers: [{ provide: ChangeDetectorRef, useValue: new StubChangeDetectorRef() }],
+    });
+    const panel = runInInjectionContext(injector, () => new MJCContractOverviewPanel());
     panel.Record = record;
     const form = Object.create(BaseFormComponent.prototype) as BaseFormComponent;
     Object.defineProperty(form, 'OnFormNavigate', { value: navigateSpy, configurable: true });
@@ -106,13 +118,15 @@ describe('MJCContractOverviewPanel', () => {
         expect(panel.NoticeClock).toBe('14d');
         expect(panel.ToPrimitiveTone(panel.NoticeTone)).toBe('warning');
         expect(panel.Health).toEqual([
-            'Executed agreement not attached.',
+            'Executed agreement not uploaded and marked.',
             'Term ends in 47 days.',
             'Renewal notice due by Nov 16, 2026.',
             'Standard agreement was modified.',
         ]);
         expect(panel.Health).toHaveLength(4);
-        expect(panel.NextMove).toBe('Attach the executed agreement.');
+        expect(panel.NextMove).toBe(
+            'Upload the signed agreement and mark it as the executed agreement in the Executed agreement section.',
+        );
 
         const ev = Object.create(Event.prototype) as MouseEvent;
         Object.defineProperties(ev, {

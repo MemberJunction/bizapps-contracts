@@ -530,8 +530,8 @@ describe('ContractsRenewalPipelineWidgetComponent', () => {
             devDependencies?: Record<string, string>;
         };
 
-        expect(ngPkg.peerDependencies?.['@memberjunction/ng-dashboard-viewer']).toBe('^6.3.0-edge.1');
-        expect(ngPkg.peerDependencies?.['@memberjunction/ui-primitives-core']).toBe('^6.3.0-edge.1');
+        expect(ngPkg.peerDependencies?.['@memberjunction/ng-dashboard-viewer']).toMatch(/^>=6\.3\.0.*<6\.4\.0$/);
+        expect(ngPkg.peerDependencies?.['@memberjunction/ui-primitives-core']).toMatch(/^>=6\.3\.0.*<6\.4\.0$/);
 
         for (const deps of [rootPkg.devDependencies ?? {}, ngPkg.devDependencies ?? {}]) {
             for (const [name, version] of Object.entries(deps)) {
