@@ -8,7 +8,7 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc && tsc-alias -f",
-    "test": "echo \"No tests configured yet\""
+    "test": "vitest run"
   },
   "repository": {
     "type": "git",
@@ -39,7 +39,8 @@
     "@memberjunction/sqlserver-dataprovider": "6.3.0-edge.4",
     "@mj-biz-apps/common-entities": "7.0.0",
     "@mj-biz-apps/orders-entities": "7.0.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
   },
   "files": [
     "/dist"

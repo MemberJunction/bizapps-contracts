@@ -71,6 +71,7 @@
     "actions",
     "chief-of-staff-skills",
     "scheduled-jobs",
+    "record-digest-type-sources",
     "applications"
   ],
   "sqlLogging": {
