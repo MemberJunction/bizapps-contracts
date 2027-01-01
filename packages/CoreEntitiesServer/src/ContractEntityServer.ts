@@ -28,6 +28,11 @@ import {
 } from '@mj-biz-apps/contracts-entities';
 import { GuardedDelete, plural } from './delete-guard.js';
 import { ApplyContractRenewalTerms, E_CONTRACT_ORDER, type RenewalTermsOutcome, ReportRenewalTermsOutcome } from './renewal-terms.js';
+import {
+    CompleteRenewalWindowNotificationsForContract,
+    IsEndDateExtended,
+    NotifyNonRenewalRecorded,
+} from './contracts-notifications.js';
 
 /**
  * The template a contract being CREATED should carry when its creator named none, or null to leave
@@ -404,15 +409,33 @@ export class ContractEntityServer extends ContractEntity {
             }
             // Read before the save clears the dirty flags. A new contract has no linked orders yet, so
             // only an edit to a saved one can have subscriptions to update.
+            const wasSaved = this.IsSaved;
             const termsChanged =
-                this.IsSaved &&
+                wasSaved &&
                 (!!this.GetFieldByName('AnnualIncreasePercent')?.Dirty ||
                     !!this.GetFieldByName('CarryDiscountOnRenewal')?.Dirty);
+            const renewedBySupersession =
+                wasSaved && !!this.SupersededByContractID && this.isNewlySelected('SupersededByContractID');
+            const endDateField = wasSaved ? this.GetFieldByName('EndDate') : null;
+            const renewedByEndDateExtension =
+                wasSaved && !!endDateField?.Dirty && IsEndDateExtended(endDateField.OldValue, endDateField.Value);
+            const terminatedOnSave =
+                wasSaved &&
+                !!this.TerminatedDate &&
+                this.isNewlySelected('TerminatedDate') &&
+                !this.SupersededByContractID;
+
             if (!(await super.Save())) return false;
 
             this.LastRenewalTermsOutcome = null;
             if (termsChanged) {
                 await this.copyRenewalTerms();
+            }
+            if (renewedBySupersession || renewedByEndDateExtension) {
+                await this.completeRenewalWindowNotifications();
+            }
+            if (terminatedOnSave) {
+                await this.handleTerminationNotifications();
             }
             return true;
         } catch (err) {
@@ -605,6 +628,71 @@ export class ContractEntityServer extends ContractEntity {
         };
         this.LastRenewalTermsOutcome = await ApplyContractRenewalTerms(this.RunViewProviderToUse, terms, this.ContextCurrentUser);
         ReportRenewalTermsOutcome(terms, this.LastRenewalTermsOutcome);
+    }
+
+    /**
+     * Stamp `ActionCompletedAt` on open `Contracts: Renewal Window Opening` notifications when
+     * a contract is renewed (superseded by a successor or term end date extended). Fails gracefully
+     * so notification side effects never block a contract save.
+     */
+    private async completeRenewalWindowNotifications(): Promise<void> {
+        try {
+            await CompleteRenewalWindowNotificationsForContract(
+                this.ID,
+                this.RunViewProviderToUse,
+                this.ContextCurrentUser,
+            );
+        } catch (err) {
+            LogError(
+                `ContractEntityServer failed to stamp renewal window notifications for ${this.ContractNumber ?? this.ID}: ` +
+                    `${err instanceof Error ? err.message : String(err)}`,
+            );
+        }
+    }
+
+    /**
+     * Handle Unified Inbox notification updates when a termination date is recorded on save:
+     * resolves open renewal-window notifications and, when the termination is effective today
+     * or earlier (matching `fnContractNonRenewalOutcome`), sends `Contracts: Non-Renewal Recorded`
+     * with deduplication.
+     */
+    private async handleTerminationNotifications(): Promise<void> {
+        try {
+            const terminated = this.TerminatedDate ? new Date(this.TerminatedDate) : null;
+            const todayEndUtc = new Date();
+            todayEndUtc.setUTCHours(23, 59, 59, 999);
+            const isEffectiveNow =
+                terminated != null && Number.isFinite(terminated.getTime()) && terminated.getTime() <= todayEndUtc.getTime();
+
+            if (isEffectiveNow) {
+                await NotifyNonRenewalRecorded(
+                    {
+                        ID: this.ID,
+                        ContractNumber: this.ContractNumber,
+                        CustomerOrganization: this.CustomerOrganization,
+                        CompanyID: this.CompanyID,
+                        State: this.State,
+                        EndDate: this.EndDate,
+                        TerminatedDate: this.TerminatedDate,
+                        NonRenewalOutcome: 1,
+                    },
+                    { reason: 'Terminated' },
+                    this.RunViewProviderToUse,
+                    this.ContextCurrentUser,
+                );
+            } else {
+                await CompleteRenewalWindowNotificationsForContract(
+                    this.ID,
+                    this.RunViewProviderToUse,
+                    this.ContextCurrentUser,
+                );
+            }
+        } catch (err) {
+            LogError(
+                `ContractEntityServer failed to send termination notifications for ${this.ContractNumber ?? this.ID}: ` +
+                    `${err instanceof Error ? err.message : String(err)}`,
+            );
+        }
     }
 
     /**

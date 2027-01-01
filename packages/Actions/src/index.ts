@@ -29,7 +29,11 @@
  */
 import { LoadRecordNonRenewalOutcomesAction } from './record-nonrenewal-outcomes.action.js';
 
-export { RECORD_NON_RENEWAL_OUTCOMES_SQL, RecordNonRenewalOutcomesAction } from './record-nonrenewal-outcomes.action.js';
+export {
+    RECORD_NON_RENEWAL_OUTCOMES_SQL,
+    RecordNonRenewalOutcomesAction,
+    type RecordNonRenewalOutcomesActionDependencies,
+} from './record-nonrenewal-outcomes.action.js';
 
 export function LoadMjBizappsContractsActions(): void {
     // Importing this module registers the action classes; the call keeps bundlers from dropping them.

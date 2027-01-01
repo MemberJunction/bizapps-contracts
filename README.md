@@ -6,7 +6,7 @@
 
 **BizApps Contracts** is the system of record for commercial agreements built natively on **MemberJunction**. It captures what your organization agreed to, which immutable standard agreement version each contract incorporates, every provision negotiated away from standard terms, parent/child Change Order hierarchies, upcoming auto-renewal and cancellation notice windows, executed-document compliance, and live links to **BizApps Orders** subscriptions — all paired with a row-level-secure **Chief of Staff AI Contracts Copilot**.
 
-> **Explore the complete interactive walkthrough:** Read the public **[More Cheese (ICF) Showcase Guide (`docs/SHOWCASE_GUIDE.md`)](docs/SHOWCASE_GUIDE.md)** for full legal/finance journeys, redline inventories, AI copilot prompts, and live verification matrices.
+> **Explore the complete interactive walkthrough:** Read the public **[More Cheese (ICF) Showcase Guide (`docs/SHOWCASE_GUIDE.md`)](docs/SHOWCASE_GUIDE.md)** for full legal/finance journeys, redline inventories, AI copilot prompts, and live verification matrices. For Unified Inbox notification types and auto-completion hooks, see **[`docs/NOTIFICATIONS.md`](docs/NOTIFICATIONS.md)**.
 
 ![BizApps Contracts Dashboard — International Cheese Federation Portfolio](docs/images/readme/01-contracts-dashboard.png)
 
