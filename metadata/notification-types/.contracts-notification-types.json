@@ -1,0 +1,62 @@
+[
+  {
+    "fields": {
+      "Name": "Contracts: Renewal Window Opening",
+      "Description": "Alerts the contract owner and account manager when a live contract enters its renewal or non-renewal notice window.",
+      "DefaultInApp": true,
+      "DefaultEmail": true,
+      "DefaultSMS": false,
+      "AllowUserPreference": true,
+      "Icon": "fa-file-contract",
+      "Color": "#B45309",
+      "AutoExpireDays": 30,
+      "Priority": 5,
+      "DefaultPriority": "High",
+      "DefaultNeedsAction": true,
+      "WrapInBrandKit": true
+    },
+    "primaryKey": {
+      "ID": "3D7E91A4-6B2C-4F81-9E3A-C41B82D50F11"
+    }
+  },
+  {
+    "fields": {
+      "Name": "Contracts: Renewal Terms Sweep Failed",
+      "Description": "Alerts Contracts and RevOps administrators when the daily renewal terms sweep returns a partial failure or error.",
+      "DefaultInApp": true,
+      "DefaultEmail": true,
+      "DefaultSMS": false,
+      "AllowUserPreference": true,
+      "Icon": "fa-triangle-exclamation",
+      "Color": "#D32F2F",
+      "AutoExpireDays": 30,
+      "Priority": 5,
+      "DefaultPriority": "High",
+      "DefaultNeedsAction": true,
+      "WrapInBrandKit": true
+    },
+    "primaryKey": {
+      "ID": "7A4C2E89-1F53-4D62-B80E-59E3A1C74B22"
+    }
+  },
+  {
+    "fields": {
+      "Name": "Contracts: Non-Renewal Recorded",
+      "Description": "Informs the contract owner and finance lead when a contract non-renewal outcome is recorded due to expiration or termination.",
+      "DefaultInApp": true,
+      "DefaultEmail": false,
+      "DefaultSMS": false,
+      "AllowUserPreference": true,
+      "Icon": "fa-file-circle-xmark",
+      "Color": "#546E7A",
+      "AutoExpireDays": 30,
+      "Priority": 10,
+      "DefaultPriority": "Normal",
+      "DefaultNeedsAction": false,
+      "WrapInBrandKit": true
+    },
+    "primaryKey": {
+      "ID": "B61F80D3-9C47-4A25-8D1E-27F6C3E91A33"
+    }
+  }
+]

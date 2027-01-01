@@ -35,6 +35,10 @@ import { LoadContractsRecordDigestProviders } from './custom/record-digest-provi
 import './generated/generated.js';
 export * from './generated/generated.js';
 export * from './custom/record-digest-providers.js';
+export {
+    SweepRenewalTermsAction,
+    type SweepRenewalTermsActionDependencies,
+} from './custom/renewal-terms-sweep.action.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
