@@ -1,6 +1,6 @@
 {
   "name": "@mj-biz-apps/contracts-actions",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "type": "module",
   "description": "MemberJunction Actions exposed by the Contracts application (generated subclasses and hand-written actions).",
   "main": "dist/index.js",
@@ -15,7 +15,7 @@
   },
   "license": "BUSL-1.1",
   "dependencies": {
-    "@mj-biz-apps/contracts-core-entities-server": "^7.0.0",
+    "@mj-biz-apps/contracts-core-entities-server": "^7.1.0",
     "zod": "^3.25.76"
   },
   "peerDependencies": {

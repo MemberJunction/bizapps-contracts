@@ -1,5 +1,21 @@
 # @mj-biz-apps/contracts-ng
 
+## 7.1.0
+
+### Minor Changes
+
+- ca1c9e8: Expose three additional compiled Home and dashboard widgets registered under `BaseDashboardPart` and published as `MJ: Components` metadata in `metadata/applications/.contracts-application.json`:
+
+  - `ContractsPortfolioSummaryWidget` (`ContractsPortfolioSummary`) — contract lifecycle state KPIs (`Active`, `Executed`, `Draft`, `Awaiting Paper`) and obligation health indicators (`Notice Deadlines Missed`, `Notice Open`, `Cancellation Window`, `High / Critical Renewal Risk`, `Auto-Renewing`, `With Special Terms`) loaded in a single batched `RunViews` (`ResultType: 'count_only'`) call.
+  - `ContractsExpiringSoonWidget` (`ContractsExpiringSoon`) — live contracts reaching term end soon with interactive filtering across manual renewal, auto-renew, and cancellation window buckets.
+  - `ContractsRecentModificationsWidget` (`ContractsRecentModifications`) — latest negotiated deviations from standard contract provisions (narrow projection omitting `nvarchar(max)` blobs) with interactive top-modified provision filter chips.
+
+### Patch Changes
+
+- 4cc764d: Improve responsive mobile layouts at narrow viewports (`<= 640px` / `<= 380px`) across Contracts widgets, dashboard cards, and form panels (`ContractsPendingSignaturesWidgetComponent`, `ContractsRenewalPipelineWidgetComponent`, `MJCContractExecutedAgreementPanel`, `MJCContractHeroPanel`, `MJCContractOverviewPanel`, and `contracts-kit.css`), preventing horizontal overflow and row content collisions while preserving desktop layouts.
+- Updated dependencies [203ce79]
+  - @mj-biz-apps/contracts-entities@7.1.0
+
 ## 7.0.0
 
 ### Major Changes
