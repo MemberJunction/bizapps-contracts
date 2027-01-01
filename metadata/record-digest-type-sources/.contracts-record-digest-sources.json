@@ -1,0 +1,48 @@
+[
+  {
+    "fields": {
+      "RecordDigestTypeID": "15E94300-9094-4DAF-9A46-7EA3B260782C",
+      "SourceKey": "contracts.org.active",
+      "OwnerApp": "BizApps Contracts",
+      "Kind": "Plugin",
+      "ProviderKey": "contracts.org.active",
+      "ProviderVersion": "1.0.0",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
+      "AllowedFieldsJSON": "[\"ID\",\"ContractNumber\",\"ContractType\",\"Company\",\"CustomerOrganizationID\",\"CustomerOrganization\",\"PrimaryContactPersonID\",\"PrimaryContactPerson\",\"ContractTemplate\",\"ParentContract\",\"SupersededByContract\",\"State\",\"EffectiveDate\",\"ExecutedDate\",\"EndDate\",\"TerminatedDate\",\"AutoRenew\",\"RenewalNoticeDays\",\"RenewalNoticeDeadline\",\"DaysUntilNoticeDeadline\",\"DaysToEnd\",\"CancellationWindowDays\",\"IsInCancellationWindow\",\"AnnualIncreasePercent\",\"CarryDiscountOnRenewal\",\"HasModifications\",\"IsAwaitingDocument\",\"PredictedNonRenewalRisk\",\"PredictedRenewalRiskBand\",\"Description\",\"__mj_UpdatedAt\"]",
+      "Guidance": "Collect active and recent commercial contracts for the target Organization, surfacing contract state, term dates, renewal notice deadlines, auto-renew and cancellation windows, annual price escalators, renewal risk bands, and key negotiated provision modifications (at depth >= 2) under builder and reader-role RLS/FLS.",
+      "Sequence": 50,
+      "TrustTier": "High",
+      "MaxRecords": 15,
+      "MaxDepth": 2,
+      "MaxCostUSD": 0,
+      "ConfigurationJSON": "{\"includeModifications\":true,\"activeStatesOnly\":false,\"modificationAllowedFields\":[\"ID\",\"ContractID\",\"Contract\",\"ContractTemplateProvisionID\",\"ContractTemplateProvision\",\"ModificationText\",\"__mj_UpdatedAt\"]}",
+      "Enabled": true
+    },
+    "primaryKey": {
+      "ID": "9FF559EE-17CF-40CA-8F9E-F8160E7E6C4B"
+    }
+  },
+  {
+    "fields": {
+      "RecordDigestTypeID": "49A96E4D-F633-41F8-A0C3-ACA8FD58D679",
+      "SourceKey": "contracts.person.signatory",
+      "OwnerApp": "BizApps Contracts",
+      "Kind": "Plugin",
+      "ProviderKey": "contracts.person.signatory",
+      "ProviderVersion": "1.0.0",
+      "SourceEntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Contracts: Contracts",
+      "AllowedFieldsJSON": "[\"ID\",\"ContractNumber\",\"ContractType\",\"Company\",\"CustomerOrganizationID\",\"CustomerOrganization\",\"PrimaryContactPersonID\",\"PrimaryContactPerson\",\"ContractTemplate\",\"ParentContract\",\"SupersededByContract\",\"State\",\"EffectiveDate\",\"ExecutedDate\",\"EndDate\",\"TerminatedDate\",\"AutoRenew\",\"RenewalNoticeDays\",\"RenewalNoticeDeadline\",\"DaysUntilNoticeDeadline\",\"DaysToEnd\",\"CancellationWindowDays\",\"IsInCancellationWindow\",\"AnnualIncreasePercent\",\"CarryDiscountOnRenewal\",\"HasModifications\",\"IsAwaitingDocument\",\"PredictedNonRenewalRisk\",\"PredictedRenewalRiskBand\",\"Description\",\"__mj_UpdatedAt\"]",
+      "Guidance": "Collect commercial contracts where the target Person is named as Primary Contact, surfacing customer organization, contract state, term dates, renewal notice deadlines, auto-renew and cancellation windows, annual price escalators, renewal risk bands, and modification status under builder and reader-role RLS/FLS.",
+      "Sequence": 50,
+      "TrustTier": "High",
+      "MaxRecords": 15,
+      "MaxDepth": 1,
+      "MaxCostUSD": 0,
+      "ConfigurationJSON": "{\"activeStatesOnly\":false}",
+      "Enabled": true
+    },
+    "primaryKey": {
+      "ID": "E2C680D5-F909-4369-83EB-E4EFFD3E4829"
+    }
+  }
+]

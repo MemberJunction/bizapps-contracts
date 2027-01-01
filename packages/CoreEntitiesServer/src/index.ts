@@ -30,6 +30,7 @@ import { LoadSupersedeOperation } from './SupersedeOperation.js';
 export { ContractEntityServer, IsNewlySelected, LoadContractEntityServer } from './ContractEntityServer.js';
 export { ContractOrderEntityServer, LoadContractOrderEntityServer } from './ContractOrderEntityServer.js';
 export * from './renewal-terms.js';
+export * from './contracts-notifications.js';
 export {
     ContractTemplateModificationEntityServer,
     LoadContractTemplateModificationEntityServer,

@@ -1,5 +1,20 @@
 # @mj-biz-apps/contracts-actions
 
+## 7.1.0
+
+### Minor Changes
+
+- 7f30a04: Add Wave 4B Unified Inbox notification integration for BizApps Contracts:
+
+  - Ship 3 `MJ: User Notification Types` metadata records (`Contracts: Renewal Window Opening`, `Contracts: Renewal Terms Sweep Failed`, and `Contracts: Non-Renewal Recorded`) in `metadata/notification-types/` and register `notification-types` in `metadata/.mj-sync.json` `directoryOrder`.
+  - Wire `NotificationEngine`-backed server helpers, deduplication probes, and `ActionCompletedAt` auto-completion stamping across `ContractEntityServer`, `Contracts.SweepRenewalTerms`, and `Contracts.RecordNonRenewalOutcomes`.
+  - Document all notification types, triggers, recipients, channels, `ActionCompletedAt` hooks, and deduplication rules in `docs/NOTIFICATIONS.md`.
+
+### Patch Changes
+
+- Updated dependencies [7f30a04]
+  - @mj-biz-apps/contracts-core-entities-server@7.1.0
+
 ## 7.0.0
 
 ### Major Changes

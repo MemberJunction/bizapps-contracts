@@ -65,10 +65,14 @@
     "queries",
     "entity-relationships",
     "user-views",
+    "dashboards",
+    "resource-permissions",
     "action-categories",
     "actions",
     "chief-of-staff-skills",
     "scheduled-jobs",
+    "record-digest-type-sources",
+    "notification-types",
     "applications"
   ],
   "sqlLogging": {

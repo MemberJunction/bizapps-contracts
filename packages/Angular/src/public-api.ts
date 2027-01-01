@@ -191,6 +191,18 @@ import {
     ContractsPendingSignaturesWidgetComponent,
     LoadContractsPendingSignaturesWidget,
 } from './lib/widgets/contracts-pending-signatures-widget.component';
+import {
+    ContractsPortfolioSummaryWidgetComponent,
+    LoadContractsPortfolioSummaryWidget,
+} from './lib/widgets/contracts-portfolio-summary-widget.component';
+import {
+    ContractsExpiringSoonWidgetComponent,
+    LoadContractsExpiringSoonWidget,
+} from './lib/widgets/contracts-expiring-soon-widget.component';
+import {
+    ContractsRecentModificationsWidgetComponent,
+    LoadContractsRecentModificationsWidget,
+} from './lib/widgets/contracts-recent-modifications-widget.component';
 export {
     CONTRACTS_RENEWAL_PIPELINE_WIDGET_CLASS,
     CONTRACTS_RENEWAL_PIPELINE_WIDGET_METADATA,
@@ -252,6 +264,71 @@ export {
     type PendingSignaturesWidgetSurface,
     type PendingSignatureUrgency,
 } from './lib/widgets/contracts-pending-signatures-widget.component';
+export {
+    CONTRACTS_PORTFOLIO_SUMMARY_WIDGET_CLASS,
+    CONTRACTS_PORTFOLIO_SUMMARY_WIDGET_METADATA,
+    DEFAULT_PORTFOLIO_NOTICE_DAYS,
+    MAX_PORTFOLIO_NOTICE_DAYS,
+    MIN_PORTFOLIO_NOTICE_DAYS,
+    BuildPortfolioCountQueries,
+    BuildPortfolioSummaryViewModel,
+    ContractsPortfolioSummaryWidgetComponent,
+    CreateEmptyPortfolioCounts,
+    LoadContractsPortfolioSummaryWidget,
+    type ContractsPortfolioSummaryWidgetDiscoveryMetadata,
+    type PortfolioCountDescriptor,
+    type PortfolioHealthRowViewModel,
+    type PortfolioKpiTileViewModel,
+    type PortfolioMetricCounts,
+    type PortfolioMetricKey,
+    type PortfolioSummaryViewModel,
+    type PortfolioSummaryWidgetSurface,
+} from './lib/widgets/contracts-portfolio-summary-widget.component';
+export {
+    CONTRACTS_EXPIRING_SOON_WIDGET_CLASS,
+    CONTRACTS_EXPIRING_SOON_WIDGET_METADATA,
+    DEFAULT_EXPIRING_SOON_WINDOW_DAYS,
+    DEFAULT_MAX_EXPIRING_SOON_ITEMS,
+    EXPIRING_SOON_FIELDS,
+    EXPIRING_SOON_ORDER,
+    EXPIRING_SOON_QUERY_LIMIT,
+    MAX_EXPIRING_SOON_ITEMS_CAP,
+    MAX_EXPIRING_SOON_WINDOW_DAYS,
+    MIN_EXPIRING_SOON_WINDOW_DAYS,
+    BuildExpiringSoonFilter,
+    BuildExpiringSoonItem,
+    BuildExpiringSoonSummary,
+    ContractsExpiringSoonWidgetComponent,
+    LoadContractsExpiringSoonWidget,
+    type ContractsExpiringSoonWidgetDiscoveryMetadata,
+    type ExpiringSoonFilterId,
+    type ExpiringSoonItemViewModel,
+    type ExpiringSoonSummary,
+    type ExpiringSoonTileViewModel,
+    type ExpiringSoonWidgetSurface,
+} from './lib/widgets/contracts-expiring-soon-widget.component';
+export {
+    CONTRACTS_RECENT_MODIFICATIONS_WIDGET_CLASS,
+    CONTRACTS_RECENT_MODIFICATIONS_WIDGET_METADATA,
+    DEFAULT_MAX_RECENT_MODIFICATIONS_ITEMS,
+    DEFAULT_RECENT_MODIFICATIONS_DAYS,
+    MAX_RECENT_MODIFICATIONS_DAYS,
+    MAX_RECENT_MODIFICATIONS_ITEMS_CAP,
+    MAX_TOP_PROVISION_CHIPS,
+    MIN_RECENT_MODIFICATIONS_DAYS,
+    RECENT_MODIFICATIONS_FIELDS,
+    RECENT_MODIFICATIONS_ORDER,
+    RECENT_MODIFICATIONS_QUERY_LIMIT,
+    BuildRecentModificationsSummary,
+    BuildRecentModificationsWindowFilter,
+    ContractsRecentModificationsWidgetComponent,
+    LoadContractsRecentModificationsWidget,
+    type ContractsRecentModificationsWidgetDiscoveryMetadata,
+    type ProvisionModificationTally,
+    type RecentModificationItemViewModel,
+    type RecentModificationRow,
+    type RecentModificationsSummary,
+} from './lib/widgets/contracts-recent-modifications-widget.component';
 
 export function LoadMjBizappsContractsClient(): void {
     // Importing the modules above is what registers everything; the references below are
@@ -299,4 +376,10 @@ export function LoadMjBizappsContractsClient(): void {
     LoadContractsRenewalPipelineWidget();
     void ContractsPendingSignaturesWidgetComponent;
     LoadContractsPendingSignaturesWidget();
+    void ContractsPortfolioSummaryWidgetComponent;
+    LoadContractsPortfolioSummaryWidget();
+    void ContractsExpiringSoonWidgetComponent;
+    LoadContractsExpiringSoonWidget();
+    void ContractsRecentModificationsWidgetComponent;
+    LoadContractsRecentModificationsWidget();
 }

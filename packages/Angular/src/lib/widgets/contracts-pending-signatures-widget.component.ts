@@ -977,6 +977,48 @@ export function BuildPendingSignaturesSummary(params: {
                 font-size: var(--mj-text-xs);
                 color: var(--mj-text-secondary);
             }
+
+            @media (max-width: 640px) {
+                .cpsw-signer-row {
+                    flex-wrap: wrap;
+                    align-items: flex-start;
+                    row-gap: var(--mj-space-2);
+                }
+
+                .cpsw-signer-leading {
+                    margin-top: 2px;
+                }
+
+                .cpsw-signer-content {
+                    flex: 1 1 calc(100% - 2rem);
+                    min-width: 0;
+                }
+
+                .cpsw-signer-heading {
+                    flex-wrap: wrap;
+                    gap: var(--mj-space-1) var(--mj-space-2);
+                }
+
+                .cpsw-signer-name,
+                .cpsw-signer-meta {
+                    white-space: normal;
+                    overflow-wrap: anywhere;
+                }
+
+                .cpsw-signer-badges {
+                    flex: 1 1 100%;
+                    flex-shrink: 1;
+                    max-width: 100%;
+                    justify-content: flex-start;
+                    padding-left: calc(1rem + var(--mj-space-3));
+                }
+            }
+
+            @media (max-width: 380px) {
+                .cpsw-kpi-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
         `,
     ],
 })

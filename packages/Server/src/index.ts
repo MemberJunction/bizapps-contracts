@@ -29,10 +29,16 @@ import { resolve } from 'node:path';
 import { LoadMjBizappsContractsEntitiesServer } from '@mj-biz-apps/contracts-core-entities-server';
 import { LoadMjBizappsContractsActions } from '@mj-biz-apps/contracts-actions';
 import { LoadSweepRenewalTermsAction } from './custom/renewal-terms-sweep.action.js';
+import { LoadContractsRecordDigestProviders } from './custom/record-digest-providers.js';
 
 // Generated GraphQL resolvers — the import fires their registrations.
 import './generated/generated.js';
 export * from './generated/generated.js';
+export * from './custom/record-digest-providers.js';
+export {
+    SweepRenewalTermsAction,
+    type SweepRenewalTermsActionDependencies,
+} from './custom/renewal-terms-sweep.action.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
@@ -52,4 +58,6 @@ export function LoadMjBizappsContractsServer(): void {
     LoadMjBizappsContractsActions();
     // The daily copy of contract renewal terms to subscriptions (issue #77).
     LoadSweepRenewalTermsAction();
+    // Register BizApps Contracts Record Digest source providers (startup-order independent).
+    LoadContractsRecordDigestProviders();
 }

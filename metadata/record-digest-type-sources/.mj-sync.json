@@ -1,0 +1,5 @@
+{
+  "entity": "MJ: Record Digest Type Sources",
+  "filePattern": "**/.*.json",
+  "ignoreFiles": [".mj-sync.json"]
+}

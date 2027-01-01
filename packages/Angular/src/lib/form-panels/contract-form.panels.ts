@@ -98,7 +98,7 @@ const FIELD_STYLES = `
         gap: var(--mj-space-4) var(--mj-space-5);
         padding: var(--mj-space-4) var(--mj-space-5);
     }
-    @media (max-width: 720px) { .mjc-fields-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .mjc-fields-grid { grid-template-columns: 1fr; padding: var(--mj-space-3); } }
     .mjc-fg { min-width: 0; }
     .mjc-fg--span { grid-column: 1 / -1; }
     .mjc-fg .mj-forms-field {
@@ -356,7 +356,7 @@ function termEndsText(days: number | null | undefined): string {
         }
         .mjc-ov-status-text { font-size: var(--mj-text-sm); font-weight: 600; }
         .mjc-ov-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--mj-space-3); }
-        @media (max-width: 900px) { .mjc-ov-strip { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 900px) { .mjc-ov-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         .mjc-ov-kpi.mj-stat-tile {
             background: var(--mj-bg-page); border: 1px solid var(--mj-border-default);
             border-radius: var(--mj-radius-md); padding: var(--mj-space-3) var(--mj-space-4);
@@ -381,7 +381,7 @@ function termEndsText(days: number | null | undefined): string {
             font-weight: 700; margin-bottom: var(--mj-space-3); color: var(--mj-text-primary);
         }
         .mjc-ov-card__head i { color: var(--mj-brand-primary); width: 1.1rem; text-align: center; }
-        .mjc-ov-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--mj-space-3); }
+        .mjc-ov-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mj-space-3); }
         .mjc-ov-fact.mj-row {
             min-height: 0; padding: 0; border: 0; background: transparent; align-items: flex-start;
         }
@@ -390,14 +390,19 @@ function termEndsText(days: number | null | undefined): string {
             font-size: var(--mj-text-xs); text-transform: uppercase; letter-spacing: .04em;
             color: var(--mj-text-muted); font-weight: 700;
         }
-        .mjc-ov-facts .v { font-weight: 650; margin-top: 2px; color: var(--mj-text-primary); }
+        .mjc-ov-facts .v { font-weight: 650; margin-top: 2px; color: var(--mj-text-primary); overflow-wrap: anywhere; }
         .mjc-ov-link {
             border: 0; padding: 0; background: transparent; color: var(--mj-text-link);
             cursor: pointer; font: inherit; font-weight: 650; text-align: left;
+            max-width: 100%; overflow-wrap: anywhere;
         }
         .mjc-ov-link:hover { text-decoration: underline; }
         .mjc-ov-next { margin: 0; font-size: 1.05rem; font-weight: 650; }
         .mjc-ov-empty { color: var(--mj-text-muted); margin: 0; }
+        @media (max-width: 640px) {
+            .mjc-ov.mj-surface { padding: var(--mj-space-3); }
+            .mjc-ov-facts { grid-template-columns: 1fr; }
+        }
     `],
 })
 export class MJCContractOverviewPanel extends BaseFormPanel<ContractEntity> {

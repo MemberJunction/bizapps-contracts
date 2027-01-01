@@ -1,13 +1,13 @@
 {
   "name": "@mj-biz-apps/contracts-actions",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "type": "module",
   "description": "MemberJunction Actions exposed by the Contracts application (generated subclasses and hand-written actions).",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc && tsc-alias -f",
-    "test": "echo \"No tests configured yet\""
+    "test": "vitest run"
   },
   "repository": {
     "type": "git",
@@ -15,6 +15,7 @@
   },
   "license": "BUSL-1.1",
   "dependencies": {
+    "@mj-biz-apps/contracts-core-entities-server": "^7.1.0",
     "zod": "^3.25.76"
   },
   "peerDependencies": {
@@ -22,7 +23,8 @@
     "@memberjunction/actions-base": ">=6.3.0-edge.4 <6.4.0",
     "@memberjunction/core": ">=6.3.0-edge.4 <6.4.0",
     "@memberjunction/core-entities": ">=6.3.0-edge.4 <6.4.0",
-    "@memberjunction/global": ">=6.3.0-edge.4 <6.4.0"
+    "@memberjunction/global": ">=6.3.0-edge.4 <6.4.0",
+    "@memberjunction/notifications": ">=6.3.0-edge.4 <6.4.0"
   },
   "devDependencies": {
     "@memberjunction/actions": "6.3.0-edge.4",
@@ -30,7 +32,9 @@
     "@memberjunction/core": "6.3.0-edge.4",
     "@memberjunction/core-entities": "6.3.0-edge.4",
     "@memberjunction/global": "6.3.0-edge.4",
-    "typescript": "^5.9.3"
+    "@memberjunction/notifications": "6.3.0-edge.4",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
   },
   "files": [
     "/dist"
